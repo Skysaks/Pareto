@@ -1,0 +1,75 @@
+# Architecture
+
+PARETO est une application monopage en TypeScript, sans dépendance d'exécution, livrée en un seul fichier HTML.
+
+## De `src/` à `dist/`
+
+```
+src/index.html ──┐
+src/styles/*.css ├─ scripts/build.mjs ──► dist/pareto.html (autonome)
+src/fonts/*.woff2┤     • <link rel="stylesheet"> → <style> (url() des polices → data:font/woff2)
+src/ui/main.ts ──┘     • <script src> → modules assemblés par esbuild, non minifiés
+```
+
+- `npm run build -- --check` reconstruit en mémoire et compare octet par octet avec `dist/` ; la CI échoue au moindre écart.
+- `scripts/lib.mjs` porte aussi les contrôles : ressources externes et données personnelles.
+
+## Trois couches, un seul sens
+
+```
+src/ui/  ──►  src/projet.ts  ──►  src/moteur/
+interface     saisie ↔ nego/1     calcul pur
+```
+
+Le moteur ignore l'interface et le langage courant. Il ne reçoit que du nego/1.
+
+| Fichier | Rôle |
+|---|---|
+| `moteur/types.ts` | le format commun nego/1 |
+| `moteur/valeur.ts` | utilité d'une valeur, valeur d'un accord, contreparties |
+| `moteur/accords.ts` | énumération des accords permis, en tableaux typés, 30 000 au plus |
+| `moteur/frontiere.ts` | accords non dominés ; bande d'incertitude de la frontière |
+| `moteur/inference.ts` | nuage de 8 000 hypothèses sur l'autre, repondéré à chaque réaction |
+| `moteur/offres.ts` | choix du trio d'offres |
+| `moteur/nego.ts` | contrôle d'un fichier importé, arrondi des poids |
+| `moteur/client.ts` | écran et fichier client. N'importe que des types : la réserve et les poids n'y entrent pas |
+| `projet.ts` | ce que la personne saisit, et sa conversion en nego/1 dans les deux sens |
+| `ui/etat.ts` | état, calculs, annulation, sauvegarde locale |
+| `ui/carte.ts` | la carte : nuage sur canevas, repères et poignées en SVG |
+| `ui/panneaux.ts` | les quatre sections, en fonctions qui renvoient du HTML |
+| `ui/rdv.ts` | mode rendez-vous : remplace le contenu de la page, ne le masque pas |
+| `ui/dom.ts` | mise à jour du document par comparaison, sans toucher au champ en cours de saisie |
+
+## Ce qui se passe à chaque modification
+
+1. `modifier()` applique le changement au projet.
+2. L'espace des accords n'est réénuméré que si les enjeux ou les contreparties ont changé.
+3. La croyance sur l'autre est recalculée depuis zéro à partir de toutes les réactions. L'ordre n'a donc aucun effet et retirer une réaction suffit à l'annuler.
+4. Le générateur cherche trois nouvelles offres, triées dans un ordre neutre.
+5. La carte glisse de l'ancienne estimation vers la nouvelle : tout le nuage se déforme, parce que chaque point dépend des priorités supposées de l'autre.
+
+Aucun hasard à l'exécution : la graine est fixe, la même saisie donne toujours les mêmes offres.
+
+## Le choix des trois offres
+
+Parmi les accords à la valeur visée, on garde ceux qui sont à 2 points du meilleur pour au moins une hypothèse plausible. Le trio retenu maximise une note :
+
+`valeur attendue de sa meilleure offre + 0,3 × pire offre + 43 × information attendue − malus`
+
+L'information est le recul attendu de l'entropie quadratique du choix. Le malus croît quand une offre touche plusieurs de mes limites. Recherche gloutonne depuis trois départs, puis échanges tant que la note monte : c'est une bonne solution, pas une garantie d'optimum. Les coefficients sont des choix de conception, pas des valeurs apprises.
+
+## Page hôte
+
+Une page qui intègre PARETO peut fournir `globalThis.paretoHote.enregistrer(nom, contenu)` pour remplacer le téléchargement du navigateur. Sans elle, téléchargement classique.
+
+## Tests
+
+| Fichier | Vérifie |
+|---|---|
+| `tests/moteur.test.ts` | frontière comparée à la force brute, propriétés du générateur et de l'inférence |
+| `tests/format.test.ts` | clés exactes de nego/1, aller-retour, plafond de MANDAT, fichiers hostiles |
+| `tests/client.test.ts` | non-fuite à l'octet près, échappement |
+| `tests/resultats.test.ts` | les chiffres des README et de `RESULTATS.md` viennent de `resultats.json` |
+| `tests/build.test.mjs` | `dist/` à jour, autonome, complet, sans donnée personnelle |
+| `tests/e2e/app.spec.mjs` | ouverture hors ligne, largeur, parcours décrits dans `build.config.json`, bureau et mobile |
+| `tests/e2e/parcours.spec.ts` | mode rendez-vous, fichiers, gestes, cas limites |

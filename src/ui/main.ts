@@ -1,0 +1,178 @@
+import { EXEMPLES } from "../exemples.ts";
+import { depuisNego, type EnjeuSaisi } from "../projet.ts";
+import type { Contrepartie, Role } from "../moteur/index.ts";
+import { actualiserCarte, installerCarte } from "./carte.ts";
+import { $, rendre } from "./dom.ts";
+import * as E from "./etat.ts";
+import * as P from "./panneaux.ts";
+import { fichierClient, ouvrirRdv, texteClient } from "./rdv.ts";
+
+const { etat } = E;
+const VUES: Record<E.Onglet, () => string> = { offres: P.offres, enjeux: P.enjeux, autre: P.autre, preuves: P.preuves };
+
+function afficher(): void {
+  document.body.dataset.onglet = etat.onglet;
+  rendre($("#exemples"), Object.entries(EXEMPLES).map(([k, e]) => `<button data-a="exemple" data-v="${k}" aria-pressed="${etat.exemple === k}">${e.nom}</button>`).join("") + `<button data-a="exemple" data-v="vierge" aria-pressed="${etat.exemple === "vierge"}">Vierge</button>`);
+  document.querySelectorAll<HTMLElement>("[data-a=onglet][role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === etat.onglet)));
+  $<HTMLButtonElement>("#annuler").disabled = !E.peutAnnuler();
+  rendre($("#compte"), P.compte());
+  rendre($("#panneau"), VUES[etat.onglet]());
+}
+E.surChangement(() => { actualiserCarte(); afficher(); });
+
+function onglet(v: E.Onglet): void {
+  if (etat.onglet === v) return;
+  etat.onglet = v;
+  etat.ajuste = null;
+  $("#panneau").replaceChildren();
+  afficher();
+  $("#panneau").scrollTop = 0;
+  if (scrollY > 0) scrollTo(0, 0);
+}
+
+let minuteur = 0;
+function dire(m: string): void {
+  const t = $("#toast");
+  t.textContent = m;
+  t.hidden = false;
+  clearTimeout(minuteur);
+  minuteur = window.setTimeout(() => { t.hidden = true; }, 3600);
+}
+
+// --- Fichiers ---
+/** Une page hôte peut fournir sa propre façon d'enregistrer ; sinon, téléchargement classique. */
+type Hote = { /** true : enregistré ; null : la personne a renoncé ; false : impossible ici. */ enregistrer?: (nom: string, contenu: string) => Promise<boolean | null> };
+async function enregistrer(nom: string, contenu: string, type: string): Promise<void> {
+  const hote = (globalThis as { paretoHote?: Hote }).paretoHote;
+  if (hote?.enregistrer) {
+    const fait = await hote.enregistrer(nom, contenu).catch(() => false);
+    if (fait) dire(`${nom} enregistré.`);
+    if (fait !== false) return;
+    await copier(contenu, "Enregistrement indisponible ici : contenu copié.");
+    return;
+  }
+  const u = URL.createObjectURL(new Blob([contenu], { type }));
+  const a = Object.assign(document.createElement("a"), { href: u, download: nom });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+  dire(`${nom} enregistré.`);
+}
+async function copier(t: string, message: string): Promise<void> {
+  try { await navigator.clipboard.writeText(t); dire(message); } catch { dire("Copie refusée par le navigateur."); }
+}
+const nomFichier = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "negociation";
+const pourClient = () => [etat.projet.titre, E.calcul!.espace.enjeux, etat.lot] as const;
+
+// --- Actions ---
+const num = (s: string) => (s.trim() === "" ? NaN : Number(s.replace(/[\s\u00a0\u202f]/g, "").replace(",", ".")));
+const nouvelId = () => { let i = 1; while (etat.projet.enjeux.some((e) => e.id === `enjeu${i}`)) i++; return `enjeu${i}`; };
+/** Retire les contreparties qui citent un enjeu ou une option disparus. */
+const nettoyer = (l: Contrepartie[], id: string) => l.filter((c) => !(id in c.si) && !(id in c.alors));
+
+type Donnees = { v: string; i: number; k: number; c: string };
+const CLICS: Record<string, (d: Donnees) => void> = {
+  onglet: (d) => onglet(d.v as E.Onglet),
+  exemple: (d) => { E.charger(d.v); onglet(d.v === "vierge" ? "enjeux" : "offres"); },
+  annuler: () => E.annuler(),
+  case: (d) => { etat.ajuste = etat.ajuste?.[0] === d.k && etat.ajuste[1] === d.i ? null : [d.k, d.i]; afficher(); },
+  moins: () => etat.ajuste && E.ajuster(...etat.ajuste, -1),
+  plus: () => etat.ajuste && E.ajuster(...etat.ajuste, 1),
+  "fin-ajuste": () => { etat.ajuste = null; afficher(); },
+  regenerer: () => E.regenerer(),
+  prefere: (d) => { const r = etat.reaction; E.reagir({ ...r, preferee: r.preferee === d.k ? undefined : d.k, ecartee: r.ecartee === d.k ? undefined : r.ecartee }); },
+  ecarte: (d) => { const r = etat.reaction; E.reagir({ ...r, ecartee: r.ecartee === d.k ? undefined : d.k, preferee: r.preferee === d.k ? undefined : r.preferee }); },
+  aucune: () => E.reagir({ ...etat.reaction, aucune: !etat.reaction.aucune }),
+  suite: () => {
+    const g = E.serieSuivante();
+    dire(g >= 1 ? `Même niveau pour vous, environ ${Math.round(g)} points de mieux pour lui (estimation).` : "Trois nouvelles offres, au même niveau pour vous.");
+  },
+  ceder: (d) => E.modifier((p) => { p.cible = Number(d.v); }, { garderLot: true }),
+  rdv: () => {
+    const [titre, enjeux, lot] = pourClient();
+    ouvrirRdv(titre, enjeux, lot, (k) => {
+      if (k != null) E.reagir({ ...etat.reaction, preferee: k, ecartee: etat.reaction.ecartee === k ? undefined : etat.reaction.ecartee });
+      E.prevenir();
+    });
+  },
+  fiche: () => void enregistrer(`${nomFichier(etat.projet.titre)}-client.html`, fichierClient(...pourClient()), "text/html"),
+  copier: () => void copier(texteClient(...pourClient()), "Texte client copié."),
+  mandat: () => void enregistrer(`${nomFichier(etat.projet.titre)}-confidentiel.nego.json`, E.mandat(), "application/json"),
+  importer: () => $<HTMLInputElement>("#fichier").click(),
+  // Enjeux
+  role: (d) => E.modifier((p) => { p.role = d.v as Role; }, { garderLot: true }),
+  courbe: (d) => E.modifier((p) => { p.enjeux[d.i].courbe = d.v as EnjeuSaisi["courbe"]; }),
+  sens: (d) => E.modifier((p) => { p.enjeux[d.i].autreVeut = d.v as EnjeuSaisi["autreVeut"]; }),
+  ajouter: (d) => E.restructurer((p) => {
+    const base: EnjeuSaisi = { id: nouvelId(), libelle: d.v, type: "nombre", unite: "", ideal: 0, limite: 0, pas: 1, courbe: "regulier", priorite: 5, autreVeut: "inverse", options: [] };
+    p.enjeux.push(d.v === "choix"
+      ? { ...base, libelle: "Nouvel enjeu", type: "choix", options: ["Option préférée", "Option de repli"].map((nom) => ({ nom, exclue: false })) }
+      : { ...base, ...structuredClone(P.MODELES[d.v]) });
+  }),
+  supprimer: (d) => { E.restructurer((p) => { p.contreparties = nettoyer(p.contreparties, p.enjeux[d.i].id); p.enjeux.splice(d.i, 1); }); dire("Enjeu supprimé. La flèche en haut permet d'annuler."); },
+  monter: (d) => E.modifier((p) => { const o = p.enjeux[d.i].options; [o[d.k - 1], o[d.k]] = [o[d.k], o[d.k - 1]]; }),
+  exclure: (d) => E.restructurer((p) => { const o = p.enjeux[d.i].options[d.k]; o.exclue = !o.exclue; }),
+  "ajouter-option": (d) => E.modifier((p) => { const o = p.enjeux[d.i].options; let k = o.length + 1; while (o.some((q) => q.nom === `Option ${k}`)) k++; o.push({ nom: `Option ${k}`, exclue: false }); }),
+  contrepartie: () => {
+    const si = $<HTMLSelectElement>("#cp-si").value;
+    const alors = $<HTMLSelectElement>("#cp-alors").value;
+    if (!si || !alors) { dire("Choisissez les deux côtés de la contrepartie."); return; }
+    const c: Contrepartie = { si: JSON.parse(si), alors: JSON.parse(alors) };
+    if (Object.keys(c.si)[0] === Object.keys(c.alors)[0]) { dire("Choisissez deux enjeux différents."); return; }
+    E.modifier((p) => p.contreparties.push(c));
+  },
+  "oter-contrepartie": (d) => E.modifier((p) => p.contreparties.splice(d.i, 1)),
+  "oter-serie": (d) => E.retirerSerie(d.i),
+};
+
+const donnees = (e: HTMLElement): Donnees => ({ v: e.dataset.v ?? "", i: Number(e.dataset.i), k: Number(e.dataset.k), c: e.dataset.c ?? "" });
+
+document.addEventListener("click", (ev) => {
+  const e = (ev.target as Element).closest<HTMLElement>("button[data-a]");
+  if (e) CLICS[e.dataset.a!]?.(donnees(e));
+  const m = $<HTMLDetailsElement>("#menu");
+  if (m?.open && !(ev.target as Element).closest("#menu summary")) m.open = false;
+});
+
+/** Curseurs : l'effet suit le doigt. */
+document.addEventListener("input", (ev) => {
+  const e = ev.target as HTMLInputElement;
+  const v = Number(e.value);
+  if (e.type !== "range") return;
+  e.style.setProperty("--p", `${(100 * (v - Number(e.min))) / (Number(e.max) - Number(e.min))}%`);
+  if (e.dataset.a === "priorite") E.modifier((p) => { p.enjeux[Number(e.dataset.i)].priorite = v; }, { direct: true });
+  else E.modifier((p) => { p[e.dataset.a as "cible" | "ecart" | "reserve"] = v; p.cible = Math.max(p.cible, p.reserve); }, { direct: true });
+});
+
+document.addEventListener("change", (ev) => {
+  const e = ev.target as HTMLInputElement;
+  const d = donnees(e);
+  switch (e.dataset.a) {
+    case "priorite": case "cible": case "ecart": case "reserve": E.terminerGeste(); break;
+    case "titre": E.modifier((p) => { p.titre = e.value.trim() || "Ma négociation"; }, { garderLot: true }); break;
+    case "champ": E.modifier((p) => {
+      const q = p.enjeux[d.i];
+      if (d.c !== "libelle" && d.c !== "unite") delete q.valeurs; // la liste importée ne vaut plus
+      if (d.c === "libelle" || d.c === "unite") q[d.c] = e.value.trim();
+      else if (d.c === "ideal" || d.c === "limite") { q[d.c] = num(e.value); p.contreparties = nettoyer(p.contreparties, q.id); }
+      else q.pas = Math.max(0, num(e.value) || 0);
+    }); break;
+    case "option": E.restructurer((p) => { p.enjeux[d.i].options[d.k].nom = e.value.trim(); p.contreparties = nettoyer(p.contreparties, p.enjeux[d.i].id); }); break;
+    case "fichier": {
+      const f = e.files?.[0];
+      e.value = "";
+      if (!f) break;
+      if (f.size > 2e6) { dire("Fichier trop lourd pour un mandat."); break; }
+      void f.text().then((t) => { E.charger("import", depuisNego(t, f.name.replace(/(-confidentiel)?\.(nego\.)?json$/i, ""))); onglet("offres"); dire("Négociation importée."); }).catch((err: Error) => dire(err.message));
+    }
+  }
+});
+
+document.addEventListener("keydown", (ev) => {
+  const t = ev.target as HTMLElement;
+  if ((ev.metaKey || ev.ctrlKey) && ev.key === "z" && !ev.shiftKey && t.tagName !== "INPUT" && $("#panneau")) { ev.preventDefault(); E.annuler(); }
+  if (ev.key === "Enter" && t.tagName === "INPUT") t.blur();
+});
+
+installerCarte();
+E.restaurer();
+E.prevenir();

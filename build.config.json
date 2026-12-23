@@ -1,0 +1,104 @@
+{
+  "name": "PARETO",
+  "repo": "Skysaks/Pareto",
+  "lang": "fr",
+  "budgetKo": 450,
+  "pages": [
+    {
+      "src": "src/index.html",
+      "out": "dist/pareto.html",
+      "site": "index.html",
+      "e2e": {
+        "ready": "table.offres",
+        "flows": [
+          {
+            "name": "les trois exemples et les quatre sections",
+            "steps": [
+              {
+                "click": "[data-a=exemple][data-v=recrutement]",
+                "text": [
+                  "table.offres",
+                  "Télétravail"
+                ]
+              },
+              {
+                "click": "[data-a=exemple][data-v=prestation]",
+                "text": [
+                  "table.offres",
+                  "Acompte"
+                ]
+              },
+              {
+                "click": "[role=tab][data-v=enjeux]",
+                "see": ".enjeu"
+              },
+              {
+                "click": "[role=tab][data-v=autre]",
+                "see": ".poids"
+              },
+              {
+                "click": "[role=tab][data-v=preuves]",
+                "text": [
+                  "#panneau",
+                  "Simulations, pas de vraies négociations"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "une réaction, puis la série suivante",
+            "steps": [
+              {
+                "click": "[data-a=prefere][data-k='1']"
+              },
+              {
+                "click": "[data-a=suite]",
+                "text": [
+                  "#panneau h2",
+                  "Série 2"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "captures": {
+        "desktop": [
+          {
+            "click": "[data-a=prefere][data-k='1']"
+          },
+          {
+            "click": "[data-a=ecarte][data-k='2']"
+          },
+          {
+            "click": "[data-a=suite]",
+            "wait": 4300
+          }
+        ],
+        "mobile": [],
+        "extra": [
+          {
+            "file": "rendez-vous.png",
+            "width": 1280,
+            "height": 800,
+            "steps": [
+              {
+                "click": "[data-a=exemple][data-v=prestation]"
+              },
+              {
+                "click": "[data-a=rdv]",
+                "wait": 600
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "card": {
+    "kicker": "Négociation · multi-enjeux",
+    "tagline": "Trois offres qui se valent pour vous. La réaction de l'autre dit ce qui compte pour lui.",
+    "background": "#0b0b0c",
+    "accent": "#4b8bff"
+  }
+}

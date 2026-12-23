@@ -1,0 +1,292 @@
+{
+  "schema": "nego/1",
+  "devise": "EUR",
+  "parties": [
+    {
+      "id": "moi",
+      "role": "vendeur"
+    },
+    {
+      "id": "autre",
+      "role": "acheteur"
+    }
+  ],
+  "enjeux": [
+    {
+      "id": "prix",
+      "libelle": "Prix par licence",
+      "type": "nombre",
+      "unite": "€/mois",
+      "domaine": [
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62
+      ]
+    },
+    {
+      "id": "volume",
+      "libelle": "Licences",
+      "type": "nombre",
+      "unite": "postes",
+      "domaine": [
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150
+      ]
+    },
+    {
+      "id": "duree",
+      "libelle": "Engagement",
+      "type": "nombre",
+      "unite": "mois",
+      "domaine": [
+        12,
+        18,
+        24,
+        30,
+        36
+      ]
+    },
+    {
+      "id": "paiement",
+      "libelle": "Paiement",
+      "type": "choix",
+      "unite": "",
+      "domaine": [
+        "Annuel d'avance",
+        "Trimestriel",
+        "Mensuel"
+      ]
+    },
+    {
+      "id": "delai",
+      "libelle": "Mise en service",
+      "type": "nombre",
+      "unite": "semaines",
+      "domaine": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  ],
+  "positions": {
+    "moi": {
+      "source": "declare",
+      "poids": {
+        "prix": 0.3462,
+        "volume": 0.1923,
+        "duree": 0.2692,
+        "paiement": 0.1154,
+        "delai": 0.0769
+      },
+      "utilites": {
+        "prix": [
+          [
+            44,
+            0
+          ],
+          [
+            62,
+            100
+          ]
+        ],
+        "volume": [
+          [
+            60,
+            0
+          ],
+          [
+            150,
+            100
+          ]
+        ],
+        "duree": [
+          [
+            12,
+            0
+          ],
+          [
+            36,
+            100
+          ]
+        ],
+        "paiement": [
+          [
+            "Annuel d'avance",
+            100
+          ],
+          [
+            "Trimestriel",
+            50
+          ],
+          [
+            "Mensuel",
+            0
+          ]
+        ],
+        "delai": [
+          [
+            3,
+            0
+          ],
+          [
+            8,
+            100
+          ]
+        ]
+      },
+      "limites": {
+        "prix": {
+          "min": 44,
+          "max": null
+        },
+        "volume": {
+          "min": 60,
+          "max": null
+        },
+        "duree": {
+          "min": 12,
+          "max": null
+        },
+        "paiement": {
+          "min": null,
+          "max": null
+        },
+        "delai": {
+          "min": 3,
+          "max": null
+        }
+      },
+      "reserve": 35
+    },
+    "autre": {
+      "source": "estime",
+      "poids": {
+        "prix": 0.2,
+        "volume": 0.2,
+        "duree": 0.2,
+        "paiement": 0.2,
+        "delai": 0.2
+      },
+      "utilites": {
+        "prix": [
+          [
+            44,
+            100
+          ],
+          [
+            62,
+            0
+          ]
+        ],
+        "volume": [
+          [
+            60,
+            100
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "duree": [
+          [
+            12,
+            100
+          ],
+          [
+            36,
+            0
+          ]
+        ],
+        "paiement": [
+          [
+            "Annuel d'avance",
+            0
+          ],
+          [
+            "Trimestriel",
+            50
+          ],
+          [
+            "Mensuel",
+            100
+          ]
+        ],
+        "delai": [
+          [
+            3,
+            100
+          ],
+          [
+            8,
+            0
+          ]
+        ]
+      },
+      "limites": {
+        "prix": {
+          "min": null,
+          "max": null
+        },
+        "volume": {
+          "min": null,
+          "max": null
+        },
+        "duree": {
+          "min": null,
+          "max": null
+        },
+        "paiement": {
+          "min": null,
+          "max": null
+        },
+        "delai": {
+          "min": null,
+          "max": null
+        }
+      },
+      "reserve": 40
+    }
+  },
+  "contreparties": [
+    {
+      "si": {
+        "paiement": "Mensuel"
+      },
+      "alors": {
+        "duree": {
+          "min": 24
+        }
+      }
+    }
+  ],
+  "coups": []
+}

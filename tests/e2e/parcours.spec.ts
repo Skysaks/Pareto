@@ -1,0 +1,192 @@
+// Parcours détaillés : non-fuite, fichiers, cas limites, gestes. Fichier construit, ouvert depuis le disque, réseau coupé.
+import { test, type Page } from "@playwright/test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { verifier } from "../../src/moteur/index.ts";
+
+const PAGE = new URL("../../dist/pareto.html", import.meta.url).href;
+const dossier = mkdtempSync(join(tmpdir(), "pareto-"));
+test.skip(({ isMobile }) => isMobile, "chaque parcours fixe lui-même son écran");
+
+function essai(nom: string, taille: [number, number], f: (p: Page) => Promise<void>, mobile = false) {
+  test(nom, async ({ browser }) => {
+    const c = await browser.newContext({ viewport: { width: taille[0], height: taille[1] }, isMobile: mobile, hasTouch: mobile, acceptDownloads: true });
+    await c.setOffline(true);
+    const p = await c.newPage();
+    const erreurs: string[] = [];
+    p.on("pageerror", (e) => erreurs.push(e.message));
+    p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") erreurs.push(m.text()); });
+    p.on("request", (r) => { if (!/^(file|blob|data):/.test(r.url())) erreurs.push(`requête réseau : ${r.url()}`); });
+    await p.goto(PAGE);
+    await p.waitForSelector("table.offres");
+    await f(p);
+    assert.deepEqual(erreurs, [], nom);
+    await c.close();
+  });
+}
+const lettres = (p: Page) => p.locator(".pastille").count();
+const onglet = (p: Page, v: string) => p.click(`[role=tab][data-v=${v}]`);
+const pasDeDebord = async (p: Page) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "débordement horizontal");
+const telecharge = async (p: Page, a: string) => {
+  const [d] = await Promise.all([p.waitForEvent("download"), p.click(`#panneau [data-a=${a}]`)]);
+  const f = join(dossier, d.suggestedFilename());
+  await d.saveAs(f);
+  return { nom: d.suggestedFilename(), texte: readFileSync(f, "utf8"), f };
+};
+
+essai("trois offres dès l'ouverture, puis en un clic pour chaque exemple", [1440, 900], async (p) => {
+  for (const k of ["saas", "recrutement", "prestation"]) {
+    await p.click(`[data-a=exemple][data-v=${k}]`);
+    assert.equal(await lettres(p), 3);
+    assert.equal(await p.locator("table.offres tbody tr").count(), 5);
+  }
+});
+
+essai("réaction, série suivante, déduction, annulation", [1440, 900], async (p) => {
+  const avant = await p.locator("table.offres tbody").innerText();
+  await p.click("[data-a=prefere][data-k='1']");
+  await p.click("[data-a=ecarte][data-k='1']"); // la même offre ne peut pas être les deux
+  assert.equal(await p.getAttribute("[data-a=prefere][data-k='1']", "aria-pressed"), "false");
+  await p.click("[data-a=prefere][data-k='2']");
+  await p.click("[data-a=suite]");
+  assert.match(await p.locator("#panneau h2").innerText(), /Série 2/);
+  assert.notEqual(await p.locator("table.offres tbody").innerText(), avant);
+  await onglet(p, "autre");
+  assert.match(await p.locator(".liste").innerText(), /préfère C, écarte B/);
+  await p.click("[data-a=oter-serie]");
+  assert.match(await p.locator("#panneau h2").innerText(), /ne savez encore rien/);
+  for (let i = 0; i < 12 && await p.isEnabled("#annuler"); i++) await p.click("#annuler");
+  await onglet(p, "offres");
+  assert.equal(await p.locator("table.offres tbody").innerText(), avant);
+});
+
+essai("mode rendez-vous : aucune trace privée dans la page, le choix du client revient", [1024, 768], async (p) => {
+  await p.click("[data-a=rdv]");
+  const html = await p.evaluate(() => document.title + document.body.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ""));
+  for (const mot of ["réserve", "priorit", "pareto", "poids", "Pour vous", "estimé", "se valent", "visé", "calque", "--v"]) assert.ok(!html.toLowerCase().includes(mot.toLowerCase()), `fuite : ${mot}`);
+  assert.equal(await p.locator("#app").count(), 0);
+  await p.click("#rdv [data-k='1']");
+  await p.click("#quitter"); // un toucher bref ne ferme pas
+  assert.equal(await p.locator("#rdv").count(), 1);
+  await p.hover("#quitter");
+  await p.mouse.down();
+  await p.waitForTimeout(900);
+  await p.mouse.up();
+  assert.equal(await p.locator("#rdv").count(), 0);
+  assert.equal(await p.getAttribute("[data-a=prefere][data-k='1']", "aria-pressed"), "true");
+});
+
+essai("mode rendez-vous : même écran, au bit près, avec d'autres réserve et priorités", [1024, 768], async (p) => {
+  const ecran = async () => {
+    await p.click("[data-a=rdv]");
+    const h = await p.locator("#rdv").innerHTML();
+    await p.focus("#quitter");
+    await p.keyboard.down("Enter");
+    await p.waitForTimeout(900);
+    await p.keyboard.up("Enter");
+    return h;
+  };
+  const a = await ecran();
+  // On change tout ce qui est privé en gardant les offres affichées.
+  await p.evaluate(() => {
+    const e = JSON.parse(localStorage.getItem("pareto/v1")!);
+    e.projet.reserve = 51; e.projet.cible = 80; e.projet.ecart = 9;
+    e.projet.enjeux.forEach((x: { priorite: number }, i: number) => { x.priorite = 10 - 2 * i; });
+    localStorage.setItem("pareto/v1", JSON.stringify(e));
+  });
+  await p.reload();
+  assert.equal(await ecran(), a);
+});
+
+essai("fichiers : client sans fuite, mandat conforme, réimport identique", [1440, 900], async (p) => {
+  await p.click("[data-a=prefere][data-k='0']");
+  await p.click("[data-a=suite]");
+  const client = await telecharge(p, "fiche");
+  assert.ok(!/r[ée]serve|priorit|poids|pareto|nego\/1|<script/i.test(client.texte));
+  const m = await telecharge(p, "mandat");
+  assert.match(m.nom, /confidentiel/);
+  const d = JSON.parse(m.texte);
+  assert.deepEqual(verifier(d), []);
+  assert.equal(d.coups.length, 3);
+  await p.setInputFiles("#fichier", m.f);
+  await p.waitForFunction(() => document.querySelector("#toast")?.textContent?.includes("importée"));
+  assert.equal(await lettres(p), 3);
+  const casse = join(dossier, "casse.json");
+  writeFileSync(casse, "{\"schema\":\"nego/9\"}");
+  await p.setInputFiles("#fichier", casse);
+  await p.waitForFunction(() => document.querySelector("#toast")?.textContent?.includes("nego/1"));
+});
+
+essai("partir de zéro : deux enjeux ajoutés, trois offres", [390, 844], async (p) => {
+  await p.click("[data-a=exemple][data-v=vierge]");
+  await p.click("[data-a=ajouter][data-v=Prix]");
+  await p.click("[data-a=ajouter][data-v=Durée]");
+  await p.click("[data-a=ajouter][data-v=choix]");
+  await onglet(p, "offres");
+  assert.equal(await lettres(p), 3);
+  await pasDeDebord(p);
+}, true);
+
+essai("ajuster une offre, être prévenu du déséquilibre, rééquilibrer", [390, 844], async (p) => {
+  await p.click("[data-a=case][data-k='0'][data-i='0']");
+  for (let i = 0; i < 8; i++) if (await p.isEnabled("[data-a=moins]")) await p.click("[data-a=moins]");
+  assert.match(await p.locator("#panneau").innerText(), /ne se valent plus/);
+  await p.click("[data-a=regenerer]");
+  assert.ok(!/ne se valent plus/.test(await p.locator("#panneau").innerText()));
+}, true);
+
+essai("glisser la réserve et la cible sur la carte", [1440, 900], async (p) => {
+  for (const [g, dx] of [["reserve", 90], ["cible", 60]] as const) {
+    const b = (await p.locator(`[data-g=${g}] circle`).boundingBox())!;
+    const avant = await p.locator("#calque .fort").allTextContents();
+    await p.mouse.move(b.x + 8, b.y + 8);
+    await p.mouse.down();
+    await p.mouse.move(b.x + 8 + dx, b.y + 8, { steps: 8 });
+    await p.mouse.up();
+    assert.notDeepEqual(await p.locator("#calque .fort").allTextContents(), avant);
+  }
+  assert.equal(await lettres(p), 3);
+});
+
+essai("pire cas : textes très longs, HTML hostile, petit écran, tous les onglets", [360, 640], async (p) => {
+  const long = "Responsabilitécontractuelleininterrompue".repeat(1) + "<img src=x onerror=alert(1)>";
+  await onglet(p, "enjeux");
+  await p.fill("#titre", long + " " + long);
+  await p.locator("#titre").blur();
+  await p.fill("#e-prix-nom", long);
+  await p.locator("#e-prix-nom").blur();
+  await p.fill("#e-paiement-o0", "Virementàsoixantejoursfindemoislequinze");
+  await p.locator("#e-paiement-o0").blur();
+  await p.fill("#e-prix-ideal", "1 250 000,5");
+  await p.locator("#e-prix-ideal").blur();
+  for (const v of ["offres", "enjeux", "autre", "preuves"]) { await onglet(p, v); await pasDeDebord(p); }
+  assert.equal(await p.locator("#app img").count(), 0);
+  await onglet(p, "offres");
+  assert.equal(await lettres(p), 3);
+  await p.click("[data-a=rdv]");
+  await pasDeDebord(p);
+  assert.equal(await p.locator("img").count(), 0);
+}, true);
+
+essai("saisie vide ou absurde : un message, jamais une page cassée", [1440, 900], async (p) => {
+  await onglet(p, "enjeux");
+  await p.fill("#e-prix-ideal", "abc");
+  await p.locator("#e-prix-ideal").blur();
+  assert.match(await p.locator("#panneau").innerText(), /idéal et une limite/);
+  await onglet(p, "offres");
+  assert.match(await p.locator("#panneau").innerText(), /Compléter les enjeux/);
+  await p.click("#annuler");
+  assert.equal(await lettres(p), 3);
+});
+
+essai("clavier : curseur, retour à l'état après rechargement", [1440, 900], async (p) => {
+  await p.focus("#cible");
+  for (let i = 0; i < 5; i++) await p.keyboard.press("ArrowRight");
+  await p.locator("#cible").blur();
+  assert.match(await p.locator("#calque").innerHTML(), /Visé 69/);
+  await p.reload();
+  await p.waitForSelector("table.offres");
+  assert.match(await p.locator("#calque").innerHTML(), /Visé 69/);
+});

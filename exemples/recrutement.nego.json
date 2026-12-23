@@ -1,0 +1,269 @@
+{
+  "schema": "nego/1",
+  "devise": "EUR",
+  "parties": [
+    {
+      "id": "moi",
+      "role": "acheteur"
+    },
+    {
+      "id": "autre",
+      "role": "vendeur"
+    }
+  ],
+  "enjeux": [
+    {
+      "id": "salaire",
+      "libelle": "Salaire brut annuel",
+      "type": "nombre",
+      "unite": "€",
+      "domaine": [
+        44000,
+        45000,
+        46000,
+        47000,
+        48000,
+        49000,
+        50000,
+        51000,
+        52000,
+        53000,
+        54000
+      ]
+    },
+    {
+      "id": "variable",
+      "libelle": "Variable annuel",
+      "type": "nombre",
+      "unite": "€",
+      "domaine": [
+        4000,
+        5000,
+        6000,
+        7000,
+        8000,
+        9000,
+        10000,
+        11000,
+        12000
+      ]
+    },
+    {
+      "id": "teletravail",
+      "libelle": "Télétravail",
+      "type": "nombre",
+      "unite": "jours/sem.",
+      "domaine": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "arrivee",
+      "libelle": "Délai d'arrivée",
+      "type": "nombre",
+      "unite": "semaines",
+      "domaine": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "conges",
+      "libelle": "Congés supplémentaires",
+      "type": "nombre",
+      "unite": "jours",
+      "domaine": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "positions": {
+    "moi": {
+      "source": "declare",
+      "poids": {
+        "salaire": 0.375,
+        "variable": 0.1667,
+        "teletravail": 0.125,
+        "arrivee": 0.25,
+        "conges": 0.0833
+      },
+      "utilites": {
+        "salaire": [
+          [
+            44000,
+            100
+          ],
+          [
+            54000,
+            0
+          ]
+        ],
+        "variable": [
+          [
+            4000,
+            100
+          ],
+          [
+            12000,
+            0
+          ]
+        ],
+        "teletravail": [
+          [
+            1,
+            100
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "arrivee": [
+          [
+            4,
+            100
+          ],
+          [
+            12,
+            0
+          ]
+        ],
+        "conges": [
+          [
+            0,
+            100
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      },
+      "limites": {
+        "salaire": {
+          "min": null,
+          "max": 54000
+        },
+        "variable": {
+          "min": null,
+          "max": 12000
+        },
+        "teletravail": {
+          "min": null,
+          "max": 4
+        },
+        "arrivee": {
+          "min": null,
+          "max": 12
+        },
+        "conges": {
+          "min": null,
+          "max": 5
+        }
+      },
+      "reserve": 35
+    },
+    "autre": {
+      "source": "estime",
+      "poids": {
+        "salaire": 0.2,
+        "variable": 0.2,
+        "teletravail": 0.2,
+        "arrivee": 0.2,
+        "conges": 0.2
+      },
+      "utilites": {
+        "salaire": [
+          [
+            44000,
+            0
+          ],
+          [
+            54000,
+            100
+          ]
+        ],
+        "variable": [
+          [
+            4000,
+            0
+          ],
+          [
+            12000,
+            100
+          ]
+        ],
+        "teletravail": [
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            100
+          ]
+        ],
+        "arrivee": [
+          [
+            4,
+            0
+          ],
+          [
+            12,
+            100
+          ]
+        ],
+        "conges": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            100
+          ]
+        ]
+      },
+      "limites": {
+        "salaire": {
+          "min": null,
+          "max": null
+        },
+        "variable": {
+          "min": null,
+          "max": null
+        },
+        "teletravail": {
+          "min": null,
+          "max": null
+        },
+        "arrivee": {
+          "min": null,
+          "max": null
+        },
+        "conges": {
+          "min": null,
+          "max": null
+        }
+      },
+      "reserve": 40
+    }
+  },
+  "contreparties": [],
+  "coups": []
+}

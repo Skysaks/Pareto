@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>PARETO — trois offres qui se valent pour vous, différentes pour l'autre</title>
+<meta name="description" content="PARETO : concevoir trois offres équivalentes dans une négociation à plusieurs enjeux, puis déduire les priorités de l'autre de ses réactions. Calcul pur, aucune IA.">
+<meta name="author" content="Florian Iglesias">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111113'/%3E%3Cpath d='M12 16C34 18 46 30 50 52' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='36.500' cy='27' r='7' fill='%23f0561d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles/00-polices.css" data-bundle="styles">
+<link rel="stylesheet" href="styles/01-base.css" data-bundle="styles">
+<link rel="stylesheet" href="styles/02-commandes.css" data-bundle="styles">
+<link rel="stylesheet" href="styles/03-structure.css" data-bundle="styles">
+<link rel="stylesheet" href="styles/04-carte.css" data-bundle="styles">
+<link rel="stylesheet" href="styles/05-panneaux.css" data-bundle="styles">
+<link rel="stylesheet" href="styles/06-rendez-vous.css" data-bundle="styles">
+<link rel="stylesheet" href="styles/07-ecrans.css" data-bundle="styles">
+</head>
+<body data-onglet="offres">
+<div id="app">
+  <header id="tete">
+    <h1>PARETO</h1>
+    <nav id="exemples" class="segment" aria-label="Exemples fictifs"></nav>
+    <div class="outils">
+      <button id="annuler" data-a="annuler" aria-label="Annuler la dernière modification"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 010 11h-3"/></svg></button>
+      <details id="menu"><summary aria-label="Fichiers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></summary><div>
+        <button data-a="importer">Importer un fichier nego/1</button>
+        <button data-a="mandat">Exporter pour MANDAT</button>
+        <button data-a="fiche">Fichier client</button>
+        <p>Le fichier pour MANDAT contient votre réserve : ne l'envoyez pas au client.</p>
+        <p>© Florian Iglesias – All rights reserved</p>
+      </div></details>
+      <input type="file" id="fichier" data-a="fichier" accept=".json,application/json" hidden>
+    </div>
+  </header>
+  <div id="scene">
+    <section id="zone" aria-label="Carte des accords">
+      <div id="carte"><canvas id="nuage" aria-hidden="true"></canvas><svg id="calque" aria-hidden="true"></svg><div id="bulle" hidden></div></div>
+      <p id="compte" aria-live="polite"></p>
+    </section>
+    <div id="cote">
+      <nav id="onglets" role="tablist" aria-label="Sections">
+        <button role="tab" data-a="onglet" data-v="offres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 5h4v14h-4z"/></svg>Offres</button>
+        <button role="tab" data-a="onglet" data-v="enjeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></svg>Enjeux</button>
+        <button role="tab" data-a="onglet" data-v="autre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20c1-4 4-5.5 7.5-5.5s6.500 1.500 7.500 5.500"/></svg>L'autre</button>
+        <button role="tab" data-a="onglet" data-v="preuves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg>Fiabilité</button>
+      </nav>
+      <main id="panneau" role="tabpanel"></main>
+    </div>
+  </div>
+  <div id="toast" role="status" hidden></div>
+</div>
+<noscript>PARETO calcule tout dans votre navigateur : JavaScript est nécessaire.</noscript>
+<script src="ui/main.ts"></script>
+</body>
+</html>

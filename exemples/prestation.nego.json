@@ -1,0 +1,277 @@
+{
+  "schema": "nego/1",
+  "devise": "EUR",
+  "parties": [
+    {
+      "id": "moi",
+      "role": "vendeur"
+    },
+    {
+      "id": "autre",
+      "role": "acheteur"
+    }
+  ],
+  "enjeux": [
+    {
+      "id": "prix",
+      "libelle": "Forfait",
+      "type": "nombre",
+      "unite": "€",
+      "domaine": [
+        9500,
+        10000,
+        10500,
+        11000,
+        11500,
+        12000,
+        12500,
+        13000,
+        13500,
+        14000
+      ]
+    },
+    {
+      "id": "delai",
+      "libelle": "Délai de livraison",
+      "type": "nombre",
+      "unite": "semaines",
+      "domaine": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "acompte",
+      "libelle": "Acompte",
+      "type": "nombre",
+      "unite": "%",
+      "domaine": [
+        20,
+        30,
+        40,
+        50
+      ]
+    },
+    {
+      "id": "revisions",
+      "libelle": "Cycles de corrections",
+      "type": "nombre",
+      "unite": "cycles",
+      "domaine": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "droits",
+      "libelle": "Droits d'usage",
+      "type": "choix",
+      "unite": "",
+      "domaine": [
+        "Licence 2 ans",
+        "Licence 5 ans",
+        "Cession complète"
+      ]
+    }
+  ],
+  "positions": {
+    "moi": {
+      "source": "declare",
+      "poids": {
+        "prix": 0.32,
+        "delai": 0.24,
+        "acompte": 0.16,
+        "revisions": 0.2,
+        "droits": 0.08
+      },
+      "utilites": {
+        "prix": [
+          [
+            9500,
+            0
+          ],
+          [
+            14000,
+            100
+          ]
+        ],
+        "delai": [
+          [
+            6,
+            0
+          ],
+          [
+            12,
+            100
+          ]
+        ],
+        "acompte": [
+          [
+            20,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "revisions": [
+          [
+            1,
+            100
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "droits": [
+          [
+            "Licence 2 ans",
+            100
+          ],
+          [
+            "Licence 5 ans",
+            50
+          ],
+          [
+            "Cession complète",
+            0
+          ]
+        ]
+      },
+      "limites": {
+        "prix": {
+          "min": 9500,
+          "max": null
+        },
+        "delai": {
+          "min": 6,
+          "max": null
+        },
+        "acompte": {
+          "min": 20,
+          "max": null
+        },
+        "revisions": {
+          "min": null,
+          "max": 4
+        },
+        "droits": {
+          "min": null,
+          "max": null
+        }
+      },
+      "reserve": 35
+    },
+    "autre": {
+      "source": "estime",
+      "poids": {
+        "prix": 0.2,
+        "delai": 0.2,
+        "acompte": 0.2,
+        "revisions": 0.2,
+        "droits": 0.2
+      },
+      "utilites": {
+        "prix": [
+          [
+            9500,
+            100
+          ],
+          [
+            14000,
+            0
+          ]
+        ],
+        "delai": [
+          [
+            6,
+            100
+          ],
+          [
+            12,
+            0
+          ]
+        ],
+        "acompte": [
+          [
+            20,
+            100
+          ],
+          [
+            50,
+            0
+          ]
+        ],
+        "revisions": [
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            100
+          ]
+        ],
+        "droits": [
+          [
+            "Licence 2 ans",
+            0
+          ],
+          [
+            "Licence 5 ans",
+            50
+          ],
+          [
+            "Cession complète",
+            100
+          ]
+        ]
+      },
+      "limites": {
+        "prix": {
+          "min": null,
+          "max": null
+        },
+        "delai": {
+          "min": null,
+          "max": null
+        },
+        "acompte": {
+          "min": null,
+          "max": null
+        },
+        "revisions": {
+          "min": null,
+          "max": null
+        },
+        "droits": {
+          "min": null,
+          "max": null
+        }
+      },
+      "reserve": 40
+    }
+  },
+  "contreparties": [
+    {
+      "si": {
+        "droits": "Cession complète"
+      },
+      "alors": {
+        "acompte": {
+          "min": 30
+        }
+      }
+    }
+  ],
+  "coups": []
+}

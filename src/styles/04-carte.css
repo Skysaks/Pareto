@@ -1,0 +1,21 @@
+/* Carte */
+#calque text{font-size:13px;fill:var(--gris)}
+#calque .mot{font-weight:500;paint-order:stroke;stroke:var(--fond);stroke-width:3px}
+#calque .fort{font-weight:600;fill:var(--encre);font-size:14px;paint-order:stroke;stroke:var(--fond);stroke-width:3px}
+#calque .fort.moi{fill:var(--texte-moi)}
+.grille{stroke:var(--filet);stroke-width:1}
+.hors{fill:var(--moi);opacity:.055}
+.cible{fill:var(--encre);opacity:.07}
+.bande{fill:var(--lui);opacity:.17}
+.limite{stroke:var(--lui);stroke-width:1.5}
+.reserve{stroke:var(--moi);stroke-width:2}
+.passee{fill:var(--fond);stroke:var(--gris);stroke-width:1.5}.passee.aimee{fill:var(--lui);stroke:var(--fond)}
+.doute{stroke:var(--lui);stroke-width:2.5;stroke-linecap:round}
+.rappel{stroke:var(--encre);stroke-width:1.5}
+.offre{fill:var(--encre);stroke:var(--fond);stroke-width:2.5;transition:opacity .2s}.offre.aimee{fill:var(--lui)}.offre.ecartee{opacity:.42}
+#calque .lettre{fill:var(--fond);font-weight:600;font-size:14px}
+.poignee{cursor:ew-resize;touch-action:none}.poignee circle{fill:var(--moi);stroke:var(--fond);stroke-width:3}.poignee.noire circle{fill:var(--encre)}
+#bulle{position:absolute;z-index:5;width:max-content;max-width:min(290px,86%);background:var(--fond);border:1px solid var(--filet);border-radius:16px;padding:12px 14px;box-shadow:0 12px 36px #0003;font-size:13px;pointer-events:none}
+#bulle b{font-size:14px;font-weight:600}#bulle p{color:var(--gris);margin-bottom:6px}
+#bulle dl div{display:flex;justify-content:space-between;gap:18px}#bulle dt{color:var(--gris)}#bulle dd{font-weight:600;text-align:right}
+

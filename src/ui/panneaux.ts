@@ -1,0 +1,229 @@
+import resultats from "../../simulation/resultats.json" with { type: "json" };
+import * as M from "../moteur/index.ts";
+import { MOI, type EnjeuSaisi } from "../projet.ts";
+import { nb, x } from "./dom.ts";
+import { blocage, calcul, etat, valeurs } from "./etat.ts";
+
+const LETTRES = "ABC";
+const curseur = (id: string, action: string, min: number, max: number, val: number, nom: string, extra = "") =>
+  `<input type="range" id="${id}" data-a="${action}" min="${min}" max="${max}" value="${val}" aria-label="${x(nom)}" style="--p:${(100 * (val - min)) / (max - min)}%" ${extra}>`;
+const icone = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+export const ICONES = {
+  oui: icone("M5 12.5l4.5 4.5L19 7.5"), non: icone("M6.5 6.5l11 11m0-11l-11 11"), haut: icone("M6 14.5l6-6 6 6"), bas: icone("M6 9.5l6 6 6-6"),
+  retour: icone("M9 6L4 11l5 5M4 11h10a6 6 0 010 12"), plus: icone("M12 5v14M5 12h14"), menu: icone("M5 8h14M5 16h14"),
+};
+
+const vide = () => `<div class="vide"><p>${x(blocage ?? "")}</p>${etat.onglet === "enjeux" ? "" : `<button class="noir" data-a="onglet" data-v="enjeux">Compléter les enjeux</button>`}</div>`;
+
+// --- Offres ---
+export function offres(): string {
+  if (!calcul) return vide();
+  const { projet: p, lot, reaction: r, ajuste } = etat;
+  const e = calcul.espace;
+  const v = lot.map(valeurs);
+  const cols = lot.map((_, i) => i);
+  const serie = p.tours.length + 1;
+  if (!lot.length) return `<div class="vide"><h2>Aucun accord disponible à ce niveau</h2><p>Votre réserve dépasse ce que vos limites permettent d'obtenir. Baissez-la, ou élargissez un enjeu.</p></div>`;
+
+  const ecart = Math.max(...v.map((q) => q.moi)) - Math.min(...v.map((q) => q.moi));
+  const alertes: string[] = [];
+  if (calcul.manque) alertes.push(e.n < 2 ? "Avec un seul enjeu, il n'y a rien à échanger. Ajoutez-en un second." : lot.length < 3 ? "Pas assez d'accords différents à ce niveau. Élargissez l'écart toléré ou les limites d'un enjeu." : "Ces offres se ressemblent : élargissez l'écart toléré ou les limites d'un enjeu.");
+  if (ecart > p.ecart + 0.05) alertes.push(`Vos offres ne se valent plus : ${nb(ecart, 1)} points d'écart pour vous. <button class="lien" data-a="regenerer">Rééquilibrer</button>`);
+  lot.forEach((o, i) => {
+    if (v[i].moi < p.reserve - 1e-6) alertes.push(`L'offre ${LETTRES[i]} passe sous votre réserve.`);
+    if (!M.contrepartiesRespectees(e.nego.contreparties, o)) alertes.push(`L'offre ${LETTRES[i]} ne respecte pas l'une de vos contreparties.`);
+  });
+
+  const ligne = (j: M.Enjeu, i: number) => `<tr><th scope="row">${x(j.libelle)}${j.unite ? `<small>${x(j.unite)}</small>` : ""}</th>${cols.map((k) => {
+    const u = M.utilite(j, e.nego.positions[MOI].utilites[j.id], lot[k][j.id]);
+    const actif = ajuste?.[0] === k && ajuste[1] === i;
+    return `<td><button data-a="case" data-k="${k}" data-i="${i}" aria-pressed="${actif}" aria-label="Ajuster ${x(j.libelle)} de l'offre ${LETTRES[k]}, ${x(M.ecrire(j, lot[k][j.id]))}">${x(M.ecrire({ ...j, unite: "" }, lot[k][j.id]))}<i style="--v:${u}%"></i></button></td>`;
+  }).join("")}</tr>`;
+
+  const [ak, ai] = ajuste ?? [-1, -1];
+  const j = e.enjeux[ai];
+  const niveau = j ? e.niveaux[ai].indexOf(lot[ak][j.id]) : 0;
+  const peut = r.preferee != null || r.ecartee != null || r.aucune;
+  const marge = Math.max(2, Math.round((p.cible - p.reserve) * 0.15));
+
+  return `
+  <h2>${serie === 1 ? "Trois offres qui se valent pour vous" : `Série ${serie}, ajustée à ses réactions`}</h2>
+  <table class="offres">
+    <thead><tr><td></td>${cols.map((k) => `<th scope="col"><span class="pastille">${LETTRES[k]}</span></th>`).join("")}</tr></thead>
+    <tbody>${e.enjeux.map(ligne).join("")}</tbody>
+    <tfoot>
+      <tr><th scope="row">Pour vous</th>${v.map((q) => `<td><b class="moi">${nb(q.moi)}</b></td>`).join("")}</tr>
+      <tr><th scope="row">Pour l'autre<small>estimé</small></th>${v.map((q) => `<td><b class="lui">${nb(q.autre)}</b><small>${nb(q.bas)} à ${nb(q.haut)}</small></td>`).join("")}</tr>
+      <tr class="reac"><th scope="row">Sa réaction</th>${cols.map((k) => `<td><button data-a="prefere" data-k="${k}" aria-pressed="${r.preferee === k}" aria-label="Offre ${LETTRES[k]} préférée">${ICONES.oui}</button><button data-a="ecarte" data-k="${k}" aria-pressed="${r.ecartee === k}" aria-label="Offre ${LETTRES[k]} écartée">${ICONES.non}</button></td>`).join("")}</tr>
+    </tfoot>
+  </table>
+  ${j ? `<div class="ajuste"><span><b>Offre ${LETTRES[ak]}</b> ${x(j.libelle)}</span><button data-a="moins" aria-label="Valeur précédente" ${niveau === 0 ? "disabled" : ""}>−</button><output>${x(M.ecrire(j, lot[ak][j.id]))}</output><button data-a="plus" aria-label="Valeur suivante" ${niveau === e.niveaux[ai].length - 1 ? "disabled" : ""}>+</button><button class="lien" data-a="fin-ajuste">Terminé</button></div>` : `<p class="note">Trait bleu : ce que vous gardez sur l'enjeu. Touchez une valeur pour l'ajuster.</p>`}
+  ${alertes.map((a) => `<p class="alerte">${a}</p>`).join("")}
+  <div class="actions">
+    ${peut ? `<button class="noir" data-a="suite">Proposer la suite</button>` : `<button class="noir" data-a="rdv">Montrer au client</button>`}
+    <button data-a="aucune" aria-pressed="${!!r.aucune}">Aucune ne convient</button>
+  </div>
+  ${peut && r.aucune ? `<p class="note">La suite garde votre niveau. Pour concéder, visez moins : <button class="lien" data-a="ceder" data-v="${Math.max(p.reserve, p.cible - marge)}">passer de ${nb(p.cible)} à ${nb(Math.max(p.reserve, p.cible - marge))}</button></p>` : ""}
+  ${serie > 1 ? `<p class="alerte">Dès la deuxième série, ne lui dites jamais que vos offres se valent pour vous. S'il connaît vos bornes, il peut en déduire vos priorités.</p>` : ""}
+  <div class="reglage"><label for="cible">Valeur visée pour vous</label><output>${nb(p.cible)} sur 100</output>${curseur("cible", "cible", p.reserve, 95, p.cible, "Valeur visée pour vous")}</div>
+  <div class="reglage"><label for="ecart">Écart toléré entre les trois</label><output>${nb(p.ecart)} points</output>${curseur("ecart", "ecart", 1, 12, p.ecart, "Écart toléré entre les trois offres")}</div>
+  <div class="fichiers"><button data-a="fiche">Fichier client</button><button data-a="copier">Copier le texte client</button><button data-a="mandat">Exporter pour MANDAT</button></div>`;
+}
+
+// --- Enjeux ---
+const FORCE = ["ne compte pas", "compte à peine", "compte à peine", "compte un peu", "compte un peu", "compte", "compte", "compte beaucoup", "compte beaucoup", "est décisif", "est décisif"];
+export const MODELES: Record<string, Partial<EnjeuSaisi>> = {
+  "Prix": { unite: "€", ideal: 1000, limite: 700, pas: 10 }, "Délai": { unite: "semaines", ideal: 10, limite: 4, pas: 1 }, "Volume": { unite: "unités", ideal: 500, limite: 100, pas: 50 },
+  "Durée": { unite: "mois", ideal: 36, limite: 12, pas: 6 }, "Paiement": { unite: "jours", ideal: 15, limite: 60, pas: 15 }, "Enjeu libre": { unite: "", ideal: 10, limite: 0, pas: 1 },
+};
+const saisie = (id: string, champ: string, i: number, val: string | number, nom: string, num = true) =>
+  `<input id="${id}" data-a="champ" data-c="${champ}" data-i="${i}" value="${x(typeof val === "number" ? (Number.isFinite(val) ? String(val).replace(".", ",") : "") : val)}" aria-label="${x(nom)}" ${num ? 'inputmode="decimal"' : 'maxlength="60"'} autocomplete="off">`;
+const segment = (action: string, i: number, val: string, choix: [string, string][]) =>
+  `<div class="segment">${choix.map(([v, n]) => `<button data-a="${action}" data-i="${i}" data-v="${v}" aria-pressed="${v === val}">${n}</button>`).join("")}</div>`;
+
+export function enjeux(): string {
+  const p = etat.projet;
+  const total = p.enjeux.reduce((s, e) => s + e.priorite, 0) || 1;
+  const carte = (e: EnjeuSaisi, i: number) => {
+    const id = `e-${e.id}`;
+    const o = e.options.filter((q) => !q.exclue);
+    const trajet = e.type === "choix" ? (o.length > 1 ? `Obtenir « ${x(o[0].nom)} » plutôt que « ${x(o[o.length - 1].nom)} »` : "Cet enjeu") : `Passer de ${nb(e.limite, 2)} à ${nb(e.ideal, 2)}${e.unite ? ` ${x(e.unite)}` : ""}`;
+    return `<section class="enjeu" id="${id}">
+      <header>${saisie(`${id}-nom`, "libelle", i, e.libelle, "Nom de l'enjeu", false)}<span>${nb((100 * e.priorite) / total)} %</span></header>
+      ${curseur(`${id}-p`, "priorite", 0, 10, e.priorite, `Importance de ${e.libelle}`, `data-i="${i}" step="0.5"`)}
+      <p>${trajet} <b>${FORCE[Math.round(e.priorite)]}</b>.</p>
+      ${e.type === "nombre" ? `<div class="duo"><label>Je vise${saisie(`${id}-ideal`, "ideal", i, e.ideal, `${e.libelle}, valeur visée`)}</label><label>J'accepte jusqu'à${saisie(`${id}-limite`, "limite", i, e.limite, `${e.libelle}, limite`)}</label></div>`
+        : `<ol class="options">${e.options.map((q, k) => `<li class="${q.exclue ? "exclue" : ""}"><input id="${id}-o${k}" data-a="option" data-i="${i}" data-k="${k}" value="${x(q.nom)}" aria-label="Option ${k + 1}" maxlength="60" autocomplete="off"><button data-a="monter" data-i="${i}" data-k="${k}" aria-label="Je préfère cette option à la précédente" ${k ? "" : "disabled"}>${ICONES.haut}</button><button data-a="exclure" data-i="${i}" data-k="${k}" aria-pressed="${q.exclue}">${q.exclue ? "Refusée" : "Refuser"}</button></li>`).join("")}</ol><p class="note">De votre option préférée à la moins bonne. <button class="lien" data-a="ajouter-option" data-i="${i}">Ajouter une option</button></p>`}
+      <details id="${id}-d"><summary>Réglages fins</summary>
+        ${e.type === "nombre" ? `<div class="duo"><label>Unité${saisie(`${id}-unite`, "unite", i, e.unite, "Unité", false)}</label><label>Arrondi des offres${saisie(`${id}-pas`, "pas", i, e.pas || "", "Arrondi")}</label></div>
+        <div class="champ">Ma satisfaction progresse${segment("courbe", i, e.courbe, [["regulier", "Régulièrement"], ["debut", "Surtout au début"], ["fin", "Surtout à la fin"]])}</div>` : ""}
+        <div class="champ">L'autre préfère sans doute${segment("sens", i, e.autreVeut, [["inverse", "L'inverse de moi"], ["pareil", "La même chose"]])}</div>
+        <button class="lien rouge" data-a="supprimer" data-i="${i}">Supprimer cet enjeu</button>
+      </details></section>`;
+  };
+  return `
+  <h2>Ce que vous négociez</h2>
+  <div class="duo"><label class="large">Sujet, visible par le client<input id="titre" data-a="titre" value="${x(p.titre)}" maxlength="90" autocomplete="off"></label><div class="champ large">Votre rôle${segment("role", 0, p.role, [["vendeur", "Je vends"], ["acheteur", "J'achète"]])}</div></div>
+  ${p.enjeux.map(carte).join("")}
+  <div class="puces">${Object.keys(MODELES).map((k) => `<button data-a="ajouter" data-v="${k}">${ICONES.plus}${k}</button>`).join("")}<button data-a="ajouter" data-v="choix">${ICONES.plus}Liste d'options</button></div>
+  ${calcul ? `<section class="enjeu"><header><h3>Quand préférez-vous partir ?</h3><span>${nb(p.reserve)}</span></header>
+    ${curseur("reserve", "reserve", 5, 90, p.reserve, "Réserve : en dessous, vous préférez partir")}
+    <p>${exempleReserve()}</p></section>
+  ${contreparties()}` : blocage && p.enjeux.length ? `<p class="alerte">${x(blocage)}</p>` : ""}`;
+}
+
+/** Traduit la réserve en accord concret : le plus équilibré parmi ceux qui valent juste la réserve. */
+function exempleReserve(): string {
+  const { espace: e } = calcul!;
+  const r = etat.projet.reserve;
+  let mieux = -1;
+  let note = Infinity;
+  for (let k = 0; k < e.nb; k++) {
+    if (e.x[k] < r || e.x[k] > r + 2) continue;
+    let s = 0;
+    for (let i = 0; i < e.n; i++) s += (e.uMoi[i][e.idx[k * e.n + i]] - r) ** 2;
+    if (s < note) { note = s; mieux = k; }
+  }
+  if (mieux < 0) return "Aucun accord n'atteint ce niveau.";
+  const t = M.termesDe(e, mieux);
+  return `À ce niveau, vous signeriez encore ceci, mais rien de moins bon : <b>${e.enjeux.map((j) => `${x(j.libelle.toLowerCase())} ${x(M.ecrire(j, t[j.id]))}`).join(", ")}</b>. Si votre plan B vaut mieux, montez le curseur.`;
+}
+
+const phrase = (c: Record<string, M.Condition>) => Object.entries(c).map(([id, v]) => {
+  const j = calcul?.espace.enjeux.find((q) => q.id === id);
+  if (!j) return "?";
+  const nom = x(j.libelle.toLowerCase());
+  if (typeof v !== "object") return `${nom} = ${x(M.ecrire(j, v))}`;
+  return [v.min != null ? `${nom} d'au moins ${x(M.ecrire(j, v.min))}` : "", v.max != null ? `${nom} d'au plus ${x(M.ecrire(j, v.max))}` : ""].filter(Boolean).join(" et ");
+}).join(" et ");
+
+function contreparties(): string {
+  const p = etat.projet;
+  const e = calcul!.espace;
+  if (e.n < 2) return "";
+  const conditions = (choisi: number) => e.enjeux.map((j, i) => {
+    const u = e.uMoi[i];
+    const monte = u[u.length - 1] > u[0];
+    const l = e.niveaux[i];
+    const pas = Math.max(1, Math.round(l.length / 6));
+    return `<optgroup label="${x(j.libelle)}">${l.filter((_, k) => j.type === "choix" || k % pas === 0 || k === l.length - 1).map((v) => {
+      const si = j.type === "choix" ? v : choisi ? (monte ? { min: v } : { max: v }) : (monte ? { max: v } : { min: v });
+      return `<option value="${x(JSON.stringify({ [j.id]: si }))}">${phrase({ [j.id]: si } as Record<string, M.Condition>)}</option>`;
+    }).join("")}</optgroup>`;
+  }).join("");
+  return `<section class="enjeu"><header><h3>Vos contreparties</h3></header>
+    ${p.contreparties.length ? `<ul class="liste">${p.contreparties.map((c, i) => `<li><span>Si ${phrase(c.si)}, alors ${phrase(c.alors)}.</span><button class="lien" data-a="oter-contrepartie" data-i="${i}">Retirer</button></li>`).join("")}</ul>` : `<p>Aucune offre ne pourra accorder l'un sans obtenir l'autre.</p>`}
+    <details id="cp"><summary>Ajouter une contrepartie</summary><label>Si j'accorde<select id="cp-si"><option value="">Choisir</option>${conditions(0)}</select></label><label>Alors j'obtiens<select id="cp-alors"><option value="">Choisir</option>${conditions(1)}</select></label><button data-a="contrepartie">Ajouter</button></details></section>`;
+}
+
+// --- L'autre ---
+export function autre(): string {
+  if (!calcul) return vide();
+  const { croyance: c, espace: e } = calcul;
+  const p = etat.projet;
+  const n = p.tours.length;
+  const k = c.moyenne.indexOf(Math.max(...c.moyenne));
+  const max = Math.max(...c.haut);
+  const net = n > 0 && c.bas[k] > 1 / e.n;
+  return `
+  <h2>${n === 0 ? "Vous ne savez encore rien de ses priorités" : net ? `Il semble tenir surtout à : ${x(e.enjeux[k].libelle.toLowerCase())}` : "Aucune priorité ne se détache encore"}</h2>
+  <p class="note">${n === 0 ? "Point de départ : chaque enjeu compte autant. Indiquez l'offre qu'il préfère ou qu'il écarte, l'estimation se resserre." : `Estimation après ${n} ${n > 1 ? "réactions" : "réaction"}. La barre couvre 80 % des hypothèses plausibles.`}</p>
+  <div class="poids" role="table" aria-label="Priorités estimées de l'autre">${e.enjeux.map((j, i) => `<div role="row"><span role="cell">${x(j.libelle)}</span><div class="piste" aria-hidden="true"><i class="naif" style="left:${(100 / e.n / max)}%"></i><i class="barre" style="left:${(100 * c.bas[i]) / max}%;width:${(100 * (c.haut[i] - c.bas[i])) / max}%"></i><i class="point" style="left:${(100 * c.moyenne[i]) / max}%"></i></div><b role="cell">${nb(100 * c.moyenne[i])} %<small>${nb(100 * c.bas[i])} à ${nb(100 * c.haut[i])}</small></b></div>`).join("")}</div>
+  <p class="note">Trait gris : priorités égales, l'hypothèse sans information.</p>
+  ${n >= 2 ? `<p class="${c.evidence < 1 ? "alerte" : "note"}">${c.evidence < 1 ? "Ses réactions ne s'expliquent pas mieux que le hasard. Fiez-vous peu à cette estimation et posez-lui la question." : c.evidence > 4 ? "Ses réactions vont dans le même sens. Cela n'exclut pas qu'il joue un rôle." : "Ses réactions sont compatibles entre elles, sans plus."}</p>` : ""}
+  <h3>Sa limite</h3>
+  <p class="note">${c.limite.informee ? `Il refuserait sans doute sous ${nb(c.limite.milieu)} sur 100 (de ${nb(c.limite.bas)} à ${nb(c.limite.haut)}).` : "Inconnue. La zone orange de la carte est une hypothèse large, tant qu'il n'a pas répondu « aucune ne convient »."}</p>
+  ${n ? `<h3>Ses réactions</h3><ul class="liste">${p.tours.map((t, i) => `<li><span>Série ${i + 1} : ${[t.preferee != null ? `préfère ${LETTRES[t.preferee]}` : "", t.ecartee != null ? `écarte ${LETTRES[t.ecartee]}` : "", t.aucune ? "aucune ne convient" : ""].filter(Boolean).join(", ")}</span><button class="lien" data-a="oter-serie" data-i="${i}">Retirer</button></li>`).join("")}</ul>` : ""}`;
+}
+
+// --- Fiabilité ---
+const n1 = (v: number) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+interface Etape { reactions: number; erreur: number; meilleurQueNaif: number; gain: number; premier: number; couverture: number; alerte: number }
+interface Profil { id: string; mode: string; nom: string; groupe: string; detail: string; naif: number; possible: number; etapes: Etape[] }
+interface Attaque { ecart: number; naif: number; tours: { tours: number; erreur: number; premier: number }[] }
+const R = resultats as unknown as { nb: number; profils: Profil[]; attaques: Attaque[] };
+
+function mini(p: Profil): string {
+  const W = 150;
+  const HT = 76;
+  const X = (r: number) => 6 + (r / 5) * (W - 12);
+  const Y = (v: number) => HT - 8 - (v / 22) * (HT - 16);
+  const fin = p.etapes[p.etapes.length - 1];
+  const d = fin.erreur - p.naif;
+  const mot = Math.abs(d) < 0.75 ? "équivalent" : d < 0 ? "mieux" : "moins bien";
+  return `<figure><figcaption>${x(p.nom)}</figcaption><svg viewBox="0 0 ${W} ${HT}" role="img" aria-label="${x(p.nom)} : erreur ${n1(fin.erreur)} après 5 réactions, contre ${n1(p.naif)} pour l'hypothèse naïve"><line x1="6" x2="${W - 6}" y1="${Y(0)}" y2="${Y(0)}" class="grille"/><line x1="6" x2="${W - 6}" y1="${Y(p.naif)}" y2="${Y(p.naif)}" class="ref"/><polyline points="${p.etapes.map((e) => `${X(e.reactions)},${Y(e.erreur)}`).join(" ")}"/>${p.etapes.map((e) => `<circle cx="${X(e.reactions)}" cy="${Y(e.erreur)}" r="${e.reactions === 5 ? 4 : 2.2}"><title>${e.reactions} réactions : ${n1(e.erreur)}</title></circle>`).join("")}</svg><p><b>${n1(fin.erreur)}</b> contre ${n1(p.naif)}, ${mot}</p><small>${x(p.detail)}</small></figure>`;
+}
+
+export function preuves(): string {
+  const l = R.profils.filter((p) => p.mode === "deux");
+  const v = l.find((p) => p.id === "varie")!;
+  const m = l.find((p) => p.id === "menteur")!;
+  const pr = l.find((p) => p.id === "proche")!;
+  const e = (p: Profil, n: number) => p.etapes.find((q) => q.reactions === n)!;
+  const att = R.attaques.find((a) => a.ecart === 4)!;
+  const groupe = (g: string, t: string) => `<h3>${t}</h3><div class="minis">${l.filter((p) => p.groupe === g).map(mini).join("")}</div>`;
+  return `
+  <h2>Utile face à quelqu'un de sincère, nuisible face à un menteur</h2>
+  <p class="alerte">Simulations, pas de vraies négociations : ${nb(R.nb)} négociations fictives par profil.</p>
+  <p>Avec un interlocuteur sincère, l'erreur sur ses priorités passe de ${n1(v.naif)} points (hypothèse naïve) à ${n1(e(v, 1).erreur)} après une réaction, ${n1(e(v, 2).erreur)} après deux, ${n1(e(v, 3).erreur)} après trois et ${n1(e(v, 5).erreur)} après cinq. À valeur égale pour vous, l'accord proposé vaut alors ${n1(e(v, 5).gain)} points de plus pour lui, sur ${n1(v.possible)} possibles.</p>
+  <p>Si tout compte presque autant pour lui, l'estimation fait un peu moins bien que l'hypothèse naïve : ${n1(e(pr, 5).erreur)} contre ${n1(pr.naif)}.</p>
+  <p>S'il joue de fausses priorités avec constance, l'outil le croit : erreur de ${n1(e(m, 5).erreur)} points, pire que de ne rien estimer. Rien dans l'outil ne détecte ce mensonge.</p>
+  <p class="note legende"><i class="t-lui"></i>PARETO, de 0 à 5 réactions <i class="t-ref"></i>Priorités égales. Erreur moyenne par enjeu, en points sur 100 : plus bas, mieux c'est.</p>
+  ${groupe("sincere", "Il répond sincèrement")}
+  ${groupe("hypothese", "Le modèle se trompe sur lui")}
+  ${groupe("trompeur", "Il hésite ou trompe")}
+  <h3>Ce que vos offres disent de vous</h3>
+  <p>Des offres équivalentes trahissent vos priorités à qui sait qu'elles le sont. Dans le pire cas simulé (il connaît aussi vos bornes), il trouve votre priorité n° 1 dans ${nb(100 * att.tours[0].premier)} % des cas après une série, ${nb(100 * att.tours[1].premier)} % après deux. L'écran client ne dit donc jamais que les offres se valent.</p>
+  <h3>Ce que l'outil suppose</h3>
+  <ul class="puce"><li>Chaque enjeu compte séparément : pas d'effet croisé, sauf vos contreparties.</li><li>L'autre voit chaque enjeu à l'inverse de vous, sauf si vous indiquez le contraire.</li><li>Sa satisfaction progresse régulièrement entre vos deux bornes.</li><li>La frontière dépend de ses priorités estimées : elle bouge à chaque réaction.</li></ul>`;
+}
+
+export function compte(): string {
+  if (!calcul) return "";
+  const { espace: e, frontiere: f } = calcul;
+  const r = etat.projet.reserve;
+  let n = 0;
+  for (let k = 0; k < e.nb; k++) if (e.x[k] >= r) n++;
+  const nd = f.filter((k) => e.x[k] >= r).length;
+  return `<b>${nb(n)}</b> accords possibles, <b>${nb(nd)}</b> non dominés sur la frontière`;
+}

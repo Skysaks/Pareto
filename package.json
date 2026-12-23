@@ -1,0 +1,30 @@
+{
+  "name": "pareto-offres",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PARETO — trois offres qui se valent pour vous, différentes pour l'autre. Négociation à plusieurs enjeux, calcul pur, aucune IA.",
+  "license": "UNLICENSED",
+  "author": "Florian Iglesias",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs",
+    "types": "tsc --noEmit",
+    "test": "npm run types && npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test \"tests/*.test.ts\" \"tests/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "simuler": "node simulation/simuler.ts",
+    "publier": "node simulation/publier.ts",
+    "captures": "node scripts/captures.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.18.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}
