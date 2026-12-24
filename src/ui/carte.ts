@@ -132,6 +132,10 @@ function dessinerCalque(): void {
     return `<circle cx="${px(v)}" cy="${py(pour(o))}" r="4" class="passee${t.preferee === i ? " aimee" : ""}"/>`;
   })).join("");
 
+  // Ses contre-offres : un losange, relié d'une série à l'autre. On voit s'il avance vers vous.
+  const demandes = [...p.tours.map((t) => t.demande), reaction.demande].filter((o) => !!o).map((o) => ({ X: px(M.valeurTotale(e.enjeux, e.nego.positions[e.moi], o)), Y: py(pour(o)) }));
+  const sesDemandes = demandes.length ? `<polyline points="${demandes.map((o) => `${o.X.toFixed(1)},${o.Y.toFixed(1)}`).join(" ")}" class="chemin"/>${demandes.map((o, i) => `<path d="M0-8L8 0L0 8L-8 0Z" transform="translate(${o.X.toFixed(1)},${o.Y.toFixed(1)})" class="demandee${i === demandes.length - 1 ? " derniere" : ""}"/>`).join("")}` : "";
+
   const offres = lot.map((o, i) => {
     const v = valeurs(o);
     return { i, X: px(v.moi), Y: py(pour(o)), h: py(v.haut), b: py(v.bas) };
@@ -154,6 +158,7 @@ function dessinerCalque(): void {
   <polygon points="${pts(b.haut)} ${pts(b.bas, true)}" class="bande"/>
   <line x1="${px(p.reserve)}" x2="${px(p.reserve)}" y1="${Y1 - 4}" y2="${Y0}" class="reserve"/>
   ${passes}
+  ${sesDemandes}
   ${place.map((o) => `<g><line x1="${o.D}" x2="${o.D}" y1="${o.h}" y2="${o.b}" class="doute"/><line x1="${o.X}" x2="${o.D}" y1="${o.Y}" y2="${o.Y}" class="rappel"/><circle cx="${o.D}" cy="${o.Y}" r="13" class="offre${reaction.preferee === o.i ? " aimee" : reaction.ecartee === o.i || reaction.aucune ? " ecartee" : ""}"/><text x="${o.D}" y="${o.Y + 5}" text-anchor="middle" class="lettre">${"ABC"[o.i]}</text></g>`).join("")}
   <text x="${X1}" y="${py(mil) + 17}" text-anchor="end" class="mot">${calcul!.croyance.limite.informee ? "Sa limite estimée" : large ? "Sa limite, encore inconnue (hypothèse)" : "Sa limite (hypothèse)"}</text>
   ${etiquette}

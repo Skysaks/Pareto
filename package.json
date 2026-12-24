@@ -1,6 +1,6 @@
 {
   "name": "pareto-offres",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "PARETO — trois offres qui se valent pour vous, différentes pour l'autre. Négociation à plusieurs enjeux, calcul pur, aucune IA.",
   "license": "UNLICENSED",

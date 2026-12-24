@@ -3,13 +3,13 @@ import { availableParallelism } from "node:os";
 import { writeFileSync } from "node:fs";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { PROFILS } from "./interlocuteurs.ts";
-import { ETAPES, attaque, jouer } from "./mesurer.ts";
+import { ETAPES, attaque, jouer, type Mode } from "./mesurer.ts";
 
 const NB = Number(process.argv[2]) || 1000;
 const GRAINE = 1000;
-type Tache = { type: "profil"; id: string; mode: "preferee" | "deux" } | { type: "attaque"; ecart: number };
+type Tache = { type: "profil"; id: string; mode: Mode } | { type: "attaque"; ecart: number };
 const TACHES: Tache[] = [
-  ...PROFILS.flatMap((p) => (["deux", "preferee"] as const).map((mode): Tache => ({ type: "profil", id: p.id, mode }))),
+  ...PROFILS.flatMap((p) => (p.contreSeulement ? (["contre", "demandes"] as const) : (["deux", "preferee", "contre", "demandes"] as const)).map((mode): Tache => ({ type: "profil", id: p.id, mode }))),
   ...[2, 4, 8].map((ecart): Tache => ({ type: "attaque", ecart })),
 ];
 
@@ -49,6 +49,7 @@ function traiter(t: Tache) {
         largeur: r(moyenne(c.map((x) => x.largeur)), 1),
         gain: r(moyenne(c.map((x) => x.gain))), margeGain: r(marge(c.map((x) => x.gain))),
         alerte: r(moyenne(c.map((x) => x.alerte)), 3),
+        contredit: r(moyenne(c.map((x) => x.contredit)), 3),
       };
     }),
   };

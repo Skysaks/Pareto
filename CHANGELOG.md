@@ -2,6 +2,31 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions datées.
 
+## [1.1.0] — 2026-12-24
+
+### Ajouté
+
+- Contre-offres : on note ce que l'autre propose, le moteur s'en sert pour estimer ses priorités, la carte l'affiche.
+- Contradiction entre ses choix et ses demandes : PARETO la signale et laisse choisir à quoi se fier.
+- Simulations : contre-offres avec ou sans réactions, et un dixième profil qui ment sur ses choix mais pas sur ses demandes.
+
+### Modifié
+
+- Hypothèses de départ plus larges : priorités très contrastées, quelconques ou presque égales, et part de hasard jusqu'à la totalité.
+- L'alerte « pas mieux que le hasard » s'affiche sous un rapport de 0,5 au lieu de 1. Après cinq réactions, les fausses alertes sur un interlocuteur sincère passent de 25 à 4 %. En contrepartie, elle ne repère plus que 33 % des interlocuteurs au hasard, contre 69 %.
+- Tous les chiffres publiés sont recalculés, avec les mêmes graines que la 1.0.0.
+
+### Ce que ça change dans les simulations, après cinq tours
+
+- Contre-offres notées, interlocuteur sincère : erreur de 5,6 points, contre 6,5 en 1.0.0 sans elles. Avec une priorité dominante : 6,5 contre 9,4.
+- Sans contre-offre, les nouvelles hypothèses de départ aident aux extrêmes (priorités presque égales : 4,8 contre 6,3 ; dominante : 9,1 contre 9,4) et coûtent un peu au cas courant (6,7 contre 6,5).
+- L'intervalle « à 80 % » contient la vérité 73 % du temps quand une priorité domine, contre 59 %.
+- Un menteur constant trompe toujours l'outil, et davantage si l'on note ses contre-offres.
+
+### Corrigé
+
+- Moins de trois offres proposées quand l'estimation devenait très précise.
+
 ## [1.0.0] — 2026-12-23
 
 ### Ajouté

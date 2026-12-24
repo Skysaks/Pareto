@@ -16,6 +16,7 @@ PARETO lit et écrit le format commun à MANDAT et DÉBRIEF, sans clé ajoutée.
 - **`parties`** : `moi` et `autre`. Ma position a la source `declare`, la sienne `estime`.
 - **`domaine` des nombres en liste fermée**, aux arrondis choisis dans l'outil. Un intervalle obligerait MANDAT à explorer lui-même une grille plus fine : avec cinq enjeux, il dépasse son plafond de 250 000 combinaisons et refuse le mandat. Conséquence : une offre adverse entre deux arrondis (51,50 € quand la liste contient 51 et 52) est hors domaine.
 - **`coups`** : pour chaque série qui a reçu une réaction, trois `offre` puis un `refus` par offre écartée.
+- **Sa contre-offre** est écrite comme une `offre` de `autre`. Comme les autres coups, elle n'est pas reprise à la réimportation : l'estimation repart de zéro.
 - **La préférence de l'autre n'est pas dans `coups`.** Le format n'a pas ce type, et préférer n'est pas accepter. Elle se lit dans ses `poids` estimés.
 - **`reserve` de l'autre** : une estimation, voire une simple hypothèse tant qu'il n'a pas refusé un lot entier.
 

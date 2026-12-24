@@ -21,7 +21,14 @@ export interface EnjeuSaisi {
   /** Choix : de la meilleure option pour moi à la moins bonne. */
   options: { nom: string; exclue: boolean }[];
 }
-export interface Tour { offres: Termes[]; preferee?: number; ecartee?: number; aucune?: boolean }
+export interface Tour {
+  offres: Termes[];
+  preferee?: number;
+  ecartee?: number;
+  aucune?: boolean;
+  /** Ce qu'il propose lui-même, s'il a répondu par une contre-offre. */
+  demande?: Termes;
+}
 export interface Projet {
   titre: string;
   devise: string;
@@ -32,6 +39,8 @@ export interface Projet {
   ecart: number;
   contreparties: Contrepartie[];
   tours: Tour[];
+  /** Quand ses choix et ses demandes se contredisent, ce qu'on retient. Tout, par défaut. */
+  croire?: "choix" | "demandes";
 }
 
 export const MOI = "moi";
@@ -126,7 +135,7 @@ function conditionsValides(p: Projet, c: Record<string, Condition>): boolean {
 }
 
 /**
- * Journal des tours qui ont reçu une réaction. nego/1 n'a pas de type « préférence » :
+ * Journal des tours qui ont reçu une réaction. Sa contre-offre y est une « offre » de sa part. nego/1 n'a pas de type « préférence » :
  * une préférence n'est ni une acceptation ni une citation, elle n'est donc pas écrite ici.
  * Son effet se lit dans les poids estimés de l'autre.
  */
@@ -136,6 +145,7 @@ function coups(p: Projet): Coup[] {
   for (const t of p.tours) {
     for (const o of t.offres) ajoute(MOI, "offre", o);
     t.offres.forEach((o, i) => { if (t.aucune || t.ecartee === i) ajoute(AUTRE, "refus", o); });
+    if (t.demande) ajoute(AUTRE, "offre", t.demande);
   }
   return res;
 }

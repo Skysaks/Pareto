@@ -43,7 +43,7 @@ export function offres(): string {
   const [ak, ai] = ajuste ?? [-1, -1];
   const j = e.enjeux[ai];
   const niveau = j ? e.niveaux[ai].indexOf(lot[ak][j.id]) : 0;
-  const peut = r.preferee != null || r.ecartee != null || r.aucune;
+  const peut = r.preferee != null || r.ecartee != null || r.aucune || r.demande;
   const marge = Math.max(2, Math.round((p.cible - p.reserve) * 0.15));
 
   return `
@@ -61,13 +61,30 @@ export function offres(): string {
   ${alertes.map((a) => `<p class="alerte">${a}</p>`).join("")}
   <div class="actions">
     ${peut ? `<button class="noir" data-a="suite">Proposer la suite</button>` : `<button class="noir" data-a="rdv">Montrer au client</button>`}
+    <button data-a="demande" aria-expanded="${!!r.demande}" aria-pressed="${!!r.demande}">Il propose autre chose</button>
     <button data-a="aucune" aria-pressed="${!!r.aucune}">Aucune ne convient</button>
   </div>
+  ${r.demande ? demande(r.demande) : ""}
   ${peut && r.aucune ? `<p class="note">La suite garde votre niveau. Pour concéder, visez moins : <button class="lien" data-a="ceder" data-v="${Math.max(p.reserve, p.cible - marge)}">passer de ${nb(p.cible)} à ${nb(Math.max(p.reserve, p.cible - marge))}</button></p>` : ""}
   ${serie > 1 ? `<p class="alerte">Dès la deuxième série, ne lui dites jamais que vos offres se valent pour vous. S'il connaît vos bornes, il peut en déduire vos priorités.</p>` : ""}
   <div class="reglage"><label for="cible">Valeur visée pour vous</label><output>${nb(p.cible)} sur 100</output>${curseur("cible", "cible", p.reserve, 95, p.cible, "Valeur visée pour vous")}</div>
   <div class="reglage"><label for="ecart">Écart toléré entre les trois</label><output>${nb(p.ecart)} points</output>${curseur("ecart", "ecart", 1, 12, p.ecart, "Écart toléré entre les trois offres")}</div>
   <div class="fichiers"><button data-a="fiche">Fichier client</button><button data-a="copier">Copier le texte client</button><button data-a="mandat">Exporter pour MANDAT</button></div>`;
+}
+
+/** Sa contre-offre : un curseur par enjeu, sur les valeurs que j'accepte d'envisager. */
+function demande(d: M.Termes): string {
+  const { espace: e } = calcul!;
+  const v = valeurs(d);
+  const r = etat.projet.reserve;
+  const horsRegle = !M.contrepartiesRespectees(e.nego.contreparties, d);
+  return `<section class="demande" aria-label="Sa contre-offre"><h3>Sa contre-offre</h3>
+    ${e.enjeux.map((j, i) => {
+      const l = e.niveaux[i];
+      const k = Math.max(0, l.indexOf(d[j.id]));
+      return `<div class="reglage"><label for="demande-${i}">${x(j.libelle)}</label><output>${x(M.ecrire(j, l[k]))}</output>${curseur(`demande-${i}`, "demande-valeur", 0, l.length - 1, k, `${j.libelle} demandé`, `data-i="${i}" aria-valuetext="${x(M.ecrire(j, l[k]))}"`)}</div>`;
+    }).join("")}
+    <p class="note">Vaut <b class="moi">${nb(v.moi)}</b> pour vous${v.moi < r ? `, sous votre réserve (${nb(r)})` : v.moi >= etat.projet.cible ? ", autant ou plus que ce que vous visez" : ", au-dessus de votre réserve"}${horsRegle ? ", et ne respecte pas l'une de vos contreparties" : ""}. S'il demande au-delà de vos limites, laissez le curseur en butée.</p></section>`;
 }
 
 // --- Enjeux ---
@@ -167,18 +184,31 @@ export function autre(): string {
   const net = n > 0 && c.bas[k] > 1 / e.n;
   return `
   <h2>${n === 0 ? "Vous ne savez encore rien de ses priorités" : net ? `Il semble tenir surtout à : ${x(e.enjeux[k].libelle.toLowerCase())}` : "Aucune priorité ne se détache encore"}</h2>
-  <p class="note">${n === 0 ? "Point de départ : chaque enjeu compte autant. Indiquez l'offre qu'il préfère ou qu'il écarte, l'estimation se resserre." : `Estimation après ${n} ${n > 1 ? "réactions" : "réaction"}. La barre couvre 80 % des hypothèses plausibles.`}</p>
+  <p class="note">${n === 0 ? "Point de départ : chaque enjeu compte autant. Indiquez l'offre qu'il préfère, celle qu'il écarte ou sa contre-offre : l'estimation se resserre." : `Estimation après ${n} ${n > 1 ? "réactions" : "réaction"}. La barre couvre 80 % des hypothèses plausibles.`}</p>
   <div class="poids" role="table" aria-label="Priorités estimées de l'autre">${e.enjeux.map((j, i) => `<div role="row"><span role="cell">${x(j.libelle)}</span><div class="piste" aria-hidden="true"><i class="naif" style="left:${(100 / e.n / max)}%"></i><i class="barre" style="left:${(100 * c.bas[i]) / max}%;width:${(100 * (c.haut[i] - c.bas[i])) / max}%"></i><i class="point" style="left:${(100 * c.moyenne[i]) / max}%"></i></div><b role="cell">${nb(100 * c.moyenne[i])} %<small>${nb(100 * c.bas[i])} à ${nb(100 * c.haut[i])}</small></b></div>`).join("")}</div>
   <p class="note">Trait gris : priorités égales, l'hypothèse sans information.</p>
-  ${n >= 2 ? `<p class="${c.evidence < 1 ? "alerte" : "note"}">${c.evidence < 1 ? "Ses réactions ne s'expliquent pas mieux que le hasard. Fiez-vous peu à cette estimation et posez-lui la question." : c.evidence > 4 ? "Ses réactions vont dans le même sens. Cela n'exclut pas qu'il joue un rôle." : "Ses réactions sont compatibles entre elles, sans plus."}</p>` : ""}
+  ${contradiction()}
+  ${n >= 2 && !calcul.coherence?.contredit ? `<p class="${c.evidence < M.SEUIL_HASARD ? "alerte" : "note"}">${c.evidence < M.SEUIL_HASARD ? "Ses réactions ne s'expliquent pas mieux que le hasard. Fiez-vous peu à cette estimation et posez-lui la question." : c.evidence > 4 ? "Ses réactions vont dans le même sens. Cela n'exclut pas qu'il joue un rôle." : "Ses réactions sont compatibles entre elles, sans plus."}</p>` : ""}
   <h3>Sa limite</h3>
   <p class="note">${c.limite.informee ? `Il refuserait sans doute sous ${nb(c.limite.milieu)} sur 100 (de ${nb(c.limite.bas)} à ${nb(c.limite.haut)}).` : "Inconnue. La zone orange de la carte est une hypothèse large, tant qu'il n'a pas répondu « aucune ne convient »."}</p>
-  ${n ? `<h3>Ses réactions</h3><ul class="liste">${p.tours.map((t, i) => `<li><span>Série ${i + 1} : ${[t.preferee != null ? `préfère ${LETTRES[t.preferee]}` : "", t.ecartee != null ? `écarte ${LETTRES[t.ecartee]}` : "", t.aucune ? "aucune ne convient" : ""].filter(Boolean).join(", ")}</span><button class="lien" data-a="oter-serie" data-i="${i}">Retirer</button></li>`).join("")}</ul>` : ""}`;
+  ${n ? `<h3>Ses réactions</h3><ul class="liste">${p.tours.map((t, i) => `<li><span>Série ${i + 1} : ${x([t.preferee != null ? `préfère ${LETTRES[t.preferee]}` : "", t.ecartee != null ? `écarte ${LETTRES[t.ecartee]}` : "", t.aucune ? "aucune ne convient" : "", t.demande ? `demande ${e.enjeux.map((j) => M.ecrire(j, t.demande![j.id])).join(", ")}` : ""].filter(Boolean).join(", "))}</span><button class="lien" data-a="oter-serie" data-i="${i}">Retirer</button></li>`).join("")}</ul>` : ""}`;
+}
+
+/** Ses choix disent une chose, ses demandes une autre : on montre les deux lectures et on laisse trancher. */
+function contradiction(): string {
+  const k = calcul!.coherence;
+  const croire = etat.projet.croire;
+  if (!k || (!k.contredit && !croire)) return "";
+  const { enjeux } = calcul!.espace;
+  const top = (c: M.Croyance) => x(enjeux[c.moyenne.indexOf(Math.max(...c.moyenne))].libelle.toLowerCase());
+  const [a, b] = [top(k.selonChoix), top(k.selonDemandes)];
+  return `<div class="alerte contradiction"><p><b>Ce qu'il choisit et ce qu'il demande ne racontent pas la même histoire.</b> ${a === b ? `Dans les deux cas, ${a} arrive en tête, mais le reste diverge.` : `Ses choix mettent en avant : ${a}. Ses demandes : ${b}.`} Il peut bluffer, hésiter, ou votre lecture d'un enjeu est à l'envers. Posez-lui la question avant de vous y fier.</p>
+    <div class="segment" role="group" aria-label="Ce que l'estimation retient">${([["", "Tout"], ["choix", "Ses choix"], ["demandes", "Ses demandes"]] as const).map(([v, n]) => `<button data-a="croire" data-v="${v}" aria-pressed="${(croire ?? "") === v}">${n}</button>`).join("")}</div></div>`;
 }
 
 // --- Fiabilité ---
 const n1 = (v: number) => v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-interface Etape { reactions: number; erreur: number; meilleurQueNaif: number; gain: number; premier: number; couverture: number; alerte: number }
+interface Etape { reactions: number; erreur: number; meilleurQueNaif: number; gain: number; premier: number; couverture: number; alerte: number; contredit: number }
 interface Profil { id: string; mode: string; nom: string; groupe: string; detail: string; naif: number; possible: number; etapes: Etape[] }
 interface Attaque { ecart: number; naif: number; tours: { tours: number; erreur: number; premier: number }[] }
 const R = resultats as unknown as { nb: number; profils: Profil[]; attaques: Attaque[] };
@@ -196,7 +226,10 @@ function mini(p: Profil): string {
 
 export function preuves(): string {
   const l = R.profils.filter((p) => p.mode === "deux");
+  const ct = R.profils.filter((p) => p.mode === "contre");
   const v = l.find((p) => p.id === "varie")!;
+  const vc = ct.find((p) => p.id === "varie")!;
+  const d = ct.find((p) => p.id === "double")!;
   const m = l.find((p) => p.id === "menteur")!;
   const pr = l.find((p) => p.id === "proche")!;
   const e = (p: Profil, n: number) => p.etapes.find((q) => q.reactions === n)!;
@@ -206,8 +239,9 @@ export function preuves(): string {
   <h2>Utile face à quelqu'un de sincère, nuisible face à un menteur</h2>
   <p class="alerte">Simulations, pas de vraies négociations : ${nb(R.nb)} négociations fictives par profil.</p>
   <p>Avec un interlocuteur sincère, l'erreur sur ses priorités passe de ${n1(v.naif)} points (hypothèse naïve) à ${n1(e(v, 1).erreur)} après une réaction, ${n1(e(v, 2).erreur)} après deux, ${n1(e(v, 3).erreur)} après trois et ${n1(e(v, 5).erreur)} après cinq. À valeur égale pour vous, l'accord proposé vaut alors ${n1(e(v, 5).gain)} points de plus pour lui, sur ${n1(v.possible)} possibles.</p>
-  <p>Si tout compte presque autant pour lui, l'estimation fait un peu moins bien que l'hypothèse naïve : ${n1(e(pr, 5).erreur)} contre ${n1(pr.naif)}.</p>
-  <p>S'il joue de fausses priorités avec constance, l'outil le croit : erreur de ${n1(e(m, 5).erreur)} points, pire que de ne rien estimer. Rien dans l'outil ne détecte ce mensonge.</p>
+  <p>Si tout compte presque autant pour lui, l'outil n'apporte presque rien : erreur de ${n1(e(pr, 2).erreur)} après deux réactions et ${n1(e(pr, 5).erreur)} après cinq, contre ${n1(pr.naif)} pour l'hypothèse naïve.</p>
+  <p>S'il joue de fausses priorités avec constance, l'outil le croit : erreur de ${n1(e(m, 5).erreur)} points, pire que de ne rien estimer. S'il ment pareil dans ses demandes, rien ne le détecte.</p>
+  <p>Noter ses contre-offres aide : après deux tours, l'erreur passe de ${n1(e(v, 2).erreur)} à ${n1(e(vc, 2).erreur)} avec quelqu'un de sincère. S'il ne ment que dans ses choix, la contradiction est signalée dans ${nb(100 * e(d, 5).contredit)} % des cas après cinq tours, contre ${nb(100 * e(vc, 5).contredit)} % de fausses alertes.</p>
   <p class="note legende"><i class="t-lui"></i>PARETO, de 0 à 5 réactions <i class="t-ref"></i>Priorités égales. Erreur moyenne par enjeu, en points sur 100 : plus bas, mieux c'est.</p>
   ${groupe("sincere", "Il répond sincèrement")}
   ${groupe("hypothese", "Le modèle se trompe sur lui")}

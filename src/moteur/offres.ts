@@ -38,6 +38,8 @@ const TEMP = 6; // netteté de choix supposée pour prévoir ce qu'une réaction
 const HASARD = 0.1;
 /** Une offre retenue est, pour au moins une hypothèse plausible, à ce nombre de points de la meilleure à prix égal pour moi. */
 export const TOLERANCE = 2;
+/** Quand l'autre est bien cerné, presque tout converge vers un seul accord : on élargit avant de renoncer à trois offres. */
+const TOLERANCES = [TOLERANCE, 5, 12];
 
 /**
  * Choisit trois offres de valeur presque égale pour moi. Parmi elles, on cherche :
@@ -84,92 +86,103 @@ export function genererOffres(e: Espace, c: Croyance, reglages: Reglages): Lot {
       if (v > meilleur[s]) meilleur[s] = v;
     }
   }
-  // Candidats : proches du meilleur accord possible pour au moins une hypothèse.
-  let cand: { b: number; moyen: number }[] = [];
+  const manques = new Float64Array(B);
+  const moyens = new Float64Array(B);
   for (let b = 0; b < B; b++) {
     let somme = 0;
     let min = Infinity;
     for (let s = 0; s < S; s++) { const r = meilleur[s] - u[b * S + s]; somme += r; if (r < min) min = r; }
-    if (min <= TOLERANCE) cand.push({ b, moyen: somme / S });
+    manques[b] = min;
+    moyens[b] = somme / S;
   }
-  cand.sort((p, q) => p.moyen - q.moyen || p.b - q.b);
-  if (cand.length > 120) {
-    // On garde les meilleurs en moyenne, plus le favori de chaque hypothèse.
-    const garde = new Set(cand.slice(0, 60).map((k) => k.b));
-    for (let s = 0; s < S; s++) {
-      let f = -1;
-      for (const k of cand) if (f < 0 || u[k.b * S + s] > u[f * S + s]) f = k.b;
-      garde.add(f);
-    }
-    cand = cand.filter((k) => garde.has(k.b));
-  }
-  const C = cand.length;
   const ref = meilleur.reduce((a, b) => a + b, 0) / S;
-  const ex = new Float64Array(C * S);
-  const malus = new Float64Array(C);
-  for (let a = 0; a < C; a++) {
-    for (let s = 0; s < S; s++) ex[a * S + s] = Math.exp((u[cand[a].b * S + s] - meilleur[s]) / TEMP);
-    let ras = 0;
-    for (let i = 0; i < e.n; i++) if (e.uMoi[i].length > 1 && e.uMoi[i][e.idx[bande[cand[a].b] * e.n + i]] <= 1e-9) ras++;
-    malus[a] = 1.2 * Math.max(0, ras - 1) ** 2; // une limite atteinte passe, plusieurs coûtent
-  }
 
-  const note = (lot: number[]): number => {
-    const m = lot.length;
-    let gain = 0;
-    let pire = Infinity;
-    const pm = new Array<number>(m).fill(0);
-    // Ce que la réaction apprendra : recul attendu de l'entropie quadratique (1 − Σp²) sur le choix.
-    let info = 0;
-    for (let s = 0; s < S; s++) {
-      let mx = -Infinity;
-      let z = 0;
-      for (const a of lot) { mx = Math.max(mx, u[cand[a].b * S + s]); z += ex[a * S + s]; }
-      gain += mx;
-      for (let k = 0; k < m; k++) {
-        const p = (1 - HASARD) * (ex[lot[k] * S + s] / z) + HASARD / m;
-        pm[k] += p / S;
-        info += (p * p) / S;
-      }
-    }
-    for (const p of pm) info -= p * p;
-    let cout = 0;
-    for (const a of lot) { pire = Math.min(pire, ref - cand[a].moyen); cout += malus[a]; }
-    return gain / S + 0.3 * pire + 43 * info - cout / m;
-  };
-
-  for (const mini of e.n >= 2 ? [2, 1] : [1]) {
-    const compatible = (lot: number[], a: number, sauf = -1) =>
-      lot.every((q, i) => i === sauf || (q !== a && enjeuxDifferents(e, bande[cand[q].b], bande[cand[a].b]) >= mini));
-    let meilleurLot: number[] = [];
-    let meilleureNote = -Infinity;
-    // Plusieurs départs : une recherche gloutonne seule peut se bloquer.
-    for (const d of new Set([0, C >> 1, C - 1])) {
-      const lot = [d];
-      while (lot.length < veut) {
+  const chercher = (tolerance: number, minis: number[]): Lot | null => {
+    // Candidats : proches du meilleur accord possible pour au moins une hypothèse.
+    let cand: { b: number; moyen: number }[] = [];
+    for (let b = 0; b < B; b++) if (manques[b] <= tolerance) cand.push({ b, moyen: moyens[b] });
+    cand.sort((p, q) => p.moyen - q.moyen || p.b - q.b);
+    if (cand.length > 120) {
+      // On garde les meilleurs en moyenne, plus le favori de chaque hypothèse.
+      const garde = new Set(cand.slice(0, 60).map((k) => k.b));
+      for (let s = 0; s < S; s++) {
         let f = -1;
-        let nf = -Infinity;
-        for (let a = 0; a < C; a++) if (compatible(lot, a)) { const v = note([...lot, a]); if (v > nf) { nf = v; f = a; } }
-        if (f < 0) break;
-        lot.push(f);
+        for (const k of cand) if (f < 0 || u[k.b * S + s] > u[f * S + s]) f = k.b;
+        garde.add(f);
       }
-      if (lot.length < veut) continue;
-      let courant = note(lot);
-      for (let passe = 0, mieux = true; mieux && passe < 4; passe++) {
-        mieux = false;
-        for (let k = 0; k < veut; k++) for (let a = 0; a < C; a++) {
-          if (!compatible(lot, a, k)) continue;
-          const v = note(lot.map((q, i) => (i === k ? a : q)));
-          if (v > courant + 1e-9) { lot[k] = a; courant = v; mieux = true; }
+      cand = cand.filter((k) => garde.has(k.b));
+    }
+    const C = cand.length;
+    const ex = new Float64Array(C * S);
+    const malus = new Float64Array(C);
+    for (let a = 0; a < C; a++) {
+      for (let s = 0; s < S; s++) ex[a * S + s] = Math.exp((u[cand[a].b * S + s] - meilleur[s]) / TEMP);
+      let ras = 0;
+      for (let i = 0; i < e.n; i++) if (e.uMoi[i].length > 1 && e.uMoi[i][e.idx[bande[cand[a].b] * e.n + i]] <= 1e-9) ras++;
+      malus[a] = 1.2 * Math.max(0, ras - 1) ** 2; // une limite atteinte passe, plusieurs coûtent
+    }
+
+    const note = (lot: number[]): number => {
+      const m = lot.length;
+      let gain = 0;
+      let pire = Infinity;
+      const pm = new Array<number>(m).fill(0);
+      // Ce que la réaction apprendra : recul attendu de l'entropie quadratique (1 − Σp²) sur le choix.
+      let info = 0;
+      for (let s = 0; s < S; s++) {
+        let mx = -Infinity;
+        let z = 0;
+        for (const a of lot) { mx = Math.max(mx, u[cand[a].b * S + s]); z += ex[a * S + s]; }
+        gain += mx;
+        for (let k = 0; k < m; k++) {
+          const p = (1 - HASARD) * (ex[lot[k] * S + s] / z) + HASARD / m;
+          pm[k] += p / S;
+          info += (p * p) / S;
         }
       }
-      if (courant > meilleureNote) { meilleureNote = courant; meilleurLot = lot; }
+      for (const p of pm) info -= p * p;
+      let cout = 0;
+      for (const a of lot) { pire = Math.min(pire, ref - cand[a].moyen); cout += malus[a]; }
+      return gain / S + 0.3 * pire + 43 * info - cout / m;
+    };
+
+    for (const mini of minis) {
+      const compatible = (lot: number[], a: number, sauf = -1) =>
+        lot.every((q, i) => i === sauf || (q !== a && enjeuxDifferents(e, bande[cand[q].b], bande[cand[a].b]) >= mini));
+      let meilleurLot: number[] = [];
+      let meilleureNote = -Infinity;
+      // Plusieurs départs : une recherche gloutonne seule peut se bloquer.
+      for (const d of new Set([0, C >> 1, C - 1])) {
+        const lot = [d];
+        while (lot.length < veut) {
+          let f = -1;
+          let nf = -Infinity;
+          for (let a = 0; a < C; a++) if (compatible(lot, a)) { const v = note([...lot, a]); if (v > nf) { nf = v; f = a; } }
+          if (f < 0) break;
+          lot.push(f);
+        }
+        if (lot.length < veut) continue;
+        let courant = note(lot);
+        for (let passe = 0, mieux = true; mieux && passe < 4; passe++) {
+          mieux = false;
+          for (let k = 0; k < veut; k++) for (let a = 0; a < C; a++) {
+            if (!compatible(lot, a, k)) continue;
+            const v = note(lot.map((q, i) => (i === k ? a : q)));
+            if (v > courant + 1e-9) { lot[k] = a; courant = v; mieux = true; }
+          }
+        }
+        if (courant > meilleureNote) { meilleureNote = courant; meilleurLot = lot; }
+      }
+      if (meilleurLot.length) {
+        const offres = meilleurLot.map((a) => bande[cand[a].b]);
+        const v = offres.map((k) => e.x[k]);
+        return { offres, ecart: Math.max(...v) - Math.min(...v), ...(mini < Math.min(2, e.n) || e.n < 2 ? { manque: "variete" as const } : {}) };
+      }
     }
-    if (meilleurLot.length) {
-      const offres = meilleurLot.map((a) => bande[cand[a].b]);
-      const v = offres.map((k) => e.x[k]);
-      return { offres, ecart: Math.max(...v) - Math.min(...v), ...(mini < Math.min(2, e.n) || e.n < 2 ? { manque: "variete" as const } : {}) };
-    }
-  }
-  return { offres: [bande[cand[0].b]], ecart: 0, manque: "variete" };
+    return null;
+  };
+  if (e.n >= 2) for (const t of TOLERANCES) { const l = chercher(t, [2]); if (l) return l; }
+  let premier = 0;
+  for (let b = 1; b < B; b++) if (moyens[b] < moyens[premier]) premier = b;
+  return chercher(TOLERANCE, [1]) ?? { offres: [bande[premier]], ecart: 0, manque: "variete" };
 }

@@ -21,7 +21,11 @@ b.moi{color:var(--texte-moi)}b.lui{color:var(--texte-lui)}
 .ajuste{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--voile);border-radius:18px;padding:10px 14px;font-size:14px}
 .ajuste span{flex:1 1 140px}.ajuste output{min-width:96px;text-align:center;font-weight:600;font-size:16px}
 .ajuste button:not(.lien){width:44px;padding:0;font-size:22px;background:var(--haut)}
-.actions{display:flex;gap:10px}.actions button{flex:1;padding:0 8px;min-height:50px;border-radius:25px;font-size:16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button{padding:0 8px;min-height:50px;border-radius:25px;font-size:16px}.actions .noir{grid-column:1/-1}.actions [aria-pressed=true]{background:color-mix(in srgb,var(--lui) 18%,var(--fond))}
+.demande{display:grid;gap:10px;border:1px solid var(--filet);border-radius:18px;padding:16px 18px}.demande h3{margin:0}
+.demande input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--lui) var(--p),var(--filet) var(--p))}
+.demande input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--lui) var(--p),var(--filet) var(--p))}
+.contradiction{display:grid;gap:12px}.contradiction .segment{background:color-mix(in srgb,var(--encre) 7%,transparent)}
 [data-a=aucune][aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--encre)}
 .reglage{display:grid;grid-template-columns:1fr auto;font-size:15px;font-weight:500}.reglage output{color:var(--gris);font-weight:400}.reglage input{grid-column:1/-1}
 .fichiers{display:flex;flex-wrap:wrap;gap:8px}.fichiers button{flex:1 1 auto;font-size:14px}

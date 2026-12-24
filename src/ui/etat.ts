@@ -19,6 +19,8 @@ export interface Etat {
 export interface Calcul {
   espace: M.Espace;
   croyance: M.Croyance;
+  /** Ses choix confrontés à ses demandes. Nul tant qu'il manque l'une des deux sources. */
+  coherence: M.Coherence | null;
   tirages: Float64Array[];
   bande: M.Bande;
   /** Valeur de chaque accord pour l'autre, avec ses priorités moyennes. */
@@ -92,7 +94,13 @@ function calculer({ garderLot = false } = {}): void {
     const e = espace;
     e.reserve = p.reserve;
     if (!nuages.has(e.n)) nuages.set(e.n, M.hypotheses(e.n));
-    const croyance = M.deduire(nuages.get(e.n)!, p.tours.map((t) => ({ ...t, offres: t.offres.map((o) => vueAutre(e, o)) })));
+    const h = nuages.get(e.n)!;
+    const reactions = p.tours.flatMap(({ demande, ...t }): M.Reaction[] => [
+      { ...t, offres: t.offres.map((o) => vueAutre(e, o)) },
+      ...(demande ? [M.lireContreOffre(e, demande)] : []),
+    ]);
+    const coherence = M.coherence(h, reactions);
+    const croyance = coherence && p.croire === "choix" ? coherence.selonChoix : coherence && p.croire === "demandes" ? coherence.selonDemandes : M.deduire(h, reactions);
     const tirages = M.tirages(croyance, 80);
     const y = M.valeursAutre(e, croyance.moyenne);
     let manque: M.Lot["manque"];
@@ -105,7 +113,7 @@ function calculer({ garderLot = false } = {}): void {
       etat.ajuste = null;
       manque = l.manque;
     } else manque = calcul?.manque;
-    calcul = { espace: e, croyance, tirages, y, bande: M.bandeFrontiere(e, tirages), frontiere: M.frontiere(e.x, y, e.ordre), manque };
+    calcul = { espace: e, croyance, coherence, tirages, y, bande: M.bandeFrontiere(e, tirages), frontiere: M.frontiere(e.x, y, e.ordre), manque };
   } catch (err) {
     blocage = (err as Error).message;
     calcul = null;
@@ -129,9 +137,24 @@ export function charger(k: string, projet?: Projet): void {
 export const VIERGE: Projet = { titre: "Ma négociation", devise: "EUR", role: "vendeur", enjeux: [], reserve: 35, cible: 64, ecart: 4, contreparties: [], tours: [] };
 
 /** Un changement d'enjeux rend les réactions passées inutilisables. */
-export const restructurer = (f: (p: Projet) => void) => modifier((p) => { f(p); p.tours = []; });
+export const restructurer = (f: (p: Projet) => void) => modifier((p) => { f(p); p.tours = []; delete p.croire; });
 
 export function reagir(r: Etat["reaction"]): void { etat.reaction = r; memoriser(); prevenir(); }
+
+/** Ouvre ou referme la saisie de sa contre-offre. Départ : sa dernière demande, sinon l'offre qu'il préfère. */
+export function basculerDemande(): void {
+  const { demande, ...r } = etat.reaction;
+  const derniere = etat.projet.tours.findLast((t) => t.demande)?.demande;
+  reagir(demande ? r : { ...r, demande: { ...(derniere ?? etat.lot[r.preferee ?? 0]) } });
+}
+/** `direct` : pendant le glissement du curseur, sans encombrer l'annulation. */
+export function reglerDemande(i: number, niveau: number, direct: boolean): void {
+  if (!calcul || !etat.reaction.demande) return;
+  const { enjeux, niveaux } = calcul.espace;
+  etat.reaction = { ...etat.reaction, demande: { ...etat.reaction.demande, [enjeux[i].id]: niveaux[i][niveau] } };
+  if (!direct) memoriser();
+  prevenir();
+}
 
 /** Valide la réaction et prépare la série suivante. Rend le gain estimé pour l'autre, à valeur égale pour moi. */
 export function serieSuivante(): number {
@@ -145,7 +168,7 @@ export function serieSuivante(): number {
   };
   return mieux(etat.lot) - mieux(avant);
 }
-export const retirerSerie = (i: number) => modifier((p) => p.tours.splice(i, 1));
+export const retirerSerie = (i: number) => modifier((p) => { p.tours.splice(i, 1); if (!p.tours.length) delete p.croire; });
 
 export function ajuster(k: number, i: number, sens: number): void {
   if (!calcul) return;

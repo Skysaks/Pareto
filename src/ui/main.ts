@@ -82,8 +82,11 @@ const CLICS: Record<string, (d: Donnees) => void> = {
   prefere: (d) => { const r = etat.reaction; E.reagir({ ...r, preferee: r.preferee === d.k ? undefined : d.k, ecartee: r.ecartee === d.k ? undefined : r.ecartee }); },
   ecarte: (d) => { const r = etat.reaction; E.reagir({ ...r, ecartee: r.ecartee === d.k ? undefined : d.k, preferee: r.preferee === d.k ? undefined : r.preferee }); },
   aucune: () => E.reagir({ ...etat.reaction, aucune: !etat.reaction.aucune }),
+  demande: () => E.basculerDemande(),
+  croire: (d) => E.modifier((p) => { if (d.v) p.croire = d.v as "choix" | "demandes"; else delete p.croire; }),
   suite: () => {
     const g = E.serieSuivante();
+    if (E.calcul?.coherence?.contredit && !etat.projet.croire) { dire("Ses choix et ses demandes se contredisent : voyez l'onglet L'autre."); return; }
     dire(g >= 1 ? `Même niveau pour vous, environ ${Math.round(g)} points de mieux pour lui (estimation).` : "Trois nouvelles offres, au même niveau pour vous.");
   },
   ceder: (d) => E.modifier((p) => { p.cible = Number(d.v); }, { garderLot: true }),
@@ -139,7 +142,8 @@ document.addEventListener("input", (ev) => {
   const v = Number(e.value);
   if (e.type !== "range") return;
   e.style.setProperty("--p", `${(100 * (v - Number(e.min))) / (Number(e.max) - Number(e.min))}%`);
-  if (e.dataset.a === "priorite") E.modifier((p) => { p.enjeux[Number(e.dataset.i)].priorite = v; }, { direct: true });
+  if (e.dataset.a === "demande-valeur") E.reglerDemande(Number(e.dataset.i), v, true);
+  else if (e.dataset.a === "priorite") E.modifier((p) => { p.enjeux[Number(e.dataset.i)].priorite = v; }, { direct: true });
   else E.modifier((p) => { p[e.dataset.a as "cible" | "ecart" | "reserve"] = v; p.cible = Math.max(p.cible, p.reserve); }, { direct: true });
 });
 
@@ -148,6 +152,7 @@ document.addEventListener("change", (ev) => {
   const d = donnees(e);
   switch (e.dataset.a) {
     case "priorite": case "cible": case "ecart": case "reserve": E.terminerGeste(); break;
+    case "demande-valeur": E.reglerDemande(d.i, Number(e.value), false); break;
     case "titre": E.modifier((p) => { p.titre = e.value.trim() || "Ma négociation"; }, { garderLot: true }); break;
     case "champ": E.modifier((p) => {
       const q = p.enjeux[d.i];

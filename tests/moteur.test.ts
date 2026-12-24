@@ -191,3 +191,55 @@ test("espace : trop de combinaisons, le pas s'élargit et les extrémités reste
   assert.equal(e.niveaux[0][0], 44);
   assert.equal(e.niveaux[0].at(-1), 62);
 });
+
+test("contre-offre : le mélange demandé renseigne sur les priorités, pas son niveau", () => {
+  const e = espace(projet("saas"));
+  const vraies = [0.05, 0.1, 0.6, 0.05, 0.2];
+  const y = M.valeursAutre(e, vraies);
+  // À valeur égale pour moi, il demande ce qui l'arrange le plus.
+  const demandes = [30, 45, 60].map((niveau) => {
+    let k = -1;
+    for (let i = 0; i < e.nb; i++) if (Math.abs(e.x[i] - niveau) < 1 && (k < 0 || y[i] > y[k])) k = i;
+    return M.lireContreOffre(e, M.termesDe(e, k));
+  });
+  for (const d of demandes) assert.ok(d.contre && d.offres.length > 20 && d.offres.length <= 62, String(d.offres.length));
+  const c = M.deduire(H, demandes);
+  assert.equal(c.moyenne.indexOf(Math.max(...c.moyenne)), 2);
+  assert.ok(Math.abs(c.moyenne.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+});
+
+test("contre-offre au-delà de mes limites : ramenée à la limite, jamais une erreur", () => {
+  const e = espace(projet("saas"));
+  const t = M.termesDe(e, 0);
+  const dehors = M.lireContreOffre(e, { ...t, prix: 12, volume: 9000 });
+  const auBord = M.lireContreOffre(e, { ...t, prix: 44, volume: 150 });
+  assert.deepEqual(dehors.offres[0], auBord.offres[0]);
+  assert.ok(dehors.offres.flat().every((v) => v >= 0 && v <= 100));
+});
+
+test("cohérence : nulle avec une seule source, muette s'il est constant, contredite s'il choisit à l'inverse de ce qu'il demande", () => {
+  const e = espace(projet("saas"));
+  const joue = (choisit: number[], demande: number[]) => {
+    const [yc, yd] = [M.valeursAutre(e, choisit), M.valeursAutre(e, demande)];
+    const l: M.Reaction[] = [];
+    const exclus = new Set<number>();
+    for (let t = 0; t < 4; t++) {
+      const o = M.genererOffres(e, M.deduire(H, l), { cible: 64, ecart: 4, exclus }).offres;
+      o.forEach((k) => exclus.add(k));
+      const v = o.map((k) => yc[k]);
+      l.push({ offres: vues(e, o), preferee: v.indexOf(Math.max(...v)), ecartee: v.indexOf(Math.min(...v)) });
+      let k = -1;
+      for (let i = 0; i < e.nb; i++) if (Math.abs(e.x[i] - 25 - 8 * t) < 1 && (k < 0 || yd[i] > yd[k])) k = i;
+      l.push(M.lireContreOffre(e, M.termesDe(e, k)));
+    }
+    return l;
+  };
+  const a = [0.6, 0.1, 0.05, 0.05, 0.2];
+  const b = [0.05, 0.1, 0.6, 0.2, 0.05];
+  assert.equal(M.coherence(H, joue(a, a).filter((r) => !r.contre)), null);
+  assert.equal(M.coherence(H, joue(a, a))!.contredit, false);
+  const k = M.coherence(H, joue(a, b))!;
+  assert.equal(k.contredit, true);
+  assert.equal(k.selonChoix.moyenne.indexOf(Math.max(...k.selonChoix.moyenne)), 0);
+  assert.equal(k.selonDemandes.moyenne.indexOf(Math.max(...k.selonDemandes.moyenne)), 2);
+});

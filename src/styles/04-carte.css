@@ -10,6 +10,7 @@
 .limite{stroke:var(--lui);stroke-width:1.5}
 .reserve{stroke:var(--moi);stroke-width:2}
 .passee{fill:var(--fond);stroke:var(--gris);stroke-width:1.5}.passee.aimee{fill:var(--lui);stroke:var(--fond)}
+.demandee{fill:var(--fond);stroke:var(--lui);stroke-width:2}.demandee.derniere{fill:var(--lui);stroke:var(--fond)}.chemin{fill:none;stroke:var(--lui);stroke-width:1.5;stroke-dasharray:2 4;stroke-linecap:round}
 .doute{stroke:var(--lui);stroke-width:2.5;stroke-linecap:round}
 .rappel{stroke:var(--encre);stroke-width:1.5}
 .offre{fill:var(--encre);stroke:var(--fond);stroke-width:2.5;transition:opacity .2s}.offre.aimee{fill:var(--lui)}.offre.ecartee{opacity:.42}

@@ -62,6 +62,38 @@ essai("réaction, série suivante, déduction, annulation", [1440, 900], async (
   assert.equal(await p.locator("table.offres tbody").innerText(), avant);
 });
 
+essai("contre-offre : saisie, contradiction signalée, lecture choisie, export et retrait", [390, 844], async (p) => {
+  const regler = (i: number, v: number) => p.$eval(`#demande-${i}`, (e: HTMLInputElement, x) => {
+    e.value = String(x);
+    e.dispatchEvent(new Event("input", { bubbles: true }));
+    e.dispatchEvent(new Event("change", { bubbles: true }));
+  }, v);
+  for (let t = 0; t < 4; t++) {
+    // Il choisit toujours le prix le plus bas, mais demande un prix élevé contre une mise en service rapide.
+    const prix = await p.$$eval("table.offres tbody tr:first-child td button", (l) => l.map((b) => parseFloat(b.textContent!.replace(",", "."))));
+    await p.click(`[data-a=prefere][data-k='${prix.indexOf(Math.min(...prix))}']`);
+    const pire = prix.indexOf(Math.max(...prix));
+    if (pire !== prix.indexOf(Math.min(...prix))) await p.click(`[data-a=ecarte][data-k='${pire}']`);
+    await p.click("[data-a=demande]");
+    for (const [i, v] of [14 - t, 1, 4, 0, 0].entries()) await regler(i, v);
+    assert.match(await p.locator(".demande").innerText(), /Vaut \d+ pour vous/);
+    await pasDeDebord(p);
+    await p.click("[data-a=suite]");
+  }
+  const m = JSON.parse((await telecharge(p, "mandat")).texte);
+  assert.deepEqual(verifier(m), []);
+  assert.equal(m.coups.filter((c: { partie: string; type: string }) => c.partie === "autre" && c.type === "offre").length, 4);
+  await onglet(p, "autre");
+  assert.match(await p.locator(".contradiction").innerText(), /ne racontent pas la même histoire/);
+  const avant = await p.locator(".poids").innerText();
+  await p.click("[data-a=croire][data-v=demandes]");
+  assert.notEqual(await p.locator(".poids").innerText(), avant);
+  assert.match(await p.locator("#panneau h2").innerText(), /mise en service/);
+  await pasDeDebord(p);
+  while (await p.locator("[data-a=oter-serie]").count()) await p.locator("[data-a=oter-serie]").first().click();
+  assert.equal(await p.locator(".contradiction").count(), 0);
+}, true);
+
 essai("mode rendez-vous : aucune trace privée dans la page, le choix du client revient", [1024, 768], async (p) => {
   await p.click("[data-a=rdv]");
   const html = await p.evaluate(() => document.title + document.body.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ""));

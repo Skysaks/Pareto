@@ -21,6 +21,11 @@ export interface Reaction {
   ecartee?: number;
   /** Aucune des offres ne convient. */
   aucune?: boolean;
+  /**
+   * Contre-offre : ce que l'autre demande lui-même. `offres[0]` est sa demande, les suivantes sont d'autres
+   * accords qui me coûteraient à peu près autant. Demander celui-là plutôt qu'un autre renseigne sur ses priorités.
+   */
+  contre?: boolean;
 }
 
 export interface Croyance {
@@ -38,8 +43,14 @@ export interface Croyance {
 }
 
 export const COUVERTURE = 0.8;
+/** Sous ce rapport au pur hasard, les réactions ne permettent rien de conclure. */
+export const SEUIL_HASARD = 0.5;
 const LIMITE_MIN = 15;
 const LIMITE_MAX = 65;
+/** Forme des priorités possibles, à parts égales : très contrastées, quelconques, presque égales. */
+const FORMES = [0.4, 1, 6];
+/** Une contre-offre est un choix plus libre qu'une réaction à trois offres : on la suppose moins nette. */
+const FLOU_CONTRE = 2;
 
 export function hypotheses(n: number, nb = 8000, graine = 20261223): Hypotheses {
   const h = alea(graine);
@@ -48,12 +59,12 @@ export function hypotheses(n: number, nb = 8000, graine = 20261223): Hypotheses 
   const r: Hypotheses = { n, nb, w: new Float64Array(nb * n), t: new Float64Array(nb), hasard: new Float64Array(nb), r: new Float64Array(nb) };
   for (let k = 0; k < tours; k++) {
     // Chaque tirage est repris dans ses n rotations : sans réaction, la moyenne est exactement 1/n.
-    const w = dirichlet(h, n);
+    const w = dirichlet(h, n, FORMES[k % FORMES.length]);
     for (let d = 0; d < n; d++) {
       const p = k * n + d;
       for (let i = 0; i < n; i++) r.w[p * n + i] = w[(i + d) % n];
       r.t[p] = 2 * 7.5 ** h(); // de 2 (choix net) à 15 points (choix flou), échelle log
-      r.hasard[p] = 0.5 * h() ** 2; // le plus souvent faible, jusqu'à une réaction sur deux
+      r.hasard[p] = h() ** 3; // le plus souvent faible, jusqu'à la totalité
       r.r[p] = LIMITE_MIN + (LIMITE_MAX - LIMITE_MIN) * h(); // limite de l'autre : au large, faute de mieux
     }
   }
@@ -78,6 +89,7 @@ function vraisemblance(h: Hypotheses, p: number, r: Reaction, u: number[], neg: 
   }
   const t = h.t[p];
   const e = h.hasard[p];
+  if (r.contre) return (1 - e) * proba(u, 0, FLOU_CONTRE * t) + e / m;
   let v = 1;
   if (r.preferee != null && r.ecartee != null) {
     v *= (1 - e) * proba(u, r.preferee, t) * proba(neg, r.ecartee, t, r.preferee) + e / (m * (m - 1));
@@ -94,6 +106,7 @@ function vraisemblance(h: Hypotheses, p: number, r: Reaction, u: number[], neg: 
 /** Probabilité de la réaction si l'autre répondait au hasard. */
 function auHasard(r: Reaction): number {
   const m = r.offres.length;
+  if (r.contre) return 1 / m;
   const rang = r.preferee != null && r.ecartee != null ? m * (m - 1) : r.preferee != null || r.ecartee != null ? m : 1;
   return (r.aucune ? 0.5 : 1) / rang;
 }
@@ -116,18 +129,29 @@ function quantiles(v: Float64Array, debut: number, saut: number, p: Float64Array
   return res;
 }
 
+/** Vraisemblance d'une réaction sous chaque hypothèse. Gardée en mémoire : une réaction ne change pas. */
+const dejaVu = new WeakMap<Reaction, { h: Hypotheses; l: Float64Array }>();
+function vraisemblances(h: Hypotheses, r: Reaction): Float64Array {
+  const vu = dejaVu.get(r);
+  if (vu?.h === h) return vu.l;
+  const u = new Array<number>(r.offres.length);
+  const neg = new Array<number>(r.offres.length);
+  const l = new Float64Array(h.nb);
+  for (let k = 0; k < h.nb; k++) l[k] = vraisemblance(h, k, r, u, neg);
+  dejaVu.set(r, { h, l });
+  return l;
+}
+
 export function deduire(h: Hypotheses, reactions: Reaction[]): Croyance {
   const { n, nb } = h;
   const p = new Float64Array(nb).fill(1 / nb);
-  const u: number[] = [];
-  const neg: number[] = [];
   let evidence = 1;
   for (const r of reactions) {
-    if (r.preferee == null && r.ecartee == null && !r.aucune) continue;
+    if (r.preferee == null && r.ecartee == null && !r.aucune && !r.contre) continue;
     if (r.preferee != null && r.preferee === r.ecartee) throw new Error("Une offre ne peut pas être à la fois préférée et écartée.");
-    u.length = neg.length = r.offres.length;
+    const l = vraisemblances(h, r);
     let s = 0;
-    for (let k = 0; k < nb; k++) { p[k] *= vraisemblance(h, k, r, u, neg); s += p[k]; }
+    for (let k = 0; k < nb; k++) { p[k] *= l[k]; s += p[k]; }
     for (let k = 0; k < nb; k++) p[k] /= s;
     evidence *= s / auHasard(r);
   }

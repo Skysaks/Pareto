@@ -30,6 +30,7 @@ Le moteur ignore l'interface et le langage courant. Il ne reçoit que du nego/1.
 | `moteur/accords.ts` | énumération des accords permis, en tableaux typés, 30 000 au plus |
 | `moteur/frontiere.ts` | accords non dominés ; bande d'incertitude de la frontière |
 | `moteur/inference.ts` | nuage de 8 000 hypothèses sur l'autre, repondéré à chaque réaction |
+| `moteur/contre.ts` | lecture d'une contre-offre, comparaison entre ses choix et ses demandes |
 | `moteur/offres.ts` | choix du trio d'offres |
 | `moteur/nego.ts` | contrôle d'un fichier importé, arrondi des poids |
 | `moteur/client.ts` | écran et fichier client. N'importe que des types : la réserve et les poids n'y entrent pas |
@@ -57,6 +58,14 @@ Parmi les accords à la valeur visée, on garde ceux qui sont à 2 points du mei
 `valeur attendue de sa meilleure offre + 0,3 × pire offre + 43 × information attendue − malus`
 
 L'information est le recul attendu de l'entropie quadratique du choix. Le malus croît quand une offre touche plusieurs de mes limites. Recherche gloutonne depuis trois départs, puis échanges tant que la note monte : c'est une bonne solution, pas une garantie d'optimum. Les coefficients sont des choix de conception, pas des valeurs apprises.
+
+Quand l'estimation devient très précise, il arrive que moins de trois accords soient à 2 points du meilleur. La tolérance passe alors à 5, puis à 12 points.
+
+## Contre-offres et contradictions
+
+Une contre-offre est convertie en réaction : sa demande, face à une soixantaine d'accords de valeur voisine pour moi (à 2 points près, ou les 60 plus proches). Elle entre dans la même inférence, avec un choix supposé deux fois moins net.
+
+`coherence()` calcule trois croyances : selon ses choix, selon ses demandes, selon les deux. Le rapport `P(tout) / (P(choix) × P(demandes))` compare une seule série de priorités à deux séries sans lien. Sous 0,5, l'interface affiche la contradiction. Un mensonge tenu partout donne un rapport élevé : il n'est pas détectable ainsi.
 
 ## Page hôte
 

@@ -1,7 +1,7 @@
 import { EXEMPLES } from "../src/exemples.ts";
 import { MOI, versNego } from "../src/projet.ts";
-import { alea, deduire, dirichlet, espace, genererOffres, hypotheses, poidsArrondis, valeursAutre, type Alea, type Espace, type Reaction } from "../src/moteur/index.ts";
-import type { Profil } from "./interlocuteurs.ts";
+import { alea, coherence, deduire, dirichlet, espace, genererOffres, hypotheses, lireContreOffre, poidsArrondis, termesDe, valeursAutre, SEUIL_HASARD, type Alea, type Espace, type Reaction } from "../src/moteur/index.ts";
+import { contreOffre, type Profil } from "./interlocuteurs.ts";
 
 export const ETAPES = [0, 1, 2, 3, 5];
 export const CIBLE = 64;
@@ -15,7 +15,9 @@ export function situation(h: Alea, k: number): Espace {
   return espace(n, MOI, Object.fromEntries(p.enjeux.map((e) => [e.id, e.pas])));
 }
 
-export interface Mesure { erreur: number; premier: number; dedans: number; largeur: number; gain: number; alerte: number }
+export interface Mesure { erreur: number; premier: number; dedans: number; largeur: number; gain: number; alerte: number; contredit: number }
+/** Ce que l'autre livre à chaque tour : sa préférée, sa préférée et son écartée, les deux et une contre-offre, ou une contre-offre seule. */
+export type Mode = "preferee" | "deux" | "contre" | "demandes";
 
 /** Meilleur accord pour l'autre, à valeur garantie pour moi, si ses priorités étaient `poids`. */
 function meilleurAccord(e: Espace, poids: ArrayLike<number>): number {
@@ -26,10 +28,12 @@ function meilleurAccord(e: Espace, poids: ArrayLike<number>): number {
 }
 
 /** Joue une négociation et mesure l'estimation après 0, 1, 2, 3 et 5 réactions. */
-export function jouer(profil: Profil, graine: number, mode: "preferee" | "deux", ecart = 4): { mesures: Mesure[]; naif: number; naifPremier: number; possible: number } {
+export function jouer(profil: Profil, graine: number, mode: Mode, ecart = 4): { mesures: Mesure[]; naif: number; naifPremier: number; possible: number } {
   const h = alea(graine);
   const e = situation(h, graine);
   const autre = profil.cree(h, e.n);
+  const h2 = alea(graine + 1e6); // à part : les autres tirages restent ceux de la version 1.0.0
+  const style = h2() < 0.5 ? "echange" : "ancrage";
   const reel = (k: number) => autre.w.reduce((s, w, i) => s + w * autre.u(i, e.ua[k * e.n + i]), 0);
   const top = autre.w.indexOf(Math.max(...autre.w));
   const naifAccord = reel(meilleurAccord(e, new Array(e.n).fill(1 / e.n)));
@@ -50,15 +54,19 @@ export function jouer(profil: Profil, graine: number, mode: "preferee" | "deux",
         dedans: autre.w.filter((w, i) => w >= c.bas[i] && w <= c.haut[i]).length / e.n,
         largeur: (100 * c.haut.reduce((s, x, i) => s + x - c.bas[i], 0)) / e.n,
         gain: t ? reel(meilleurAccord(e, m)) - naifAccord : 0,
-        alerte: Number(c.evidence < 1),
+        alerte: Number(c.evidence < SEUIL_HASARD),
+        contredit: Number(coherence(H, reactions)?.contredit ?? false),
       });
     }
     if (t === 5) break;
-    const l = genererOffres(e, c, { cible: CIBLE, ecart, exclus });
-    const v = l.offres.map((k) => Array.from(e.ua.subarray(k * e.n, (k + 1) * e.n)));
-    const [a, b] = autre.reagit(v);
-    reactions.push(mode === "deux" ? { offres: v, preferee: a, ecartee: b } : { offres: v, preferee: a });
-    l.offres.forEach((k) => exclus.add(k));
+    if (mode !== "demandes") {
+      const l = genererOffres(e, c, { cible: CIBLE, ecart, exclus });
+      const v = l.offres.map((k) => Array.from(e.ua.subarray(k * e.n, (k + 1) * e.n)));
+      const [a, b] = v.length > 1 ? autre.reagit(v) : [undefined, undefined]; // une seule offre : rien à comparer
+      reactions.push(mode === "preferee" ? { offres: v, preferee: a } : { offres: v, preferee: a, ecartee: b });
+      l.offres.forEach((k) => exclus.add(k));
+    }
+    if (mode === "contre" || mode === "demandes") reactions.push(lireContreOffre(e, termesDe(e, contreOffre(h2, e, autre, t, style))));
   }
   const naif = (100 * autre.w.reduce((s, w) => s + Math.abs(w - 1 / e.n), 0)) / e.n;
   return { mesures, naif, naifPremier: 1 / e.n, possible: ideal - naifAccord };
