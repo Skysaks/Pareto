@@ -195,7 +195,7 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
 [data-onglet=preuves] #zone{display:none}
 #panneau{overflow:visible;padding:20px 0 calc(100px + var(--sab))}
 #onglets{position:fixed;inset:auto 0 0;z-index:20;background:color-mix(in srgb,var(--fond) 94%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:0;border-top:1px solid var(--filet);padding:5px 8px calc(5px + var(--sab));gap:2px}
-#onglets button{flex-direction:column;gap:1px;font-size:13px;min-height:52px;border-radius:14px}#onglets svg{width:22px;height:22px}#onglets [aria-selected=true]{background:none}#onglets [aria-selected=false]{opacity:.8}
+#onglets button{flex-direction:column;gap:1px;font-size:13px;min-height:52px;border-radius:14px}#onglets svg{width:22px;height:22px}#onglets [aria-selected=true]{background:none}
 #toast{bottom:calc(80px + var(--sab))}}
 @media(max-width:480px){.reac button{display:grid;margin:4px auto}}
 @media(max-height:560px) and (max-width:940px){#zone{position:static}}
@@ -232,7 +232,7 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
         <button role="tab" data-a="onglet" data-v="autre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20c1-4 4-5.5 7.5-5.5s6.500 1.500 7.500 5.500"/></svg>L'autre</button>
         <button role="tab" data-a="onglet" data-v="preuves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg>Fiabilité</button>
       </nav>
-      <main id="panneau" role="tabpanel"></main>
+      <main id="panneau" role="tabpanel" tabindex="0" aria-label="Section ouverte"></main>
     </div>
   </div>
   <div id="toast" role="status" hidden></div>

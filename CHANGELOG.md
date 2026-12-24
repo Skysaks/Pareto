@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions datées.
 
+## [1.1.1] — 2026-12-24
+
+### Corrigé
+
+- Téléphone : les onglets inactifs étaient trop pâles pour être lus au soleil.
+- Le panneau ouvert défile au clavier.
+
 ## [1.1.0] — 2026-12-24
 
 ### Ajouté
