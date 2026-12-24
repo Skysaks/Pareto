@@ -1,5 +1,5 @@
 // Parcours détaillés : non-fuite, fichiers, cas limites, gestes. Fichier construit, ouvert depuis le disque, réseau coupé.
-import { test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -289,4 +289,39 @@ essai("client anglophone : page en anglais", [1440, 900], async (p) => {
   assert.match(f.texte, /<html lang="en">/);
   await p.click("[data-a=rdv]");
   assert.match(await p.locator("#rdv").innerText(), /Which one suits you best/);
+});
+
+test("comparer des offres reçues, puis négocier avec l'une d'elles", async ({ page }) => {
+  await page.goto(PAGE);
+  await page.click("#menu summary");
+  await page.click("[data-a=nouveau]");
+  await page.click("[data-a=modele][data-v=achat]");
+  await page.click("#menu summary");
+  await page.click("#menu [data-v=comparer]");
+  await page.fill("#recues", "Enjeu;Atelier Nord;Mécanor\nPrix unitaire;18;25\nVolume garanti;5000;5000\nDélai de paiement;60;60\nDélai de livraison;10;7\nGarantie;24;36");
+  await page.locator("#recues").blur();
+  await expect(page.locator("#panneau h2")).toContainText("Atelier Nord est la seule à respecter vos limites");
+  await page.fill("#r-1-0", "18,5");
+  await page.press("#r-1-0", "Enter");
+  await expect(page.locator("#panneau h2")).not.toContainText("seule");
+  await expect(page.locator(".classement > li")).toHaveCount(2);
+  const attente = page.waitForEvent("download");
+  await page.click("[data-a=comparatif]");
+  expect((await attente).suggestedFilename()).toContain("comparatif-confidentiel");
+});
+
+test("en ligne : le copilote reçoit le mandat et l'offre choisie, DÉBRIEF renvoie des enjeux", async ({ page }) => {
+  const html = readFileSync(new URL("../../dist/pareto.html", import.meta.url), "utf8");
+  await page.route("https://skysaks.github.io/**", (r) => r.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("https://skysaks.github.io/Pareto/");
+  await page.click("[data-a=copilote]");
+  await page.waitForURL("https://skysaks.github.io/Mandat/copilote.html");
+  const recu = await page.evaluate(() => JSON.parse(localStorage.getItem("passage/1")!));
+  expect(recu.pour).toBe("mandat");
+  expect(recu.contenu.nego.schema).toBe("nego/1");
+  expect(page.url()).not.toContain("#");
+  await page.evaluate(() => localStorage.setItem("passage/1", JSON.stringify({ pour: "pareto", le: Date.now(), contenu: { titre: "Orvane", role: "acheteur", tableau: "Enjeu;Unité;Je vise;J'accepte jusqu'à;Importance\nPrix;€;18;23;5\nDélai;jours;7;21;5" } })));
+  await page.goto("https://skysaks.github.io/Pareto/");
+  await expect(page.locator("#panneau h2").first()).toContainText("Ce que vous négociez");
+  await expect(page.locator("#panneau input[data-a=titre]")).toHaveValue("Orvane");
 });

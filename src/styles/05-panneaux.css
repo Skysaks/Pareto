@@ -75,3 +75,13 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--encre);background:va
 .bareme th[scope=row]{text-align:left;font-weight:500;padding-right:12px;overflow-wrap:anywhere}.bareme td,.bareme thead th{overflow-wrap:anywhere}.bareme td{padding-left:14px;min-width:64px}.bareme td:last-child{font-weight:600}
 .bareme thead th{border:0;font-size:13px;font-weight:400;color:var(--gris);padding-left:14px}.bareme thead th:first-child{text-align:left;padding-left:0}
 .paliers span::first-letter,.demande .liste span::first-letter{text-transform:uppercase}
+
+/* Offres reçues */
+.classement{list-style:none;padding:0;margin:0;display:grid;gap:0}.classement li{border-top:1px solid var(--filet);padding:14px 0 16px;display:grid;gap:9px;justify-items:start}.classement li>*{max-width:100%}
+.classement header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%}.classement header b{font-size:18px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}.classement header span{font-size:24px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;color:var(--texte-moi)}
+.jauge{display:block;width:100%;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--moi) var(--a),color-mix(in srgb,var(--moi) 32%,var(--fond)) var(--a) var(--b),var(--voile) var(--b))}
+.classement .ecartee header span,.classement .ecartee header b{color:var(--gris)}.classement .ecartee .jauge{opacity:.35}
+.classement details{width:100%}.classement small{color:var(--texte-moi);font-weight:600;font-size:13px}
+.defile{overflow-x:auto;overscroll-behavior-x:contain;margin-inline:-4px;padding:4px}.recues{border-collapse:collapse;min-width:100%}.recues th,.recues td{padding:5px 8px 5px 0;text-align:left;min-width:128px;font-weight:500;font-size:14px}.recues th[scope=row]{min-width:104px;max-width:150px;overflow-wrap:anywhere}.recues th small{display:block;color:var(--gris);font-weight:400}
+.recues input,.recues select{width:100%;min-width:0}.recues thead input{font-weight:600}.recues [aria-invalid]{border-color:var(--lui);color:var(--texte-lui);font-weight:600}
+.retour{align-self:flex-start}.classement[hidden]{display:none}.classement .puce small{display:inline;margin-left:4px}

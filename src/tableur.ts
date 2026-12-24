@@ -8,7 +8,7 @@ const TITRES = ["Enjeu", "Unité", "Je vise", "J'accepte jusqu'à", "Importance 
 const MAX = 12;
 
 /** Découpe en respectant les guillemets, y compris les retours à la ligne qu'ils contiennent. */
-function cellules(texte: string): string[][] {
+export function decouper(texte: string): string[][] {
   const propre = texte.replace(/^\uFEFF/, "");
   const tete = propre.split(/\r?\n/).find((l) => l.trim()) ?? "";
   const sep = [";", "\t", ","].map((s) => [s, tete.split(s).length] as const).sort((a, b) => b[1] - a[1])[0][0];
@@ -28,7 +28,7 @@ function cellules(texte: string): string[][] {
 }
 
 /** « 12 500,50 », « 9.000 » et « 1,200.5 » : des groupes de trois chiffres exacts sont des milliers, sinon le dernier signe est la décimale. */
-const lireNombre = (s = ""): number => {
+export const lireNombre = (s = ""): number => {
   const t = s.replace(/[\s\u00a0\u202f€$£%]/g, "");
   if (t === "") return NaN;
   if (/^-?\d{1,3}([.,])\d{3}(\1\d{3})*$/.test(t)) return Number(t.replace(/[.,]/g, ""));
@@ -36,7 +36,7 @@ const lireNombre = (s = ""): number => {
 };
 
 export function lireTableau(texte: string): EnjeuSaisi[] {
-  const lignes = cellules(texte);
+  const lignes = decouper(texte);
   if (lignes[0] && /^(enjeu|issue|nom|crit[eè]re)/i.test(lignes[0][0])) lignes.shift();
   if (!lignes.length) throw new Error("Tableau vide.");
   if (lignes.length > MAX) throw new Error(`Trop d'enjeux : ${lignes.length}, pour ${MAX} au plus.`);

@@ -45,6 +45,8 @@ export interface Projet {
   planB?: Termes;
   /** Langue des documents remis au client. */
   langue?: Langue;
+  /** Offres reçues de plusieurs personnes, à comparer entre elles. */
+  recues?: { nom: string; valeurs: Record<string, Valeur | null> }[];
 }
 
 export const MOI = "moi";

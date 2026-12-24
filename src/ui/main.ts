@@ -2,7 +2,9 @@ import { EXEMPLES } from "../exemples.ts";
 import { lireDossier } from "../dossier.ts";
 import { direMouvement, pageFiche } from "../fiche.ts";
 import { MODELES_METIER } from "../modeles.ts";
-import { depuisNego, type EnjeuSaisi } from "../projet.ts";
+import * as C from "../comparatif.ts";
+import { remettre, reprendre } from "../passage.ts";
+import { depuisNego, MOI, type EnjeuSaisi } from "../projet.ts";
 import { ecrireTableau, lireTableau } from "../tableur.ts";
 import type { Contrepartie, Role } from "../moteur/index.ts";
 import { actualiserCarte, installerCarte } from "./carte.ts";
@@ -12,11 +14,11 @@ import * as P from "./panneaux.ts";
 import { fichierClient, ouvrirRdv, texteClient } from "./rdv.ts";
 
 const { etat } = E;
-const VUES: Record<E.Onglet, () => string> = { offres: P.offres, enjeux: P.enjeux, autre: P.autre, plan: P.plan, preuves: P.preuves };
+const VUES: Record<E.Onglet, () => string> = { offres: P.offres, enjeux: P.enjeux, autre: P.autre, plan: P.plan, preuves: P.preuves, comparer: P.comparer };
 
 function afficher(): void {
   document.body.dataset.onglet = etat.onglet;
-  document.body.toggleAttribute("data-vide", !etat.projet.enjeux.length);
+  document.body.toggleAttribute("data-vide", !etat.projet.enjeux.length || etat.onglet === "comparer"); // la carte compare des accords, pas des offrants
   rendre($("#exemples"), Object.entries(EXEMPLES).map(([k, e]) => `<button data-a="exemple" data-v="${k}" aria-pressed="${etat.exemple === k}">${e.nom}</button>`).join("") + `<button data-a="exemple" data-v="vierge" aria-pressed="${E.estDossier()}">Mon dossier</button>`);
   rendre($("#dossiers"), P.mesDossiers());
   document.querySelectorAll<HTMLElement>("[data-a=onglet][role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === etat.onglet)));
@@ -88,6 +90,7 @@ function ouvrirTexte(texte: string, nom: string): void {
   if (E.estFichierDossier(v)) E.ouvrirDossier(lireDossier(v)); else E.charger("", depuisNego(texte, nom));
 }
 
+const modifierRecues = (f: (l: C.OffreRecue[]) => void) => E.modifier((p) => { const l = [...(p.recues ?? [])]; f(l); if (l.length) p.recues = l; else delete p.recues; }, { garderLot: true });
 type Donnees = { v: string; i: number; k: number; c: string };
 const CLICS: Record<string, (d: Donnees) => void> = {
   onglet: (d) => onglet(d.v as E.Onglet),
@@ -141,6 +144,26 @@ const CLICS: Record<string, (d: Donnees) => void> = {
   fiche: () => void enregistrer(`${nomFichier(etat.projet.titre)}-client.html`, fichierClient(...pourClient()), "text/html"),
   copier: () => void copier(texteClient(...pourClient()), "Texte client copié."),
   mandat: () => { if (!E.calcul) { dire(E.blocage ?? "Complétez les enjeux."); return; } void enregistrer(`${nomFichier(etat.projet.titre)}-confidentiel.nego.json`, E.mandat(), "application/json"); },
+  copilote: (d) => {
+    if (!E.calcul) { dire(E.blocage ?? "Complétez les enjeux."); return; }
+    const o = Number.isInteger(d.k) ? etat.projet.recues?.[d.k] : undefined, titre = o ? `${etat.projet.titre}, ${o.nom}`.slice(0, 120) : etat.projet.titre;
+    const offre = o ? Object.fromEntries(Object.entries(o.valeurs).filter(([, v]) => v != null)) : null;
+    if (remettre("mandat", { titre, nego: JSON.parse(E.mandat()), offre, langue: langue() })) return;
+    void enregistrer(`${nomFichier(titre)}-confidentiel.nego.json`, E.mandat(), "application/json").then(() => dire("Ouvrez ce fichier dans le copilote de MANDAT."));
+  },
+  "recue-ajouter": () => modifierRecues((l) => { l.push({ nom: `Offre ${l.length + 1}`, valeurs: {} }); }),
+  "recue-oter": (d) => modifierRecues((l) => { l.splice(d.k, 1); }),
+  "recues-exemple": () => modifierRecues((l) => {
+    // Trois profils lisibles : cher et sûr, bon marché et contraignant, équilibré avec un silence.
+    const { enjeux, niveaux, uMoi } = E.calcul!.espace;
+    const viser = (i: number, u: number) => niveaux[i][uMoi[i].reduce((m, v, k) => (Math.abs(v - u) < Math.abs(uMoi[i][m] - u) ? k : m), 0)];
+    for (const [nom, f] of [["Offre fictive A", (i: number) => (i === 0 ? 15 : 85)], ["Offre fictive B", (i: number) => (i === 0 ? 90 : 20)], ["Offre fictive C", (i: number) => 45 + 10 * (i % 3)]] as const) l.push({ nom, valeurs: Object.fromEntries(enjeux.map((j, i) => [j.id, nom.endsWith("C") && i === enjeux.length - 1 ? null : viser(i, f(i))])) });
+  }),
+  comparatif: () => {
+    const { espace: e } = E.calcul!, offres = etat.projet.recues!, notes = C.comparer(e.nego, MOI, e.enjeux, offres), p = E.preparation();
+    void enregistrer(`${nomFichier(etat.projet.titre)}-comparatif-confidentiel.html`, C.pageComparatif({ titre: etat.projet.titre, date: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), verdict: P.verdictComparatif(notes), enjeux: e.enjeux, poids: p.lignes.map((l) => l.poids), vise: p.lignes.map((l) => l.vise), limite: p.lignes.map((l) => l.limite), offres, notes }), "text/html");
+  },
+  "comparatif-csv": () => { const { espace: e } = E.calcul!, offres = etat.projet.recues!; void enregistrer(`${nomFichier(etat.projet.titre)}-comparatif-confidentiel.csv`, C.comparatifCsv(e.enjeux, offres, C.comparer(e.nego, MOI, e.enjeux, offres)), "text/csv"); },
   importer: () => $<HTMLInputElement>("#fichier").click(),
   // Enjeux
   role: (d) => E.modifier((p) => { p.role = d.v as Role; }, { garderLot: true }),
@@ -181,7 +204,7 @@ document.addEventListener("click", (ev) => {
 document.addEventListener("input", (ev) => {
   const e = ev.target as HTMLInputElement;
   const v = Number(e.value);
-  if (e.dataset.a === "tableau" && (ev as InputEvent).inputType === "insertFromPaste") { e.blur(); return; } // collé : on lit aussitôt
+  if ((e.dataset.a === "tableau" || e.dataset.a === "recues") && (ev as InputEvent).inputType === "insertFromPaste") { e.blur(); return; } // collé : on lit aussitôt
   if (e.type !== "range") return;
   e.style.setProperty("--p", `${(100 * (v - Number(e.min))) / (Number(e.max) - Number(e.min))}%`);
   if (e.dataset.a === "demande-valeur") E.reglerDemande(Number(e.dataset.i), v, true);
@@ -213,6 +236,21 @@ document.addEventListener("change", (ev) => {
       break;
     }
     case "planb": E.modifier((p) => { p.planB = { ...p.planB, [p.enjeux[d.i].id]: E.calcul!.espace.niveaux[d.i][Number(e.value)] }; }, { garderLot: true }); break;
+    case "recue-nom": modifierRecues((l) => { l[d.k] = { ...l[d.k], nom: e.value.trim() || `Offre ${d.k + 1}` }; }); break;
+    case "recue": modifierRecues((l) => {
+      const q = etat.projet.enjeux[d.i], v = q.type === "choix" ? e.value || null : num(e.value);
+      l[d.k] = { ...l[d.k], valeurs: { ...l[d.k].valeurs, [q.id]: typeof v === "number" && !Number.isFinite(v) ? null : v } };
+    }); break;
+    case "recues": {
+      const texte = e.value;
+      if (texte.trim()) try {
+        const { offres, ignores } = C.lireOffres(texte, E.calcul!.espace.enjeux, Object.fromEntries(etat.projet.enjeux.map((q) => [q.id, q.options.map((o) => o.nom)])));
+        e.value = "";
+        modifierRecues((l) => { l.splice(0, l.length, ...offres); });
+        dire(ignores.length ? `Lignes sans enjeu correspondant, ignorées : ${ignores.join(", ")}.` : `${offres.length} offres lues.`);
+      } catch (err) { dire((err as Error).message); }
+      break;
+    }
     case "tableau": {
       const texte = e.value;
       if (texte.trim()) ouvrir(() => { E.charger("", { ...E.VIERGE, enjeux: lireTableau(texte) }); });
@@ -228,4 +266,14 @@ document.addEventListener("keydown", (ev) => {
 
 installerCarte();
 E.restaurer();
+{
+  // Depuis DÉBRIEF : les enjeux de la négociation précédente, à reprendre et à corriger.
+  const recu = reprendre("pareto");
+  if (recu && typeof recu.tableau === "string") try {
+    const role: Role = recu.role === "acheteur" ? "acheteur" : "vendeur";
+    E.charger("", { ...E.VIERGE, role, titre: typeof recu.titre === "string" ? recu.titre.slice(0, 90) : E.VIERGE.titre, enjeux: lireTableau(recu.tableau) });
+    etat.onglet = "enjeux";
+    dire("Vos enjeux de la dernière fois. Corrigez les objectifs et l'importance.");
+  } catch (err) { dire((err as Error).message); }
+}
 E.prevenir();

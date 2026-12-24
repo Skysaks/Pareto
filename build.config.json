@@ -115,9 +115,36 @@
                 "wait": 600
               }
             ]
+          },
+          {
+            "file": "comparer.png",
+            "width": 1280,
+            "height": 900,
+            "steps": [
+              {
+                "click": "#menu summary"
+              },
+              {
+                "click": "[data-a=nouveau]"
+              },
+              {
+                "click": "[data-v=achat]"
+              },
+              {
+                "click": "#menu summary"
+              },
+              {
+                "click": "#menu [data-v=comparer]"
+              },
+              {
+                "click": "[data-a=recues-exemple]",
+                "wait": 4200
+              }
+            ]
           }
         ]
-      }
+      },
+      "nom": "PARETO"
     }
   ],
   "card": {

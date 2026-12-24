@@ -62,6 +62,8 @@ export function lireDossier(v: unknown): Dossier {
     ...(p.croire === "choix" || p.croire === "demandes" ? { croire: p.croire } : {}),
     ...(planB ? { planB } : {}), ...(p.langue === "en" ? { langue: "en" as const } : {}),
   };
+  const recues = liste(p.recues, 8).filter(objet).map((o) => ({ nom: texte(o.nom, 60, "Offre"), valeurs: Object.fromEntries([...ids].map((k) => [k, objet(o.valeurs) && Object.hasOwn(o.valeurs, k) && valeur(o.valeurs[k]) ? (o.valeurs[k] as Valeur) : null])) }));
+  if (recues.length) projet.recues = recues;
   const lot = lots(v.lot);
   return { projet, lot, reaction: reaction(v.reaction, lot.length) };
 }

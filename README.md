@@ -19,15 +19,16 @@ Une négociation porte rarement sur le seul prix. Il y a aussi le délai, le vol
 | Quand | Ce que fait PARETO |
 |---|---|
 | **La veille** | Traduit vos objectifs, vos limites et votre plan B en une réserve chiffrée. Imprime une fiche de préparation. |
+| **Plusieurs offres reçues** | Les note avec vos critères, dit si le classement tient, et quoi demander à chacun. |
 | **À l'ouverture** | Propose trois offres différentes qui se valent pour vous, sur un écran ou une page que le client peut voir. |
 | **Pendant** | Déduit ses priorités de ses réactions. Dit ce que vaut sa contre-offre, et quoi lui demander pour l'accepter. |
 | **Quand il faut céder** | Donne l'ordre des concessions, de plus en plus petites, sans jamais descendre sous votre réserve. |
 
 Huit points de départ par métier : achat fournisseur, renouvellement client, mission freelance, salaire, contrat de joueur, bail commercial, sponsoring, vente immobilière. Ou un tableau collé depuis Excel.
 
-| Le plan de concessions | Les points de départ |
+| Comparer des offres reçues | Le plan de concessions |
 |---|---|
-| ![Ordre des concessions, de 64 à 37 points, et valeur de chaque geste](docs/captures/plan.png) | ![Huit métiers, ou un tableau collé](docs/captures/depart.png) |
+| ![Trois offres fictives classées, avec le geste qui changerait l'ordre](docs/captures/comparer.png) | ![Ordre des concessions, de 64 à 37 points, et valeur de chaque geste](docs/captures/plan.png) |
 
 ## Commencer en cinq minutes
 
@@ -37,6 +38,8 @@ Huit points de départ par métier : achat fournisseur, renouvellement client, m
 4. **Montrez les trois offres** au client, ou envoyez-lui la page, en français ou en anglais. Notez laquelle il préfère.
 5. **Proposez la suite** : même valeur pour vous, mieux ajustée à lui.
 
+Sur téléphone, « Sur l'écran d'accueil » installe l'outil : il s'ouvre ensuite sans réseau.
+
 Tout le reste, avec des exemples par métier : [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Ce que l'outil contient
@@ -44,6 +47,8 @@ Tout le reste, avec des exemples par métier : [docs/GUIDE.md](docs/GUIDE.md).
 - **Trois offres équivalentes** (méthode MESO, *multiple equivalent simultaneous offers*), ajustables case par case.
 - **Estimation des priorités de l'autre**, avec son incertitude, à partir de ses choix et de ses contre-offres. Signale quand les deux se contredisent.
 - **Réponse à une contre-offre** : « accepter, à condition d'obtenir… », prêt à copier.
+- **Comparatif d'offres reçues** : fournisseurs, employeurs, acheteurs. Notes sur vos critères, limites dépassées, geste qui suffirait à changer l'ordre, et fiche de décision à joindre au dossier.
+- **Passage direct au [copilote de MANDAT](https://github.com/Skysaks/Mandat)**, avec vos limites et l'offre choisie.
 - **Plan de concessions et barème** : ce que vaut chaque geste, converti sur votre enjeu principal (« six mois d'engagement valent 3,50 € par licence »).
 - **Contreparties obligatoires** : « prix sous 21 € seulement si 9 000 unités ». Aucune offre ne peut les oublier.
 - **Écran et page client** sans réserve, priorités ni valeur calculée, en français ou en anglais.
@@ -90,13 +95,16 @@ Tableaux complets, calcul détaillé et ce que vos propres offres révèlent de 
 - **Sa limite est une hypothèse** tant qu'il n'a pas refusé un lot entier.
 - **Préférer n'est pas accepter.** L'outil ne donne aucune probabilité de signature.
 - **Vos offres parlent de vous.** Deux séries d'offres équivalentes suffisent presque à révéler vos priorités à qui sait qu'elles se valent. L'écran client ne le dit jamais ; ne le dites pas non plus.
+- **Le comparatif note ce que vous avez déclaré important**, rien d'autre : ni le sérieux d'un offrant, ni sa solidité financière.
 - **Les montants des modèles sont des exemples**, pas des références de marché. Rien ici n'est un conseil juridique ou financier.
 - **Deux parties seulement.**
 - **Tests automatiques sur Chromium** (bureau et mobile émulé) ; Safari et Firefox ne sont pas couverts par la CI.
 
 ## Confidentialité
 
-Tout se calcule dans le navigateur, rien n'est envoyé : la page n'a le droit de joindre aucune adresse. Vos dossiers restent dans le stockage local de ce navigateur. Sur un appareil partagé, enregistrez-les dans un fichier puis effacez-les du menu.
+Tout se calcule dans le navigateur, rien n'est envoyé : la page n'a le droit de joindre aucune adresse. Vos dossiers restent dans le stockage local de ce navigateur. Sur un appareil partagé, enregistrez-les dans un fichier puis effacez-les du menu. Continuer dans le copilote dépose vos limites dans ce même stockage, le temps d'ouvrir l'autre page, qui les efface aussitôt.
+
+Le comparatif contient vos critères et les offres de chacun : c'est un document interne.
 
 Les fichiers de dossier, le tableau des enjeux, la fiche de préparation et l'export nego/1 contiennent votre réserve ou vos limites : ils ne vont pas au client. Seules la page client et son texte sont faits pour lui. Signalement des failles : [SECURITY.md](SECURITY.md).
 
@@ -122,7 +130,9 @@ src/
   moteur/               calcul pur : valeur, accords, frontière, offres, inférence, plan de concessions, page client
   projet.ts             de la saisie en langage courant vers nego/1, et retour
   modeles.ts            huit points de départ par métier
+  comparatif.ts         offres reçues : notes, solidité du classement, demandes, fiche de décision
   tableur.ts            enjeux ↔ tableau CSV
+  passage.ts            d'un outil à l'autre, sans fichier
   dossier.ts            fichier complet d'une négociation
   fiche.ts              fiche de préparation à imprimer
   ui/ styles/ fonts/    interface, sans framework

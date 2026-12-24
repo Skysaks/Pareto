@@ -92,3 +92,19 @@ Une page qui intègre PARETO peut fournir `globalThis.paretoHote.enregistrer(nom
 `paliers` part de l'accord visé et descend vers la réserve en trois étapes : 50 %, 80 % puis 100 % de l'écart. À chaque palier, il choisit parmi les accords permis celui qui est estimé le meilleur pour l'autre en changeant peu de choses, sous une contrainte : aucun enjeu ne revient en arrière. Sans elle, le plan reprenait parfois une concession déjà faite, ce qu'aucun négociateur ne peut défendre. Les proportions sont un choix de conception.
 
 `ripostes` cherche, à partir d'une contre-offre, les plus petits changements qui la ramènent au niveau visé, ou à défaut au-dessus de la réserve.
+
+## Comparer des offres reçues
+
+`comparatif.ts` note chaque offre avec le même calcul que le reste, de 0 (toutes mes limites) à 100 (tous mes objectifs). Trois règles :
+
+- **une valeur absente n'est pas inventée** : la note devient une fourchette, de la limite à l'objectif sur cet enjeu ;
+- **une limite dépassée écarte l'offre**, au lieu de lui retirer des points qu'un bon prix rattraperait ;
+- **dépasser l'objectif ne rapporte rien**, sinon un seul critère extrême emporterait tout.
+
+La solidité refait le classement sur 2 000 jeux de poids, chacun multiplié par une loi log-normale d'écart type 0,35, avec une graine fixe. Le 0,35 et le seuil de 70 % sont des choix de conception.
+
+## D'un outil à l'autre
+
+PARETO, MANDAT et DÉBRIEF en ligne partagent le site `skysaks.github.io`, donc le même stockage. `passage.ts`, identique dans les trois dépôts, y dépose un contenu, change de page, et l'autre outil le lit puis l'efface. Un dépôt vaut cinq minutes et pour un seul destinataire. Rien ne passe par l'adresse de la page. Ailleurs, un fichier prend le relais.
+
+`scripts/site.mjs` rend la version en ligne installable : manifeste, icônes, et un cache qui ne sert que hors ligne.

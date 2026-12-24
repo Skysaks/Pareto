@@ -20,7 +20,7 @@ const modele = (nom: string, detail: string, role: Projet["role"], titre: string
 /** Points de départ par métier. Les montants sont des exemples à remplacer, pas des références de marché. */
 export const MODELES_METIER: Record<string, { nom: string; detail: string; projet: Projet }> = {
   achat: modele("Achat fournisseur", "Prix, volume, paiement, délai, garantie", "acheteur", "Contrat d'approvisionnement", [
-    ["prix", "Prix unitaire", "€", 18, 23, 0.5, 9],
+    ["prix", "Prix unitaire", "€/unité", 18, 23, 0.5, 9],
     ["volume", "Volume garanti", "unités/an", 5000, 12000, 1000, 4],
     ["paiement", "Délai de paiement", "jours", 60, 30, 15, 5],
     ["delai", "Délai de livraison", "jours", 7, 21, 2, 6],

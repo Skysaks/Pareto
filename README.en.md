@@ -19,13 +19,16 @@ A negotiation is rarely about price alone. Timing, volume, contract length and p
 | When | What PARETO does |
 |---|---|
 | **The day before** | Turns your goals, limits and plan B into one walk-away number. Prints a preparation sheet. |
+| **Several offers received** | Scores them on your criteria, says whether the ranking holds, and what to ask each of them. |
 | **Opening** | Suggests three different offers worth the same to you, on a screen or page the client may see. |
 | **During** | Infers their priorities from their reactions. Says what their counter-offer is worth, and what to ask for in return. |
 | **When you must concede** | Gives the order of concessions, each smaller than the last, never below your reserve. |
 
 Eight starting points by job: supplier purchase, client renewal, freelance work, salary, player contract, commercial lease, sponsorship, property sale. Or paste a table from a spreadsheet.
 
-![Concession plan, from 64 down to 37 points, and what each move is worth](docs/captures/plan.png)
+| Comparing offers received | The concession plan |
+|---|---|
+| ![Three fictional offers ranked, with the move that would change the order](docs/captures/comparer.png) | ![Concession plan, from 64 down to 37 points, and what each move is worth](docs/captures/plan.png) |
 
 ## Start in five minutes
 
@@ -35,11 +38,15 @@ Eight starting points by job: supplier purchase, client renewal, freelance work,
 4. **Show the three offers** ("Montrer au client"), or send the page, in French or English. Note which one they prefer.
 5. **Propose the next set** ("Proposer la suite"): same value for you, better fitted to them.
 
+On a phone, "Add to Home Screen" installs the tool: it then opens without a network.
+
 ## What is inside
 
 - **Three equivalent offers** (MESO, *multiple equivalent simultaneous offers*), adjustable cell by cell.
 - **An estimate of their priorities**, with its uncertainty, from their choices and counter-offers. Flags contradictions between the two.
 - **An answer to a counter-offer**: "accept, provided that…", ready to copy.
+- **Comparison of offers received**: suppliers, employers, buyers. Scores on your criteria, broken limits, the one move that would change the order, and a decision sheet for the file.
+- **Direct hand-off to the [MANDAT copilot](https://github.com/Skysaks/Mandat)**, with your limits and the chosen offer.
 - **A concession plan and exchange rates**: what each move is worth, converted to your main issue ("six months of commitment are worth €3.50 per licence").
 - **Mandatory conditions**: "under €21 only for 9,000 units". No offer can forget them.
 - **A client screen and page** with no reserve, priority or computed value, in French or English.
@@ -84,13 +91,14 @@ Full tables, detailed computation, and what your own offers reveal about you: [d
 - **Their walk-away level is a guess** until they reject a whole set.
 - **Preferring is not accepting.** The tool gives no probability of signing.
 - **Your offers talk about you.** Two sets of equivalent offers are almost enough to reveal your priorities to anyone who knows they are equivalent. The client screen never says so; neither should you.
+- **The comparison scores what you declared important**, nothing else: neither a bidder's reliability nor its financial health.
 - **Template amounts are examples**, not market references. Nothing here is legal or financial advice.
 - **Two parties only.**
 - **Automated tests run on Chromium** (desktop and emulated mobile); Safari and Firefox are not covered by CI.
 
 ## Privacy
 
-Everything is computed in the browser and nothing is sent: the page is not allowed to contact any address. Your files stay in this browser's local storage. On a shared device, save them to a file and delete them from the menu.
+Everything is computed in the browser and nothing is sent: the page is not allowed to contact any address. Your files stay in this browser's local storage. On a shared device, save them to a file and delete them from the menu. Continuing in the copilot leaves your limits in that same storage for the time it takes to open the other page, which erases them at once.
 
 Saved files, the issue table, the preparation sheet and the nego/1 export contain your reserve or limits: they are not for the client. Only the client page and its text are. Vulnerability reports: [SECURITY.md](SECURITY.md).
 

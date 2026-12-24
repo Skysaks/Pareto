@@ -9,7 +9,7 @@ const CLE_DOSSIERS = "pareto/dossiers";
 const MAX_DOSSIERS = 40;
 const HISTORIQUE = 60;
 
-export type Onglet = "offres" | "enjeux" | "autre" | "plan" | "preuves";
+export type Onglet = "offres" | "enjeux" | "autre" | "plan" | "preuves" | "comparer";
 export interface Etat {
   /** Exemple ouvert, ou identifiant du dossier de la personne. */
   exemple: string;

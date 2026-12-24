@@ -10,6 +10,7 @@ Du premier dossier au rendez-vous. Comptez vingt minutes de réflexion pour une 
 - [6. Répondre à une contre-offre](#6-répondre-à-une-contre-offre)
 - [7. Céder dans le bon ordre](#7-céder-dans-le-bon-ordre)
 - [8. Après l'accord](#8-après-laccord)
+- [Comparer des offres reçues](#comparer-des-offres-reçues)
 - [Par métier](#par-métier)
 - [Importer un tableau](#importer-un-tableau)
 - [Fichiers : lesquels partager](#fichiers--lesquels-partager)
@@ -88,9 +89,35 @@ Le **barème** convertit chaque geste sur votre enjeu principal. Si « six mois 
 
 Une règle : annoncez la contrepartie avant le geste. « Si vous partez sur 24 mois, je peux descendre à 55 €. »
 
+## Négocier par écrit
+
+Onglet **Offres**, « Continuer dans le copilote ». Vos limites passent dans [MANDAT](https://github.com/Skysaks/Mandat) : vous collez chaque message reçu, il écrit la réponse sans jamais les dépasser. Hors ligne, un fichier remplace le passage direct.
+
 ## 8. Après l'accord
 
 Exportez le dossier au format nego/1, puis ouvrez-le dans [DÉBRIEF](https://github.com/Skysaks/Debrief) avec la transcription ou les e-mails. Vous verrez si un meilleur accord existait, et à quel moment il s'est perdu.
+
+## Comparer des offres reçues
+
+![Trois offres fictives comparées](captures/comparer.png)
+
+Trois fournisseurs, deux employeurs, quatre acheteurs : menu, **« Comparer des offres reçues »**.
+
+1. **Réglez vos enjeux avant d'ouvrir les offres.** Sinon, on ajuste ses critères à son favori sans s'en rendre compte.
+2. **Collez un tableau** : les noms en première ligne, puis une ligne par enjeu. Ou saisissez-les.
+3. **Lisez le titre.** Il dit qui est en tête, ou que l'écart est trop mince pour trancher.
+
+| Ce que vous voyez | Ce que cela veut dire |
+|---|---|
+| **46 à 57** | Il manque une information. La note ira de l'un à l'autre selon la réponse : demandez-la. |
+| **En tête dans 98 % des cas** | Le classement refait 2 000 fois, en faisant varier l'importance de chaque critère d'environ un tiers. Sous 70 %, ne tranchez pas sur la note. |
+| **Dépasse votre limite** | L'offre est écartée, même bien notée. Soit elle bouge, soit votre limite n'en était pas une. |
+| **Un seul de ces gestes met cette offre en tête** | Le plus petit effort qui suffirait, enjeu par enjeu. |
+| **Quoi lui demander encore** | Ce que les autres font mieux que l'offre de tête. |
+
+« Négocier avec… » ouvre le copilote avec vos limites et cette offre déjà saisie. **« Fiche de décision »** produit le tableau complet avec poids, limites et notes, à joindre au dossier.
+
+Annoncer à un offrant ce que propose un autre, chiffres à l'appui, peut être interdit par un appel d'offres ou un accord de confidentialité. « J'ai une meilleure proposition sur le délai » suffit en général. Un marché public a ses propres règles de notation : cet outil ne les remplace pas.
 
 ## Par métier
 
@@ -129,6 +156,7 @@ Menu, « Tableau des enjeux » produit le même format : pratique pour faire rem
 | Dossier PARETO (`.json`) | **oui** | vous, votre équipe |
 | Tableau des enjeux (`.csv`) | **oui**, vos limites | vous, votre équipe |
 | Fiche de préparation (`.html`) | **oui** | vous |
+| Comparatif (`.html`, `.csv`) | **oui**, et les offres de chacun | votre équipe |
 | Export nego/1 (`confidentiel`) | **oui** | MANDAT, DÉBRIEF |
 
 ## Questions fréquentes

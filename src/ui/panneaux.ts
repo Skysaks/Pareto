@@ -1,4 +1,5 @@
 import resultats from "../../simulation/resultats.json" with { type: "json" };
+import * as C from "../comparatif.ts";
 import * as M from "../moteur/index.ts";
 import { MODELES_METIER } from "../modeles.ts";
 import { MOI, type EnjeuSaisi } from "../projet.ts";
@@ -71,6 +72,7 @@ export function offres(): string {
   ${serie > 1 ? `<p class="alerte">Dès la deuxième série, ne lui dites jamais que vos offres se valent pour vous. S'il connaît vos bornes, il peut en déduire vos priorités.</p>` : ""}
   <div class="reglage"><label for="cible">Valeur visée pour vous</label><output>${nb(p.cible)} sur 100</output>${curseur("cible", "cible", p.reserve, 95, p.cible, "Valeur visée pour vous")}</div>
   <div class="reglage"><label for="ecart">Écart toléré entre les trois</label><output>${nb(p.ecart)} points</output>${curseur("ecart", "ecart", 1, 12, p.ecart, "Écart toléré entre les trois offres")}</div>
+  <section class="remise" aria-label="Négocier par écrit"><h3>Négocier par écrit</h3><p class="note">Vous collez chaque message reçu, le copilote écrit la réponse sans jamais dépasser ces limites.</p><div class="fichiers"><button data-a="copilote">Continuer dans le copilote</button><button data-a="onglet" data-v="comparer">Comparer des offres reçues</button></div></section>
   <section class="remise" aria-label="Documents pour le client"><h3>À remettre au client</h3>${segment("langue", 0, p.langue ?? "fr", [["fr", "En français"], ["en", "En anglais"]])}<div class="fichiers"><button data-a="fiche">Page à envoyer</button><button data-a="copier">Copier le texte</button></div></section>`;
 }
 
@@ -119,6 +121,52 @@ export function plan(): string {
   <ul class="puce">${q.map((t) => `<li>${x(t)}</li>`).join("")}</ul>
   <div class="actions"><button class="noir" data-a="preparation">Fiche de préparation à imprimer</button></div>
   <p class="note">Elle contient votre réserve et votre plan de concessions : ne la laissez pas sur la table.</p>`;
+}
+
+// --- Offres reçues ---
+/** Toutes les options, y compris celles que j'ai exclues : une offre reçue peut les contenir. */
+const toutesOptions = (i: number) => etat.projet.enjeux[i].options.map((o) => o.nom);
+const pc = (v: number) => `${nb(100 * v)}\u00a0%`;
+export function verdictComparatif(notes: C.Note[]): string {
+  const r = C.classer(notes), a = notes[r[0]], b = notes[r[1]];
+  if (!a) return "Quelles offres avez-vous reçues ?";
+  if (notes.every((n) => n.detail.every((v) => v === null))) return "Que propose chacun ?";
+  if (!a.recevable) return notes.length > 1 ? "Aucune offre ne respecte vos limites" : `${a.nom} ne respecte pas vos limites`;
+  if (!b) return `${a.nom} vaut ${nb(C.milieu(a))} sur 100 pour vous`;
+  if (!b.recevable) return `${a.nom} est la seule à respecter vos limites`;
+  return a.tete < 0.7 ? `Trop serré pour trancher sur la note : ${a.nom} ou ${b.nom}` : `${a.nom} arrive en tête, ${nb(C.milieu(a) - C.milieu(b))} points devant ${b.nom}`;
+}
+export function comparer(): string {
+  if (!calcul) return vide();
+  const { espace: e } = calcul, offres = etat.projet.recues ?? [];
+  const retour = `<button class="lien retour" data-a="onglet" data-v="offres">Revenir à mes offres</button>`;
+  const coller = `<label>Coller depuis Excel ou Google Sheets : les noms en première ligne, puis une ligne par enjeu<textarea id="recues" data-a="recues" rows="3" spellcheck="false" placeholder="; Atelier Nord ; Mécanor&#10;${x(e.enjeux[0].libelle)} ; … ; …"></textarea></label>`;
+  if (!offres.length) return `${retour}<h2>Quelles offres avez-vous reçues ?</h2>
+    <p class="note">Elles seront notées avec vos enjeux et vos priorités, posés avant de les lire. C'est ce qui rend le choix défendable.</p>
+    <div class="actions"><button class="noir" data-a="recue-ajouter">Saisir une première offre</button><button data-a="recues-exemple" class="large">Voir avec trois offres fictives</button></div>${coller}`;
+  const notes = C.comparer(e.nego, MOI, e.enjeux, offres), r = C.classer(notes), premiere = notes[r[0]], prix = (n: C.Note) => (n.haut - n.bas < 0.5 ? nb(n.bas) : `${nb(n.bas)} à ${nb(n.haut)}`);
+  const vides = notes.every((n) => n.detail.every((v) => v === null));
+  const nomDe = (id: string) => e.enjeux.find((j) => j.id === id)!.libelle.toLowerCase();
+  const geste = (d: C.Demande) => `${x(d.enjeu.libelle)} : ${d.de == null ? "?" : x(M.ecrire({ ...d.enjeu, unite: d.enjeu.type === "nombre" ? "" : d.enjeu.unite }, d.de))} → ${x(M.ecrire(d.enjeu, d.a))}`;
+  return `${retour}<h2>${x(verdictComparatif(notes))}</h2>
+  ${offres.length > 1 && premiere.recevable && !vides ? `<p class="note">${x(premiere.nom)} reste en tête dans <b>${pc(premiere.tete)}</b> des cas si l'importance de vos critères varie d'environ un tiers.</p>` : ""}
+  <ol class="classement"${vides ? " hidden" : ""}>${r.map((k) => {
+    const n = notes[k], d = C.demandes(e.nego, MOI, e.enjeux, e.niveaux, offres, notes, k, k === r[0] ? 101 : C.milieu(premiere) + 0.5);
+    const l = k === r[0] ? d.alignements : d.suffisent.length ? d.suffisent : d.alignements;
+    return `<li${n.recevable ? "" : ' class="ecartee"'}><header><b>${x(n.nom)}</b><span class="moi">${prix(n)}</span></header><i class="jauge" style="--a:${n.bas}%;--b:${n.haut}%"></i>
+      ${n.hors.length ? `<p class="alerte">Dépasse votre limite : ${x(n.hors.map(nomDe).join(", "))}.</p>` : ""}${n.contreparties ? "" : `<p class="alerte">Ne respecte pas l'une de vos contreparties.</p>`}${n.manque.length ? `<p class="note">À lui demander d'abord : ${x(n.manque.map(nomDe).join(", "))}.</p>` : ""}
+      ${l.length ? `<details id="dem-${k}"><summary>${k === r[0] ? "Quoi lui demander encore" : d.suffisent.length ? "Un seul de ces gestes met cette offre en tête" : "Où les autres font mieux"}</summary><ul class="puce">${l.slice(0, 4).map((q) => `<li>${geste(q)} <small>+${nb(q.points, 1)}</small></li>`).join("")}</ul></details>` : ""}
+      <button data-a="copilote" data-k="${k}">Négocier avec ${x(n.nom)}</button></li>`;
+  }).join("")}</ol>
+  <div class="defile"><table class="recues"><thead><tr><th scope="col">Enjeu</th>${offres.map((o, k) => `<th scope="col"><input id="rn-${k}" data-a="recue-nom" data-k="${k}" value="${x(o.nom)}" aria-label="Nom de l'offre ${k + 1}" maxlength="60"></th>`).join("")}</tr></thead>
+  <tbody>${e.enjeux.map((j, i) => `<tr><th scope="row">${x(j.libelle)}${j.unite ? `<small>${x(j.unite)}</small>` : ""}</th>${offres.map((o, k) => {
+    const v = o.valeurs[j.id], hors = notes[k].hors.includes(j.id) ? ' aria-invalid="true"' : "", nom = `aria-label="${x(j.libelle)}, ${x(o.nom)}"`;
+    return `<td>${j.type === "choix" ? `<select id="r-${k}-${i}" data-a="recue" data-k="${k}" data-i="${i}" ${nom}${hors}><option value="">Non précisé</option>${toutesOptions(i).map((q) => `<option value="${x(q)}"${q === v ? " selected" : ""}>${x(q)}</option>`).join("")}</select>` : `<input id="r-${k}-${i}" data-a="recue" data-k="${k}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="?" value="${typeof v === "number" ? nb(v, 4) : ""}" ${nom}${hors}>`}</td>`;
+  }).join("")}</tr>`).join("")}</tbody>
+  <tfoot><tr><td></td>${offres.map((o, k) => `<td><button class="lien rouge" data-a="recue-oter" data-k="${k}" aria-label="Retirer ${x(o.nom)}">Retirer</button></td>`).join("")}</tr></tfoot></table></div>
+  <div class="fichiers">${offres.length < C.MAX_OFFRES ? `<button data-a="recue-ajouter">Ajouter une offre</button>` : ""}<button data-a="comparatif">Fiche de décision</button><button data-a="comparatif-csv">Tableau Excel</button></div>
+  <details id="coller-recues"><summary>Remplacer par un tableau</summary>${coller}</details>
+  <p class="note">La note mesure ce que vous avez déclaré important, rien d'autre : ni le sérieux de l'offrant, ni sa solidité. Dépasser votre objectif ne rapporte pas de points en plus.</p>`;
 }
 
 // --- Mes dossiers ---

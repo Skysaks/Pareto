@@ -180,6 +180,16 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--encre);background:va
 .bareme th[scope=row]{text-align:left;font-weight:500;padding-right:12px;overflow-wrap:anywhere}.bareme td,.bareme thead th{overflow-wrap:anywhere}.bareme td{padding-left:14px;min-width:64px}.bareme td:last-child{font-weight:600}
 .bareme thead th{border:0;font-size:13px;font-weight:400;color:var(--gris);padding-left:14px}.bareme thead th:first-child{text-align:left;padding-left:0}
 .paliers span::first-letter,.demande .liste span::first-letter{text-transform:uppercase}
+
+/* Offres reçues */
+.classement{list-style:none;padding:0;margin:0;display:grid;gap:0}.classement li{border-top:1px solid var(--filet);padding:14px 0 16px;display:grid;gap:9px;justify-items:start}.classement li>*{max-width:100%}
+.classement header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%}.classement header b{font-size:18px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}.classement header span{font-size:24px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;color:var(--texte-moi)}
+.jauge{display:block;width:100%;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--moi) var(--a),color-mix(in srgb,var(--moi) 32%,var(--fond)) var(--a) var(--b),var(--voile) var(--b))}
+.classement .ecartee header span,.classement .ecartee header b{color:var(--gris)}.classement .ecartee .jauge{opacity:.35}
+.classement details{width:100%}.classement small{color:var(--texte-moi);font-weight:600;font-size:13px}
+.defile{overflow-x:auto;overscroll-behavior-x:contain;margin-inline:-4px;padding:4px}.recues{border-collapse:collapse;min-width:100%}.recues th,.recues td{padding:5px 8px 5px 0;text-align:left;min-width:128px;font-weight:500;font-size:14px}.recues th[scope=row]{min-width:104px;max-width:150px;overflow-wrap:anywhere}.recues th small{display:block;color:var(--gris);font-weight:400}
+.recues input,.recues select{width:100%;min-width:0}.recues thead input{font-weight:600}.recues [aria-invalid]{border-color:var(--lui);color:var(--texte-lui);font-weight:600}
+.retour{align-self:flex-start}.classement[hidden]{display:none}.classement .puce small{display:inline;margin-left:4px}
 /* Rendez-vous */
 #rdv{min-height:100dvh;display:flex;flex-direction:column;padding:max(clamp(22px,5vw,64px),env(safe-area-inset-top,0px)) max(clamp(18px,5vw,72px),env(safe-area-inset-right,0px)) calc(18px + var(--sab)) max(clamp(18px,5vw,72px),env(safe-area-inset-left,0px))}
 #rdv h1{font-size:clamp(28px,4.4vw,52px);line-height:1.06;letter-spacing:-.03em;font-weight:600;text-wrap:balance;overflow-wrap:break-word}
@@ -230,6 +240,7 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
         <button data-a="nouveau">Nouveau dossier</button>
         <div id="dossiers"></div>
         <h3>Fichiers</h3>
+        <button data-a="onglet" data-v="comparer">Comparer des offres reçues<small>plusieurs fournisseurs, employeurs, acheteurs…</small></button>
         <button data-a="importer">Ouvrir un fichier<small>dossier, tableau CSV ou nego/1</small></button>
         <button data-a="enregistrer">Enregistrer le dossier<small>complet, à rouvrir ou à partager en interne</small></button>
         <button data-a="tableur">Tableau des enjeux<small>CSV pour Excel ou Google Sheets</small></button>
@@ -363,8 +374,8 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     const p = v.projet;
     const enjeux2 = liste(p.enjeux, 20).map((e, i) => {
       if (!objet(e) || typeof e.id !== "string" || !ID.test(e.id) || INTERDITS.includes(e.id)) return refuser(`enjeu ${i + 1}`);
-      const valeurs2 = liste(e.valeurs, 200).filter((x) => typeof x === "number" && Number.isFinite(x));
-      const q = (x) => typeof x === "number" ? x : NaN;
+      const valeurs2 = liste(e.valeurs, 200).filter((x2) => typeof x2 === "number" && Number.isFinite(x2));
+      const q = (x2) => typeof x2 === "number" ? x2 : NaN;
       return {
         id: e.id,
         libelle: texte(e.libelle, 60),
@@ -382,10 +393,10 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     });
     const ids = new Set(enjeux2.map((e) => e.id));
     if (ids.size !== enjeux2.length) return refuser("deux enjeux portent le même identifiant");
-    const valeur = (x) => typeof x === "number" && Number.isFinite(x) || typeof x === "string";
+    const valeur = (x2) => typeof x2 === "number" && Number.isFinite(x2) || typeof x2 === "string";
     const termes = (t) => objet(t) && [...ids].every((k) => valeur(t[k])) ? Object.fromEntries([...ids].map((k) => [k, t[k]])) : null;
     const lots = (l) => liste(l, 3).map(termes).filter((t) => t !== null);
-    const rang = (x, n) => Number.isInteger(x) && x >= 0 && x < n ? x : void 0;
+    const rang = (x2, n) => Number.isInteger(x2) && x2 >= 0 && x2 < n ? x2 : void 0;
     const reaction = (r, n) => {
       if (!objet(r)) return {};
       const [a, b, d] = [rang(r.preferee, n), rang(r.ecartee, n), termes(r.demande)];
@@ -393,14 +404,14 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     };
     const conditions = (c) => {
       if (!objet(c)) return null;
-      const l = Object.entries(c).filter(([k]) => ids.has(k)).map(([k, x]) => {
-        if (valeur(x)) return [k, x];
-        if (!objet(x)) return null;
+      const l = Object.entries(c).filter(([k]) => ids.has(k)).map(([k, x2]) => {
+        if (valeur(x2)) return [k, x2];
+        if (!objet(x2)) return null;
         const borne = (y) => typeof y === "number" && Number.isFinite(y) ? y : void 0;
-        const [min, max] = [borne(x.min), borne(x.max)];
+        const [min, max] = [borne(x2.min), borne(x2.max)];
         return min === void 0 && max === void 0 ? null : [k, { ...min !== void 0 ? { min } : {}, ...max !== void 0 ? { max } : {} }];
       });
-      return l.length && l.every((x) => x !== null) ? Object.fromEntries(l) : null;
+      return l.length && l.every((x2) => x2 !== null) ? Object.fromEntries(l) : null;
     };
     const planB2 = termes(p.planB);
     const reserve = nombre2(p.reserve, 5, 90, 35);
@@ -425,6 +436,8 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
       ...planB2 ? { planB: planB2 } : {},
       ...p.langue === "en" ? { langue: "en" } : {}
     };
+    const recues = liste(p.recues, 8).filter(objet).map((o) => ({ nom: texte(o.nom, 60, "Offre"), valeurs: Object.fromEntries([...ids].map((k) => [k, objet(o.valeurs) && Object.hasOwn(o.valeurs, k) && valeur(o.valeurs[k]) ? o.valeurs[k] : null])) }));
+    if (recues.length) projet.recues = recues;
     const lot = lots(v.lot);
     return { projet, lot, reaction: reaction(v.reaction, lot.length) };
   }
@@ -449,15 +462,15 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     const d = k - 1 / 3;
     const c = 1 / Math.sqrt(9 * d);
     for (; ; ) {
-      const x = normale(h);
-      const v = (1 + c * x) ** 3;
-      if (v > 0 && Math.log(1 - h()) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v;
+      const x2 = normale(h);
+      const v = (1 + c * x2) ** 3;
+      if (v > 0 && Math.log(1 - h()) < 0.5 * x2 * x2 + d - d * v + d * Math.log(v)) return d * v;
     }
   }
   function dirichlet(h, n, alpha = 1) {
     const g = Array.from({ length: n }, () => alpha === 1 ? -Math.log(1 - h()) : gamma(h, alpha));
     const s = g.reduce((a, b) => a + b, 0);
-    return g.map((x) => x / s);
+    return g.map((x2) => x2 / s);
   }
 
   // src/moteur/valeur.ts
@@ -467,14 +480,14 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
       if (!p) throw new Error(`Option inconnue pour « ${enjeu2.libelle} » : ${valeur}`);
       return p[1];
     }
-    const x = Number(valeur);
+    const x2 = Number(valeur);
     const tri = points.map(([v, u]) => [Number(v), u]).sort((a, b) => a[0] - b[0]);
-    if (!tri.length || !Number.isFinite(x)) throw new Error(`Valeur illisible pour « ${enjeu2.libelle} »`);
-    if (x <= tri[0][0]) return tri[0][1];
+    if (!tri.length || !Number.isFinite(x2)) throw new Error(`Valeur illisible pour « ${enjeu2.libelle} »`);
+    if (x2 <= tri[0][0]) return tri[0][1];
     for (let i = 1; i < tri.length; i++) {
       const [x1, u1] = tri[i];
       const [x0, u0] = tri[i - 1];
-      if (x <= x1) return x1 === x0 ? u1 : u0 + (x - x0) / (x1 - x0) * (u1 - u0);
+      if (x2 <= x1) return x1 === x0 ? u1 : u0 + (x2 - x0) / (x1 - x0) * (u1 - u0);
     }
     return tri[tri.length - 1][1];
   }
@@ -483,8 +496,8 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
   }
   function satisfait(valeur, c) {
     if (typeof c !== "object") return valeur === c;
-    const x = Number(valeur);
-    return (c.min == null || x >= c.min) && (c.max == null || x <= c.max);
+    const x2 = Number(valeur);
+    return (c.min == null || x2 >= c.min) && (c.max == null || x2 <= c.max);
   }
   function contrepartiesRespectees(contreparties2, termes) {
     const toutes = (c) => Object.entries(c).every(([id, k]) => satisfait(termes[id], k));
@@ -579,9 +592,9 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     if (!nb3) throw new Error("Vos contreparties se contredisent : aucun accord ne les respecte.");
     const ua = new Float32Array(nb3 * n);
     for (let k = 0; k < nb3; k++) for (let i = 0; i < n; i++) ua[k * n + i] = uAutre[i][idx[k * n + i]];
-    const x = xs.slice(0, nb3);
-    const ordre = new Uint32Array(nb3).map((_, i) => i).sort((a, b) => x[b] - x[a] || a - b);
-    return { nego, moi, autre: autre2, enjeux: enjeux2, n, niveaux, uMoi, uAutre, nb: nb3, idx: idx.slice(0, nb3 * n), x, ua, ordre, reserve: pm.reserve };
+    const x2 = xs.slice(0, nb3);
+    const ordre = new Uint32Array(nb3).map((_, i) => i).sort((a, b) => x2[b] - x2[a] || a - b);
+    return { nego, moi, autre: autre2, enjeux: enjeux2, n, niveaux, uMoi, uAutre, nb: nb3, idx: idx.slice(0, nb3 * n), x: x2, ua, ordre, reserve: pm.reserve };
   }
   function termesDe(e, k) {
     return Object.fromEntries(e.enjeux.map((j, i) => [j.id, e.niveaux[i][e.idx[k * e.n + i]]]));
@@ -608,13 +621,13 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
 
   // src/moteur/frontiere.ts
   var EPS = 1e-9;
-  function frontiere(x, y, ordre) {
+  function frontiere(x2, y, ordre) {
     const garde = [];
     let record = -Infinity;
     for (let i = 0; i < ordre.length; ) {
       let j = i;
       let haut = -Infinity;
-      while (j < ordre.length && x[ordre[i]] - x[ordre[j]] <= EPS) haut = Math.max(haut, y[ordre[j++]]);
+      while (j < ordre.length && x2[ordre[i]] - x2[ordre[j]] <= EPS) haut = Math.max(haut, y[ordre[j++]]);
       if (haut > record + EPS) {
         for (let k = i; k < j; k++) if (y[ordre[k]] >= haut - EPS) garde.push(ordre[k]);
         record = haut;
@@ -783,22 +796,22 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
   function lireContreOffre(e, t) {
     const moi = e.nego.positions[e.moi];
     const autre2 = e.nego.positions[e.autre];
-    let x = 0;
+    let x2 = 0;
     const demande2 = e.enjeux.map((j) => {
-      x += moi.poids[j.id] * utilite(j, moi.utilites[j.id], t[j.id]);
+      x2 += moi.poids[j.id] * utilite(j, moi.utilites[j.id], t[j.id]);
       return utilite(j, autre2.utilites[j.id], t[j.id]);
     });
     let debut = 0;
     let fin = e.nb;
     while (debut < fin) {
       const m = debut + fin >> 1;
-      if (e.x[e.ordre[m]] > x) debut = m + 1;
+      if (e.x[e.ordre[m]] > x2) debut = m + 1;
       else fin = m;
     }
     let a = debut;
     let b = debut;
-    while (b - a < e.nb && (b - a < NB_AUTRES || Math.min(a > 0 ? e.x[e.ordre[a - 1]] - x : Infinity, b < e.nb ? x - e.x[e.ordre[b]] : Infinity) <= 2)) {
-      if (b >= e.nb || a > 0 && e.x[e.ordre[a - 1]] - x <= x - e.x[e.ordre[b]]) a--;
+    while (b - a < e.nb && (b - a < NB_AUTRES || Math.min(a > 0 ? e.x[e.ordre[a - 1]] - x2 : Infinity, b < e.nb ? x2 - e.x[e.ordre[b]] : Infinity) <= 2)) {
+      if (b >= e.nb || a > 0 && e.x[e.ordre[a - 1]] - x2 <= x2 - e.x[e.ordre[b]]) a--;
       else b++;
     }
     const offres2 = [demande2];
@@ -813,9 +826,9 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
   var SEUIL_CONTRADICTION = 0.5;
   function coherence(h, reactions) {
     const choix2 = reactions.filter((r) => !r.contre);
-    const demandes = reactions.filter((r) => r.contre);
+    const demandes2 = reactions.filter((r) => r.contre);
     const selonChoix = deduire(h, choix2);
-    const selonDemandes = deduire(h, demandes);
+    const selonDemandes = deduire(h, demandes2);
     if (selonChoix.evidence === 1 || selonDemandes.evidence === 1) return null;
     const rapport = deduire(h, reactions).evidence / (selonChoix.evidence * selonDemandes.evidence);
     return { rapport, contredit: rapport < SEUIL_CONTRADICTION, selonChoix, selonDemandes };
@@ -1172,7 +1185,7 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
       for (const e of enjeux2) {
         const id = e.id;
         const pts = q.utilites[id];
-        const ok = Array.isArray(pts) && pts.length > 0 && pts.length <= TAILLE_MAX && pts.every((x) => Array.isArray(x) && x.length === 2 && (e.type === "nombre" ? nombre3(x[0]) : texte2(x[0])) && nombre3(x[1]) && x[1] >= 0 && x[1] <= 100);
+        const ok = Array.isArray(pts) && pts.length > 0 && pts.length <= TAILLE_MAX && pts.every((x2) => Array.isArray(x2) && x2.length === 2 && (e.type === "nombre" ? nombre3(x2[0]) : texte2(x2[0])) && nombre3(x2[1]) && x2[1] >= 0 && x2[1] <= 100);
         if (!ok) err.push(`${ou} : utilités de « ${id} » illisibles (paires [valeur, 0 à 100]).`);
         else if (e.type === "choix" && !pts.every(([v]) => e.domaine.includes(v))) err.push(`${ou} : une utilité de « ${id} » vise une option inconnue.`);
         const l = q.limites[id];
@@ -1180,7 +1193,7 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
       }
     }
     const condOk = (id, c) => {
-      const e = enjeux2.find((x) => x.id === id);
+      const e = enjeux2.find((x2) => x2.id === id);
       if (!e) return false;
       if (e.type === "choix") return texte2(c) && e.domaine.includes(c);
       return nombre3(c) || objet2(c) && Object.keys(c).every((k) => k === "min" || k === "max") && (c.min != null || c.max != null) && [c.min, c.max].every((v) => v == null || nombre3(v));
@@ -1286,11 +1299,11 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
   var ECHAPPE = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var echapper = (s) => s.replace(/[&<>"']/g, (c) => ECHAPPE[c]);
   function pageClient(f) {
-    const x = echapper;
+    const x2 = echapper;
     const m = MOTS[f.langue];
     return `<!doctype html>
 <html lang="${f.langue}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${x(f.titre)}</title>
+<title>${x2(f.titre)}</title>
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}
 body{margin:0;padding:clamp(24px,6vw,72px);background:#fff;color:#111;font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
@@ -1304,8 +1317,8 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:1
 dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
 @media print{body{padding:0}}
 </style></head><body>
-<h1>${x(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p>
-<main>${f.offres.map((o) => `<section><h2>${m.formule} ${x(o.lettre)}</h2><div>${x(o.accroche)}</div><dl>${o.lignes.map((l) => `<div><dt>${x(l.libelle)}</dt><dd>${x(l.valeur)}</dd></div>`).join("")}</dl></section>`).join("")}</main>
+<h1>${x2(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p>
+<main>${f.offres.map((o) => `<section><h2>${m.formule} ${x2(o.lettre)}</h2><div>${x2(o.accroche)}</div><dl>${o.lignes.map((l) => `<div><dt>${x2(l.libelle)}</dt><dd>${x2(l.valeur)}</dd></div>`).join("")}</dl></section>`).join("")}</main>
 </body></html>
 `;
   }
@@ -1398,7 +1411,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   });
   var MODELES_METIER = {
     achat: modele("Achat fournisseur", "Prix, volume, paiement, délai, garantie", "acheteur", "Contrat d'approvisionnement", [
-      ["prix", "Prix unitaire", "€", 18, 23, 0.5, 9],
+      ["prix", "Prix unitaire", "€/unité", 18, 23, 0.5, 9],
       ["volume", "Volume garanti", "unités/an", 5e3, 12e3, 1e3, 4],
       ["paiement", "Délai de paiement", "jours", 60, 30, 15, 5],
       ["delai", "Délai de livraison", "jours", 7, 21, 2, 6],
@@ -1533,7 +1546,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   function conditionsValides(p, c) {
     const l = Object.entries(c);
     return l.length > 0 && l.every(([id, v]) => {
-      const e = p.enjeux.find((x) => x.id === id);
+      const e = p.enjeux.find((x2) => x2.id === id);
       return !!e && (e.type === "nombre" ? typeof v !== "string" : optionsPermises(e).includes(v));
     });
   }
@@ -1557,7 +1570,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
     const pm = n.positions[moi.id];
     const pa = n.positions[autre2.id];
     const max = Math.max(...n.enjeux.map((e) => pm.poids[e.id]));
-    const u = (pts, v) => pts.find(([x]) => x === v)?.[1] ?? 0;
+    const u = (pts, v) => pts.find(([x2]) => x2 === v)?.[1] ?? 0;
     const enjeux2 = n.enjeux.map((e) => {
       const base = { id: e.id, libelle: e.libelle, type: e.type, unite: e.unite, pas: 0, priorite: Math.round(100 * pm.poids[e.id] / max) / 10 };
       if (e.type === "choix") {
@@ -1574,7 +1587,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
       const [d0, d1] = [dom[0], dom[dom.length - 1]];
       const limite = ideal > pts[0][0] ? l.min ?? Math.max(d0, pts[0][0]) : l.max ?? Math.min(d1, pts[0][0]);
       const mil = pts.length === 3 ? pts[1][1] : 50;
-      const a = (pa?.utilites[e.id] ?? []).slice().sort((x, y) => x[0] - y[0]);
+      const a = (pa?.utilites[e.id] ?? []).slice().sort((x2, y) => x2[0] - y[0]);
       const pareil = a.length > 1 && a[a.length - 1][1] > a[0][1] === ideal > limite;
       return { ...base, ...dom.length > 2 ? { valeurs: dom } : {}, ideal, limite, courbe: mil > 60 ? "debut" : mil < 40 ? "fin" : "regulier", autreVeut: pareil ? "pareil" : "inverse", options: [] };
     });
@@ -1594,7 +1607,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   // src/tableur.ts
   var TITRES = ["Enjeu", "Unité", "Je vise", "J'accepte jusqu'à", "Importance (0 à 10)", "Arrondi", "Options"];
   var MAX = 12;
-  function cellules(texte3) {
+  function decouper(texte3) {
     const propre = texte3.replace(/^\uFEFF/, "");
     const tete = propre.split(/\r?\n/).find((l) => l.trim()) ?? "";
     const sep = [";", "	", ","].map((s) => [s, tete.split(s).length]).sort((a, b) => b[1] - a[1])[0][0];
@@ -1625,7 +1638,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
     return Number(t.lastIndexOf(",") > t.lastIndexOf(".") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, ""));
   };
   function lireTableau(texte3) {
-    const lignes = cellules(texte3);
+    const lignes = decouper(texte3);
     if (lignes[0] && /^(enjeu|issue|nom|crit[eè]re)/i.test(lignes[0][0])) lignes.shift();
     if (!lignes.length) throw new Error("Tableau vide.");
     if (lignes.length > MAX) throw new Error(`Trop d'enjeux : ${lignes.length}, pour ${MAX} au plus.`);
@@ -1651,6 +1664,154 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   function ecrireTableau(enjeux2) {
     const l = enjeux2.map((e) => e.type === "choix" ? [e.libelle, "", "", "", e.priorite, "", optionsPermises(e).join(" | ")] : [e.libelle, e.unite, e.ideal, e.limite, e.priorite, e.pas || "", ""]);
     return "\uFEFF" + [TITRES, ...l].map((r) => r.map(celluleCsv).join(";")).join("\r\n") + "\r\n";
+  }
+
+  // src/comparatif.ts
+  var MAX_OFFRES = 8;
+  var VARIANTES = 2e3;
+  var FLOU = 0.35;
+  function lirePlage(nego, moi, j, v) {
+    const p = nego.positions[moi];
+    if (v === null || v === void 0 || v === "" || j.type === "nombre" && !Number.isFinite(Number(v))) return { u: NaN, etat: "manque" };
+    if (j.type === "choix") return p.utilites[j.id].some(([o]) => o === v) ? { u: utilite(j, p.utilites[j.id], v), etat: "ok" } : { u: 0, etat: "hors" };
+    const l = p.limites[j.id] ?? {}, n = Number(v);
+    const bornes2 = p.utilites[j.id].filter(([, u]) => u === 0).map(([b]) => Number(b)), but = p.utilites[j.id].filter(([, u]) => u === 100).map(([b]) => Number(b))[0];
+    const limite = bornes2[0] ?? (l.min ?? l.max ?? n);
+    const hors = but >= limite ? n < limite - 1e-9 : n > limite + 1e-9;
+    return { u: utilite(j, p.utilites[j.id], n), etat: hors ? "hors" : "ok" };
+  }
+  function comparer(nego, moi, enjeux2, offres2) {
+    const w = enjeux2.map((j) => nego.positions[moi].poids[j.id]);
+    const lu = offres2.map((o) => enjeux2.map((j) => lirePlage(nego, moi, j, o.valeurs[j.id])));
+    const notes = offres2.map((o, k) => {
+      const connu = lu[k].reduce((s, v, i) => s + (v.etat === "manque" ? 0 : w[i] * v.u), 0);
+      const flou = lu[k].reduce((s, v, i) => s + (v.etat === "manque" ? w[i] * 100 : 0), 0);
+      const complets = lu[k].every((v) => v.etat !== "manque");
+      const regles = !complets || contrepartiesRespectees(nego.contreparties, o.valeurs);
+      const hors = enjeux2.filter((_, i) => lu[k][i].etat === "hors").map((j) => j.id);
+      return { nom: o.nom, bas: connu, haut: connu + flou, detail: lu[k].map((v, i) => v.etat === "manque" ? null : w[i] * v.u), hors, manque: enjeux2.filter((_, i) => lu[k][i].etat === "manque").map((j) => j.id), contreparties: regles, recevable: !hors.length && regles, tete: 0 };
+    });
+    const admises = notes.map((_, k) => k).filter((k) => notes[k].recevable);
+    if (admises.length) {
+      const h = alea(20261224), normale2 = () => Math.sqrt(-2 * Math.log(1 - h())) * Math.cos(2 * Math.PI * h());
+      for (let n = 0; n < VARIANTES; n++) {
+        const v = w.map((x2) => x2 * Math.exp(FLOU * normale2())), s = v.reduce((a, b) => a + b, 0) || 1;
+        const total = admises.map((k) => lu[k].reduce((a, x2, i) => a + v[i] / s * (x2.etat === "manque" ? 100 * h() : x2.u), 0));
+        notes[admises[total.indexOf(Math.max(...total))]].tete += 1 / VARIANTES;
+      }
+    }
+    return notes;
+  }
+  var milieu = (n) => (n.bas + n.haut) / 2;
+  var classer = (notes) => notes.map((_, i) => i).sort((a, b) => Number(notes[b].recevable) - Number(notes[a].recevable) || milieu(notes[b]) - milieu(notes[a]));
+  function demandes(nego, moi, enjeux2, niveaux, offres2, notes, k, but) {
+    const p = nego.positions[moi], note = milieu(notes[k]), suffisent = [], alignements = [];
+    enjeux2.forEach((j, i) => {
+      const de = offres2[k].valeurs[j.id] ?? null, moi0 = notes[k].detail[i];
+      if (moi0 === null) return;
+      const gain = (v) => p.poids[j.id] * utilite(j, p.utilites[j.id], v) - moi0;
+      const l = niveaux[i].map((v) => ({ v, g: gain(v) })).filter((q) => q.g > 1e-6).sort((a, b) => a.g - b.g);
+      const assez = l.find((q) => note + q.g >= but);
+      if (assez && but > note) suffisent.push({ enjeu: j, de, a: assez.v, points: assez.g });
+      const mieux = offres2.map((o) => o.valeurs[j.id]).filter((v, q) => q !== k && v != null && !notes[q].hors.includes(j.id)).map((v) => ({ v, g: gain(v) })).sort((a, b) => b.g - a.g)[0];
+      if (mieux && mieux.g > 0.5) alignements.push({ enjeu: j, de, a: mieux.v, points: mieux.g });
+    });
+    return { suffisent: suffisent.sort((a, b) => a.points - b.points), alignements: alignements.sort((a, b) => b.points - a.points) };
+  }
+  function lireOffres(texte3, enjeux2, options) {
+    const l = decouper(texte3), tete = l.shift();
+    if (!tete || !l.length) throw new Error("Tableau vide. Première ligne : les noms. Ensuite, une ligne par enjeu.");
+    const noms = tete.slice(1, 1 + MAX_OFFRES).map((n, i) => n.slice(0, 60) || `Offre ${i + 1}`);
+    if (!noms.length) throw new Error("Il manque les noms des offrants, sur la première ligne.");
+    const plat = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const offres2 = noms.map((nom) => ({ nom, valeurs: {} })), ignores = [];
+    for (const r of l) {
+      const cle = plat(r[0]);
+      const j = enjeux2.find((e) => plat(e.libelle) === cle) ?? enjeux2.find((e) => cle.length > 3 && (plat(e.libelle).startsWith(cle) || cle.startsWith(plat(e.libelle))));
+      if (!j) {
+        ignores.push(r[0].slice(0, 40));
+        continue;
+      }
+      offres2.forEach((o, i) => {
+        const brut = r[i + 1] ?? "";
+        if (!brut) {
+          o.valeurs[j.id] = null;
+          return;
+        }
+        if (j.type === "choix") o.valeurs[j.id] = options[j.id].find((q) => plat(q) === plat(brut)) ?? null;
+        else {
+          const n = lireNombre(brut.replace(/[^\d.,\s\u00a0\u202f-]/g, ""));
+          o.valeurs[j.id] = Number.isFinite(n) ? n : null;
+        }
+      });
+    }
+    if (ignores.length === l.length) throw new Error(`Aucune ligne ne correspond à vos enjeux : ${enjeux2.map((e) => e.libelle).join(", ")}.`);
+    return { offres: offres2, ignores };
+  }
+  function comparatifCsv(enjeux2, offres2, notes) {
+    const r = classer(notes), a = (v) => Math.round(v * 10) / 10;
+    const l = [
+      ["", ...r.map((k) => offres2[k].nom)],
+      ...enjeux2.map((j) => [j.libelle, ...r.map((k) => {
+        const v = offres2[k].valeurs[j.id];
+        return v == null ? "non précisé" : j.type === "nombre" ? Number(v) : String(v);
+      })]),
+      ["Note au plus bas", ...r.map((k) => a(notes[k].bas))],
+      ["Note au plus haut", ...r.map((k) => a(notes[k].haut))],
+      ["Première, en % des variantes d'importance", ...r.map((k) => Math.round(100 * notes[k].tete))],
+      ["Limites dépassées", ...r.map((k) => notes[k].hors.map((id) => enjeux2.find((j) => j.id === id).libelle).join(", ") || "aucune")]
+    ];
+    return "\uFEFF" + l.map((x2) => x2.map(celluleCsv).join(";")).join("\r\n") + "\r\n";
+  }
+  var x = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function pageComparatif(o) {
+    const r = classer(o.notes), nb3 = (v) => v.toLocaleString("fr-FR", { maximumFractionDigits: 0 });
+    const note = (n) => n.haut - n.bas < 0.5 ? nb3(n.bas) : `${nb3(n.bas)} à ${nb3(n.haut)}`;
+    return `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Comparatif : ${x(o.titre)}</title><style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0 auto;max-width:1000px;padding:clamp(20px,5vw,56px);background:#fff;color:#111;font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:30px;line-height:1.12;letter-spacing:-.022em;font-weight:600;margin:.4em 0 .7em;max-width:24ch;text-wrap:balance}h2{font-size:18px;font-weight:600;margin:30px 0 8px}.g,small{color:#5d5d62}.t{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px 9px 0;border-top:1px solid #dddde2;vertical-align:top}thead th{border:0}tbody th{font-weight:500}tfoot td,tfoot th{font-weight:600}.hors{color:#b32c0c;font-weight:600}
+@media print{body{padding:0;font-size:12px}@page{margin:12mm;size:landscape}}</style></head><body>
+<p class="g">${x(o.titre)}, ${x(o.date)}. Document interne.</p><h1>${x(o.verdict)}</h1>
+<div class="t"><table><thead><tr><th>Critère</th><th>Poids</th><th>Visé</th><th>Limite</th>${r.map((k) => `<th>${x(o.offres[k].nom)}</th>`).join("")}</tr></thead>
+<tbody>${o.enjeux.map((j, i) => `<tr><th>${x(j.libelle)}</th><td>${nb3(o.poids[i])} %</td><td>${x(o.vise[i])}</td><td>${x(o.limite[i])}</td>${r.map((k) => {
+      const v = o.offres[k].valeurs[j.id];
+      return `<td${o.notes[k].hors.includes(j.id) ? ' class="hors"' : ""}>${v == null ? '<span class="g">non précisé</span>' : x(ecrire(j, v))}${o.notes[k].hors.includes(j.id) ? "<br><small>hors limite</small>" : ""}</td>`;
+    }).join("")}</tr>`).join("")}</tbody>
+<tfoot><tr><th>Note sur 100</th><td></td><td></td><td></td>${r.map((k) => `<td>${note(o.notes[k])}</td>`).join("")}</tr><tr><th>Première dans</th><td></td><td></td><td></td>${r.map((k) => `<td>${o.notes[k].recevable ? `${nb3(100 * o.notes[k].tete)} % des cas` : "écartée"}</td>`).join("")}</tr></tfoot></table></div>
+<h2>Comment lire ces notes</h2><p>Chaque critère va de 0 (la limite) à 100 (l'objectif), puis compte selon son poids. Dépasser l'objectif ne rapporte rien de plus. Une valeur non précisée donne une fourchette.</p>
+<p>« Première dans » : le classement refait sur ${VARIANTES.toLocaleString("fr-FR")} variantes, où l'importance de chaque critère varie d'environ un tiers. Sous 70 %, l'écart ne suffit pas pour trancher sur la note seule.</p></body></html>
+`;
+  }
+
+  // src/passage.ts
+  var PAGES = { pareto: "/Pareto/", mandat: "/Mandat/copilote.html", debrief: "/Debrief/" };
+  var SITE = "skysaks.github.io";
+  var CLE = "passage/1";
+  var DUREE = 5 * 6e4;
+  var memeSite = () => location.protocol === "https:" && location.hostname === SITE;
+  function remettre(pour, contenu) {
+    if (!memeSite()) return false;
+    try {
+      localStorage.setItem(CLE, JSON.stringify({ pour, le: Date.now(), contenu }));
+    } catch {
+      return false;
+    }
+    location.href = PAGES[pour];
+    return true;
+  }
+  function reprendre(moi) {
+    if (!memeSite()) return null;
+    try {
+      const v = JSON.parse(localStorage.getItem(CLE) ?? "null");
+      if (!v) return null;
+      const perime = typeof v.le !== "number" || Math.abs(Date.now() - v.le) > DUREE;
+      if (perime || v.pour === moi) localStorage.removeItem(CLE);
+      return !perime && v.pour === moi && typeof v.contenu === "object" && v.contenu !== null ? v.contenu : null;
+    } catch {
+      return null;
+    }
   }
 
   // src/ui/dom.ts
@@ -1732,7 +1893,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
     valeurs: () => valeurs,
     vueAutre: () => vueAutre
   });
-  var CLE = "pareto/v1";
+  var CLE2 = "pareto/v1";
   var CLE_DOSSIERS = "pareto/dossiers";
   var MAX_DOSSIERS = 40;
   var HISTORIQUE = 60;
@@ -1755,7 +1916,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
     }
     derniere = p;
     try {
-      localStorage.setItem(CLE, p);
+      localStorage.setItem(CLE2, p);
     } catch {
     }
     ranger();
@@ -1813,7 +1974,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
     if (!p) return;
     derniere = p;
     try {
-      localStorage.setItem(CLE, p);
+      localStorage.setItem(CLE2, p);
     } catch {
     }
     appliquer(JSON.parse(p));
@@ -1821,7 +1982,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   }
   function restaurer() {
     try {
-      const p = JSON.parse(localStorage.getItem(CLE) ?? "null");
+      const p = JSON.parse(localStorage.getItem(CLE2) ?? "null");
       if (p?.projet?.enjeux && Array.isArray(p.lot)) {
         appliquer(p);
         derniere = photo();
@@ -1956,7 +2117,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   function valeurs(t) {
     const { espace: e, croyance: c, tirages: tirages2 } = calcul;
     const u = vueAutre(e, t);
-    const pour = (w) => u.reduce((s, x, i) => s + x * w[i], 0);
+    const pour = (w) => u.reduce((s, x2, i) => s + x2 * w[i], 0);
     const l = tirages2.map(pour).sort((a, b) => a - b);
     const m = (1 - COUVERTURE) / 2;
     return { moi: valeurTotale(e.enjeux, e.nego.positions[MOI], t), autre: pour(c.moyenne), bas: l[Math.floor(m * l.length)], haut: l[Math.ceil((1 - m) * l.length) - 1] };
@@ -2024,7 +2185,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   }
 
   // src/ui/carte.ts
-  var DUREE = 550;
+  var DUREE2 = 550;
   var G = { g: 34, d: 12, h: 30, b: 40 };
   var toile;
   var calque;
@@ -2085,7 +2246,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
     const t0 = performance.now();
     const mix = (a, b, k) => b.map((v, i) => (a[i] ?? v) + (v - (a[i] ?? v)) * k);
     const pas = () => {
-      const t = Math.min(1, (performance.now() - t0) / DUREE);
+      const t = Math.min(1, (performance.now() - t0) / DUREE2);
       const k = 1 - (1 - t) ** 3;
       vue = {
         w: mix(de.w, but.w, k),
@@ -2164,8 +2325,8 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
       const v = valeurTotale(e.enjeux, e.nego.positions[e.moi], o);
       return `<circle cx="${px(v)}" cy="${py(pour(o))}" r="4" class="passee${t.preferee === i ? " aimee" : ""}"/>`;
     })).join("");
-    const demandes = [...p.tours.map((t) => t.demande), reaction.demande].filter((o) => !!o).map((o) => ({ X: px(valeurTotale(e.enjeux, e.nego.positions[e.moi], o)), Y: py(pour(o)) }));
-    const sesDemandes = demandes.length ? `<polyline points="${demandes.map((o) => `${o.X.toFixed(1)},${o.Y.toFixed(1)}`).join(" ")}" class="chemin"/>${demandes.map((o, i) => `<path d="M0-8L8 0L0 8L-8 0Z" transform="translate(${o.X.toFixed(1)},${o.Y.toFixed(1)})" class="demandee${i === demandes.length - 1 ? " derniere" : ""}"/>`).join("")}` : "";
+    const demandes2 = [...p.tours.map((t) => t.demande), reaction.demande].filter((o) => !!o).map((o) => ({ X: px(valeurTotale(e.enjeux, e.nego.positions[e.moi], o)), Y: py(pour(o)) }));
+    const sesDemandes = demandes2.length ? `<polyline points="${demandes2.map((o) => `${o.X.toFixed(1)},${o.Y.toFixed(1)}`).join(" ")}" class="chemin"/>${demandes2.map((o, i) => `<path d="M0-8L8 0L0 8L-8 0Z" transform="translate(${o.X.toFixed(1)},${o.Y.toFixed(1)})" class="demandee${i === demandes2.length - 1 ? " derniere" : ""}"/>`).join("")}` : "";
     const offres2 = lot.map((o, i) => {
       const v = valeurs(o);
       return { i, X: px(v.moi), Y: py(pour(o)), h: py(v.haut), b: py(v.bas) };
@@ -5774,6 +5935,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   ${serie > 1 ? `<p class="alerte">Dès la deuxième série, ne lui dites jamais que vos offres se valent pour vous. S'il connaît vos bornes, il peut en déduire vos priorités.</p>` : ""}
   <div class="reglage"><label for="cible">Valeur visée pour vous</label><output>${nb2(p.cible)} sur 100</output>${curseur("cible", "cible", p.reserve, 95, p.cible, "Valeur visée pour vous")}</div>
   <div class="reglage"><label for="ecart">Écart toléré entre les trois</label><output>${nb2(p.ecart)} points</output>${curseur("ecart", "ecart", 1, 12, p.ecart, "Écart toléré entre les trois offres")}</div>
+  <section class="remise" aria-label="Négocier par écrit"><h3>Négocier par écrit</h3><p class="note">Vous collez chaque message reçu, le copilote écrit la réponse sans jamais dépasser ces limites.</p><div class="fichiers"><button data-a="copilote">Continuer dans le copilote</button><button data-a="onglet" data-v="comparer">Comparer des offres reçues</button></div></section>
   <section class="remise" aria-label="Documents pour le client"><h3>À remettre au client</h3>${segment("langue", 0, p.langue ?? "fr", [["fr", "En français"], ["en", "En anglais"]])}<div class="fichiers"><button data-a="fiche">Page à envoyer</button><button data-a="copier">Copier le texte</button></div></section>`;
   }
   function demande(d) {
@@ -5819,6 +5981,49 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   <ul class="puce">${q.map((t) => `<li>${echapper(t)}</li>`).join("")}</ul>
   <div class="actions"><button class="noir" data-a="preparation">Fiche de préparation à imprimer</button></div>
   <p class="note">Elle contient votre réserve et votre plan de concessions : ne la laissez pas sur la table.</p>`;
+  }
+  var toutesOptions = (i) => etat.projet.enjeux[i].options.map((o) => o.nom);
+  var pc = (v) => `${nb2(100 * v)} %`;
+  function verdictComparatif(notes) {
+    const r = classer(notes), a = notes[r[0]], b = notes[r[1]];
+    if (!a) return "Quelles offres avez-vous reçues ?";
+    if (notes.every((n) => n.detail.every((v) => v === null))) return "Que propose chacun ?";
+    if (!a.recevable) return notes.length > 1 ? "Aucune offre ne respecte vos limites" : `${a.nom} ne respecte pas vos limites`;
+    if (!b) return `${a.nom} vaut ${nb2(milieu(a))} sur 100 pour vous`;
+    if (!b.recevable) return `${a.nom} est la seule à respecter vos limites`;
+    return a.tete < 0.7 ? `Trop serré pour trancher sur la note : ${a.nom} ou ${b.nom}` : `${a.nom} arrive en tête, ${nb2(milieu(a) - milieu(b))} points devant ${b.nom}`;
+  }
+  function comparer2() {
+    if (!calcul) return vide();
+    const { espace: e } = calcul, offres2 = etat.projet.recues ?? [];
+    const retour = `<button class="lien retour" data-a="onglet" data-v="offres">Revenir à mes offres</button>`;
+    const coller = `<label>Coller depuis Excel ou Google Sheets : les noms en première ligne, puis une ligne par enjeu<textarea id="recues" data-a="recues" rows="3" spellcheck="false" placeholder="; Atelier Nord ; Mécanor&#10;${echapper(e.enjeux[0].libelle)} ; … ; …"></textarea></label>`;
+    if (!offres2.length) return `${retour}<h2>Quelles offres avez-vous reçues ?</h2>
+    <p class="note">Elles seront notées avec vos enjeux et vos priorités, posés avant de les lire. C'est ce qui rend le choix défendable.</p>
+    <div class="actions"><button class="noir" data-a="recue-ajouter">Saisir une première offre</button><button data-a="recues-exemple" class="large">Voir avec trois offres fictives</button></div>${coller}`;
+    const notes = comparer(e.nego, MOI, e.enjeux, offres2), r = classer(notes), premiere = notes[r[0]], prix = (n) => n.haut - n.bas < 0.5 ? nb2(n.bas) : `${nb2(n.bas)} à ${nb2(n.haut)}`;
+    const vides = notes.every((n) => n.detail.every((v) => v === null));
+    const nomDe = (id) => e.enjeux.find((j) => j.id === id).libelle.toLowerCase();
+    const geste = (d) => `${echapper(d.enjeu.libelle)} : ${d.de == null ? "?" : echapper(ecrire({ ...d.enjeu, unite: d.enjeu.type === "nombre" ? "" : d.enjeu.unite }, d.de))} → ${echapper(ecrire(d.enjeu, d.a))}`;
+    return `${retour}<h2>${echapper(verdictComparatif(notes))}</h2>
+  ${offres2.length > 1 && premiere.recevable && !vides ? `<p class="note">${echapper(premiere.nom)} reste en tête dans <b>${pc(premiere.tete)}</b> des cas si l'importance de vos critères varie d'environ un tiers.</p>` : ""}
+  <ol class="classement"${vides ? " hidden" : ""}>${r.map((k) => {
+      const n = notes[k], d = demandes(e.nego, MOI, e.enjeux, e.niveaux, offres2, notes, k, k === r[0] ? 101 : milieu(premiere) + 0.5);
+      const l = k === r[0] ? d.alignements : d.suffisent.length ? d.suffisent : d.alignements;
+      return `<li${n.recevable ? "" : ' class="ecartee"'}><header><b>${echapper(n.nom)}</b><span class="moi">${prix(n)}</span></header><i class="jauge" style="--a:${n.bas}%;--b:${n.haut}%"></i>
+      ${n.hors.length ? `<p class="alerte">Dépasse votre limite : ${echapper(n.hors.map(nomDe).join(", "))}.</p>` : ""}${n.contreparties ? "" : `<p class="alerte">Ne respecte pas l'une de vos contreparties.</p>`}${n.manque.length ? `<p class="note">À lui demander d'abord : ${echapper(n.manque.map(nomDe).join(", "))}.</p>` : ""}
+      ${l.length ? `<details id="dem-${k}"><summary>${k === r[0] ? "Quoi lui demander encore" : d.suffisent.length ? "Un seul de ces gestes met cette offre en tête" : "Où les autres font mieux"}</summary><ul class="puce">${l.slice(0, 4).map((q) => `<li>${geste(q)} <small>+${nb2(q.points, 1)}</small></li>`).join("")}</ul></details>` : ""}
+      <button data-a="copilote" data-k="${k}">Négocier avec ${echapper(n.nom)}</button></li>`;
+    }).join("")}</ol>
+  <div class="defile"><table class="recues"><thead><tr><th scope="col">Enjeu</th>${offres2.map((o, k) => `<th scope="col"><input id="rn-${k}" data-a="recue-nom" data-k="${k}" value="${echapper(o.nom)}" aria-label="Nom de l'offre ${k + 1}" maxlength="60"></th>`).join("")}</tr></thead>
+  <tbody>${e.enjeux.map((j, i) => `<tr><th scope="row">${echapper(j.libelle)}${j.unite ? `<small>${echapper(j.unite)}</small>` : ""}</th>${offres2.map((o, k) => {
+      const v = o.valeurs[j.id], hors = notes[k].hors.includes(j.id) ? ' aria-invalid="true"' : "", nom = `aria-label="${echapper(j.libelle)}, ${echapper(o.nom)}"`;
+      return `<td>${j.type === "choix" ? `<select id="r-${k}-${i}" data-a="recue" data-k="${k}" data-i="${i}" ${nom}${hors}><option value="">Non précisé</option>${toutesOptions(i).map((q) => `<option value="${echapper(q)}"${q === v ? " selected" : ""}>${echapper(q)}</option>`).join("")}</select>` : `<input id="r-${k}-${i}" data-a="recue" data-k="${k}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="?" value="${typeof v === "number" ? nb2(v, 4) : ""}" ${nom}${hors}>`}</td>`;
+    }).join("")}</tr>`).join("")}</tbody>
+  <tfoot><tr><td></td>${offres2.map((o, k) => `<td><button class="lien rouge" data-a="recue-oter" data-k="${k}" aria-label="Retirer ${echapper(o.nom)}">Retirer</button></td>`).join("")}</tr></tfoot></table></div>
+  <div class="fichiers">${offres2.length < MAX_OFFRES ? `<button data-a="recue-ajouter">Ajouter une offre</button>` : ""}<button data-a="comparatif">Fiche de décision</button><button data-a="comparatif-csv">Tableau Excel</button></div>
+  <details id="coller-recues"><summary>Remplacer par un tableau</summary>${coller}</details>
+  <p class="note">La note mesure ce que vous avez déclaré important, rien d'autre : ni le sérieux de l'offrant, ni sa solidité. Dépasser votre objectif ne rapporte pas de points en plus.</p>`;
   }
   function mesDossiers() {
     const l = dossiers();
@@ -6051,10 +6256,10 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
 
   // src/ui/main.ts
   var { etat: etat2 } = etat_exports;
-  var VUES = { offres, enjeux, autre, plan, preuves };
+  var VUES = { offres, enjeux, autre, plan, preuves, comparer: comparer2 };
   function afficher() {
     document.body.dataset.onglet = etat2.onglet;
-    document.body.toggleAttribute("data-vide", !etat2.projet.enjeux.length);
+    document.body.toggleAttribute("data-vide", !etat2.projet.enjeux.length || etat2.onglet === "comparer");
     rendre($("#exemples"), Object.entries(EXEMPLES).map(([k, e]) => `<button data-a="exemple" data-v="${k}" aria-pressed="${etat2.exemple === k}">${e.nom}</button>`).join("") + `<button data-a="exemple" data-v="vierge" aria-pressed="${estDossier()}">Mon dossier</button>`);
     rendre($("#dossiers"), mesDossiers());
     document.querySelectorAll("[data-a=onglet][role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === etat2.onglet)));
@@ -6140,6 +6345,12 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
     if (estFichierDossier(v)) ouvrirDossier(lireDossier(v));
     else charger("", depuisNego(texte3, nom));
   }
+  var modifierRecues = (f) => modifier((p) => {
+    const l = [...p.recues ?? []];
+    f(l);
+    if (l.length) p.recues = l;
+    else delete p.recues;
+  }, { garderLot: true });
   var CLICS = {
     onglet: (d) => onglet(d.v),
     exemple: (d) => {
@@ -6253,6 +6464,35 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
       }
       void enregistrer(`${nomFichier(etat2.projet.titre)}-confidentiel.nego.json`, mandat(), "application/json");
     },
+    copilote: (d) => {
+      if (!calcul) {
+        dire(blocage ?? "Complétez les enjeux.");
+        return;
+      }
+      const o = Number.isInteger(d.k) ? etat2.projet.recues?.[d.k] : void 0, titre = o ? `${etat2.projet.titre}, ${o.nom}`.slice(0, 120) : etat2.projet.titre;
+      const offre = o ? Object.fromEntries(Object.entries(o.valeurs).filter(([, v]) => v != null)) : null;
+      if (remettre("mandat", { titre, nego: JSON.parse(mandat()), offre, langue: langue() })) return;
+      void enregistrer(`${nomFichier(titre)}-confidentiel.nego.json`, mandat(), "application/json").then(() => dire("Ouvrez ce fichier dans le copilote de MANDAT."));
+    },
+    "recue-ajouter": () => modifierRecues((l) => {
+      l.push({ nom: `Offre ${l.length + 1}`, valeurs: {} });
+    }),
+    "recue-oter": (d) => modifierRecues((l) => {
+      l.splice(d.k, 1);
+    }),
+    "recues-exemple": () => modifierRecues((l) => {
+      const { enjeux: enjeux2, niveaux, uMoi } = calcul.espace;
+      const viser = (i, u) => niveaux[i][uMoi[i].reduce((m, v, k) => Math.abs(v - u) < Math.abs(uMoi[i][m] - u) ? k : m, 0)];
+      for (const [nom, f] of [["Offre fictive A", (i) => i === 0 ? 15 : 85], ["Offre fictive B", (i) => i === 0 ? 90 : 20], ["Offre fictive C", (i) => 45 + 10 * (i % 3)]]) l.push({ nom, valeurs: Object.fromEntries(enjeux2.map((j, i) => [j.id, nom.endsWith("C") && i === enjeux2.length - 1 ? null : viser(i, f(i))])) });
+    }),
+    comparatif: () => {
+      const { espace: e } = calcul, offres2 = etat2.projet.recues, notes = comparer(e.nego, MOI, e.enjeux, offres2), p = preparation();
+      void enregistrer(`${nomFichier(etat2.projet.titre)}-comparatif-confidentiel.html`, pageComparatif({ titre: etat2.projet.titre, date: (/* @__PURE__ */ new Date()).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), verdict: verdictComparatif(notes), enjeux: e.enjeux, poids: p.lignes.map((l) => l.poids), vise: p.lignes.map((l) => l.vise), limite: p.lignes.map((l) => l.limite), offres: offres2, notes }), "text/html");
+    },
+    "comparatif-csv": () => {
+      const { espace: e } = calcul, offres2 = etat2.projet.recues;
+      void enregistrer(`${nomFichier(etat2.projet.titre)}-comparatif-confidentiel.csv`, comparatifCsv(e.enjeux, offres2, comparer(e.nego, MOI, e.enjeux, offres2)), "text/csv");
+    },
     importer: () => $("#fichier").click(),
     // Enjeux
     role: (d) => modifier((p) => {
@@ -6316,7 +6556,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   document.addEventListener("input", (ev) => {
     const e = ev.target;
     const v = Number(e.value);
-    if (e.dataset.a === "tableau" && ev.inputType === "insertFromPaste") {
+    if ((e.dataset.a === "tableau" || e.dataset.a === "recues") && ev.inputType === "insertFromPaste") {
       e.blur();
       return;
     }
@@ -6385,6 +6625,31 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
           p.planB = { ...p.planB, [p.enjeux[d.i].id]: calcul.espace.niveaux[d.i][Number(e.value)] };
         }, { garderLot: true });
         break;
+      case "recue-nom":
+        modifierRecues((l) => {
+          l[d.k] = { ...l[d.k], nom: e.value.trim() || `Offre ${d.k + 1}` };
+        });
+        break;
+      case "recue":
+        modifierRecues((l) => {
+          const q = etat2.projet.enjeux[d.i], v = q.type === "choix" ? e.value || null : num(e.value);
+          l[d.k] = { ...l[d.k], valeurs: { ...l[d.k].valeurs, [q.id]: typeof v === "number" && !Number.isFinite(v) ? null : v } };
+        });
+        break;
+      case "recues": {
+        const texte3 = e.value;
+        if (texte3.trim()) try {
+          const { offres: offres2, ignores } = lireOffres(texte3, calcul.espace.enjeux, Object.fromEntries(etat2.projet.enjeux.map((q) => [q.id, q.options.map((o) => o.nom)])));
+          e.value = "";
+          modifierRecues((l) => {
+            l.splice(0, l.length, ...offres2);
+          });
+          dire(ignores.length ? `Lignes sans enjeu correspondant, ignorées : ${ignores.join(", ")}.` : `${offres2.length} offres lues.`);
+        } catch (err) {
+          dire(err.message);
+        }
+        break;
+      }
       case "tableau": {
         const texte3 = e.value;
         if (texte3.trim()) ouvrir(() => {
@@ -6403,6 +6668,17 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
   });
   installerCarte();
   restaurer();
+  {
+    const recu = reprendre("pareto");
+    if (recu && typeof recu.tableau === "string") try {
+      const role = recu.role === "acheteur" ? "acheteur" : "vendeur";
+      charger("", { ...VIERGE, role, titre: typeof recu.titre === "string" ? recu.titre.slice(0, 90) : VIERGE.titre, enjeux: lireTableau(recu.tableau) });
+      etat2.onglet = "enjeux";
+      dire("Vos enjeux de la dernière fois. Corrigez les objectifs et l'importance.");
+    } catch (err) {
+      dire(err.message);
+    }
+  }
   prevenir();
 })();
 </script>
