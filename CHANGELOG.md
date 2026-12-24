@@ -9,7 +9,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 - Comparer des offres reçues : notes sur vos critères, limites dépassées, solidité du classement, geste qui changerait l'ordre, fiche de décision et tableau Excel.
 - « Continuer dans le copilote » : vos limites, et l'offre choisie, passent dans MANDAT sans fichier.
 - Réception des enjeux de la négociation précédente depuis DÉBRIEF.
-- Version en ligne installable sur téléphone et utilisable hors ligne. Fichiers à télécharger dans les versions publiées.
+- Version en ligne installable sur téléphone et utilisable hors ligne.
 
 ### Modifié
 
