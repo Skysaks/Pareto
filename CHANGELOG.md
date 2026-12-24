@@ -2,6 +2,23 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions datées.
 
+## [1.4.0] — 2026-12-24
+
+### Ajouté
+
+- Bouton **Aa** : taille et espacement du texte, contraste renforcé, couleurs, animations, étapes d'utilisation et définitions des mots du métier. Réglages communs à PARETO, MANDAT et DÉBRIEF en ligne.
+- Accueil « Que négociez-vous ? » : huit métiers, vos derniers dossiers, trois exemples terminés, tableau à coller.
+- La carte des accords en tableau, avec un échantillon des meilleurs accords.
+- L'écran client se ferme aussi sans appui long, avec une confirmation.
+- Contrôles d'accessibilité dans la CI (axe-core, 320 px, texte à 145 %, contraste renforcé, clavier seul) et [état des lieux](docs/ACCESSIBILITE.md).
+
+### Modifié
+
+- Les onglets suivent l'ordre du travail : enjeux, offres, l'autre, plan, fiabilité. Le nom du dossier s'affiche en haut.
+- Carte plus simple au premier regard : fourchettes et hypothèses derrière « Montrer les incertitudes ». Sur téléphone, elle s'ouvre à la demande.
+- Le menu est une vraie fenêtre, au clavier comme au doigt.
+- Contours des champs et curseurs plus contrastés, textes plus grands, cibles d'au moins 44 px au doigt.
+
 ## [1.3.0] — 2026-12-24
 
 ### Ajouté

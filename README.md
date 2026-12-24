@@ -6,9 +6,9 @@
 
 **Ouvrir l'outil** : [skysaks.github.io/Pareto](https://skysaks.github.io/Pareto/) · fichier autonome : [`dist/pareto.html`](dist/pareto.html), à télécharger et ouvrir, hors ligne, sans compte ni installation.
 
-**[Guide d'utilisation](docs/GUIDE.md)** · [Méthode et validation](docs/METHODE.md) · [Journal des modifications](CHANGELOG.md)
+**[Guide d'utilisation](docs/GUIDE.md)** · [Méthode et validation](docs/METHODE.md) · [Accessibilité](docs/ACCESSIBILITE.md) · [Journal des modifications](CHANGELOG.md)
 
-![PARETO sur ordinateur : la carte des accords, trois offres et leur incertitude](docs/captures/index-bureau.png)
+![PARETO sur ordinateur : la carte des accords, trois offres et leur valeur estimée](docs/captures/index-bureau.png)
 
 > © 2026 Florian Iglesias — Tous droits réservés. Dépôt public à titre de portfolio uniquement : aucune licence n'est concédée. Voir [LICENSE](LICENSE).
 
@@ -32,7 +32,7 @@ Huit points de départ par métier : achat fournisseur, renouvellement client, m
 
 ## Commencer en cinq minutes
 
-1. **Ouvrez [PARETO](https://skysaks.github.io/Pareto/)**, puis menu, « Nouveau dossier ». Choisissez votre métier.
+1. **Ouvrez [PARETO](https://skysaks.github.io/Pareto/)** et choisissez ce que vous négociez.
 2. **Remplacez les montants** : ce que vous visez, ce que vous acceptez au pire, ce qui compte.
 3. **Décrivez votre plan B** : ce que vous avez si vous ne signez pas. L'outil en déduit votre réserve.
 4. **Montrez les trois offres** au client, ou envoyez-lui la page, en français ou en anglais. Notez laquelle il préfère.
@@ -86,6 +86,12 @@ L'erreur est l'écart moyen par enjeu entre la priorité estimée et la vraie, e
 
 Tableaux complets, calcul détaillé et ce que vos propres offres révèlent de vous : [docs/METHODE.md](docs/METHODE.md).
 
+## Pour tout le monde
+
+Bouton **Aa** : texte jusqu'à 145 %, espacement, contraste renforcé, clair ou sombre, sans animation. Tout se fait au clavier, et la carte existe aussi en tableau. La CI contrôle chaque écran avec axe-core, jusqu'à 320 px de large.
+
+Aucun lecteur d'écran réel n'a encore été essayé, donc aucune conformité n'est déclarée. Détail : [docs/ACCESSIBILITE.md](docs/ACCESSIBILITE.md).
+
 ## Limites
 
 - **Les chiffres sont les vôtres.** Une réserve ou une importance mal réglée donne un résultat précis et faux.
@@ -117,7 +123,7 @@ npm ci
 npm run dev        # http://localhost:5173, reconstruit à chaque modification de src/
 npm run build      # src/ → dist/pareto.html (fichier unique, police embarquée)
 npm run verify     # aucune ressource externe, budget de taille, aucune donnée personnelle
-npm test           # typage, moteur, plan, format, non-fuite, parcours bureau et mobile
+npm test           # typage, moteur, plan, format, non-fuite, parcours et accessibilité, bureau et mobile
 npm run simuler    # 1 000 négociations par profil, environ une heure sur 2 cœurs
 npm run publier    # chiffres de la documentation et exemples, à partir des résultats
 npm run captures   # régénère docs/captures/
@@ -140,7 +146,7 @@ dist/pareto.html        fichier construit, autonome
 simulation/             interlocuteurs simulés, mesures, résultats
 exemples/               trois exemples au format nego/1
 tests/                  moteur, plan, format, non-fuite, intégrité du build, parcours de bout en bout
-docs/                   guide, méthode, architecture, format
+docs/                   guide, méthode, architecture, format, accessibilité
 ```
 
 Architecture : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Format commun aux trois outils : [docs/FORMAT.md](docs/FORMAT.md). Contributions : [CONTRIBUTING.md](CONTRIBUTING.md).

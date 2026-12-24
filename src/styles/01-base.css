@@ -1,14 +1,22 @@
 :root{color-scheme:light dark;
---fond:light-dark(#fff,#0b0b0c);--encre:light-dark(#111113,#f4f4f5);--gris:light-dark(#66666c,#a2a2aa);--filet:light-dark(#e4e4e8,#2b2b30);--voile:light-dark(#f4f4f6,#19191b);--haut:light-dark(#fff,#2c2c31);
+--fond:light-dark(#fff,#0b0b0c);--encre:light-dark(#111113,#f4f4f5);--gris:light-dark(#66666c,#a2a2aa);--filet:light-dark(#e4e4e8,#2b2b30);--bord:light-dark(#85858e,#74747e);--voile:light-dark(#f4f4f6,#19191b);--haut:light-dark(#fff,#2c2c31);
 --moi:light-dark(#0a5cff,#4b8bff);--lui:light-dark(#f0561d,#f26b35);--texte-moi:light-dark(#0a4fdb,#7aa9ff);--texte-lui:light-dark(#b83a0b,#ff9468);
 --sortie:cubic-bezier(.23,1,.32,1);--sab:env(safe-area-inset-bottom,0px)}
+/* Contraste renforcé : 7:1 pour tout le texte, traits visibles. Demandé dans « Affichage » ou par l'appareil. */
+:root.contraste{--fond:light-dark(#fff,#000);--encre:light-dark(#000,#fff);--gris:light-dark(#3a3a40,#d6d6dc);--filet:light-dark(#77777f,#8d8d96);--bord:light-dark(#3a3a40,#d6d6dc);--voile:light-dark(#f1f1f3,#1c1c20);
+--moi:light-dark(#0040bd,#8db5ff);--lui:light-dark(#a33004,#ff9468);--texte-moi:light-dark(#00339c,#b5ceff);--texte-lui:light-dark(#862600,#ffbb9e)}
+:root{--a-encre:var(--encre);--a-fond:var(--fond);--a-doux:var(--gris);--a-trait:var(--bord);--a-plan:var(--voile)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
-body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+html{scroll-padding-block:16px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{margin:0;background:var(--fond);color:var(--encre);font:1rem/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
-h2{font-size:clamp(23px,2.1vw,29px);line-height:1.14;letter-spacing:-.022em;font-weight:600;text-wrap:balance}
-h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
-small{font-size:13px;font-weight:400;color:var(--gris)}
+h2{font-size:clamp(1.4375rem,1.05rem + .9vw,1.8125rem);line-height:1.14;letter-spacing:-.022em;font-weight:600;text-wrap:balance}
+h3{font-size:1.0625rem;font-weight:600;letter-spacing:-.01em}
+h2:focus{outline:none}
+/* Chiffres alignés là où l'on compare ; ailleurs, ils élargiraient les traits d'union. */
+table,output,input,.moi,.lui,.poids b,.paliers b,#calque text{font-variant-numeric:tabular-nums}
+small{font-size:0.875rem;font-weight:400;color:var(--gris)}
 [hidden]{display:none!important}
 
+:root.e940{scroll-padding-bottom:96px}

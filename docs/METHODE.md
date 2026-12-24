@@ -22,7 +22,7 @@ La part de hasard `h` est estimée elle aussi. Des réactions contradictoires é
 
 **Contradictions.** Ses choix et ses demandes sont expliqués ensemble, puis séparément. Si deux séries de priorités sans rapport rendent mieux compte de l'ensemble qu'une seule (au moins deux fois), PARETO le signale et laisse décider à quoi se fier : tout, ses choix, ou ses demandes.
 
-**La carte.** Deux dimensions, volontairement : il n'y a que deux intérêts à comparer, et la 3D cacherait des points derrière d'autres. La bande orange montre ce qui serait possible si je connaissais ses priorités. Elle rejoint la frontière à mesure que je les apprends.
+**La carte.** Deux dimensions, volontairement : il n'y a que deux intérêts à comparer, et la 3D cacherait des points derrière d'autres. Derrière « Montrer les incertitudes », la bande orange montre ce qui serait possible si je connaissais ses priorités. Elle rejoint la frontière à mesure que je les apprends.
 
 ## Validation
 

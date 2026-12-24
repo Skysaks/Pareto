@@ -41,8 +41,9 @@ Le moteur ignore l'interface et le langage courant. Il ne reçoit que du nego/1.
 | `fiche.ts` | fiche de préparation confidentielle, sans script |
 | `ui/etat.ts` | état, calculs, annulation, sauvegarde locale |
 | `ui/carte.ts` | la carte : nuage sur canevas, repères et poignées en SVG |
-| `ui/panneaux.ts` | les cinq sections, en fonctions qui renvoient du HTML |
+| `ui/panneaux.ts` | l'accueil, les cinq sections et la carte en tableau, en fonctions qui renvoient du HTML |
 | `ui/rdv.ts` | mode rendez-vous : remplace le contenu de la page, ne le masque pas |
+| `ui/affichage.ts`, `ui/ecran.js` | aide, définitions et réglages d'affichage ([détail](#affichage-et-accessibilité)) |
 | `ui/dom.ts` | mise à jour du document par comparaison, sans toucher au champ en cours de saisie |
 
 ## Ce qui se passe à chaque modification
@@ -108,3 +109,14 @@ La solidité refait le classement sur 2 000 jeux de poids, chacun multiplié par
 PARETO, MANDAT et DÉBRIEF en ligne partagent le site `skysaks.github.io`, donc le même stockage. `passage.ts`, identique dans les trois dépôts, y dépose un contenu, change de page, et l'autre outil le lit puis l'efface. Un dépôt vaut cinq minutes et pour un seul destinataire. Rien ne passe par l'adresse de la page. Ailleurs, un fichier prend le relais.
 
 `scripts/site.mjs` rend la version en ligne installable : manifeste, icônes, et un cache qui ne sert que hors ligne.
+
+## Affichage et accessibilité
+
+`ui/ecran.js`, `ui/affichage.ts`, `styles/20-affichage.css` et `tests/e2e/a11y.mjs` sont identiques dans PARETO, MANDAT et DÉBRIEF.
+
+- **Tailles en `rem`.** Le réglage de la page et celui du navigateur agissent donc sur tout, dessins compris (`echelleTexte`).
+- **Des classes à la place des requêtes de largeur.** Une `@media (max-width)` ignore la taille du texte : à 145 %, un écran de 1 280 px n'en vaut plus que 880. `ecran.js` pose sur `<html>` les classes `e340` à `e1180` en divisant la largeur par l'échelle du texte. Il s'exécute dans l'en-tête, après les styles, pour éviter un premier affichage faux.
+- **`--bord` et `--trait` (ou `--filet`).** Le premier entoure ce qui se manipule et tient 3:1 sur le fond ; le second ne fait que séparer.
+- **Le focus après un rendu.** `rendre` ne remplace que ce qui change, donc le focus reste en place ; `aller` le pose sur le titre quand l'écran change.
+
+Ce qui est vérifié, et ce qui ne l'est pas : [ACCESSIBILITE.md](ACCESSIBILITE.md).

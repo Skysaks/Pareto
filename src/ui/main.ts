@@ -1,4 +1,3 @@
-import { EXEMPLES } from "../exemples.ts";
 import { lireDossier } from "../dossier.ts";
 import { direMouvement, pageFiche } from "../fiche.ts";
 import { MODELES_METIER } from "../modeles.ts";
@@ -7,21 +6,32 @@ import { remettre, reprendre } from "../passage.ts";
 import { depuisNego, MOI, type EnjeuSaisi } from "../projet.ts";
 import { ecrireTableau, lireTableau } from "../tableur.ts";
 import type { Contrepartie, Role } from "../moteur/index.ts";
-import { actualiserCarte, installerCarte } from "./carte.ts";
+import { installerAide } from "./affichage.ts";
+import { actualiserCarte, basculerIncertitudes, installerCarte } from "./carte.ts";
 import { $, rendre } from "./dom.ts";
 import * as E from "./etat.ts";
 import * as P from "./panneaux.ts";
 import { fichierClient, ouvrirRdv, texteClient } from "./rdv.ts";
 
 const { etat } = E;
-const VUES: Record<E.Onglet, () => string> = { offres: P.offres, enjeux: P.enjeux, autre: P.autre, plan: P.plan, preuves: P.preuves, comparer: P.comparer };
+const VUES: Record<E.Onglet, () => string> = { offres: P.offres, enjeux: P.enjeux, autre: P.autre, plan: P.plan, preuves: P.preuves, comparer: P.comparer, depart: P.depart };
+const ONGLETS: E.Onglet[] = ["enjeux", "offres", "autre", "plan", "preuves"];
+let enTableau = false;
 
 function afficher(): void {
   document.body.dataset.onglet = etat.onglet;
-  document.body.toggleAttribute("data-vide", !etat.projet.enjeux.length || etat.onglet === "comparer"); // la carte compare des accords, pas des offrants
-  rendre($("#exemples"), Object.entries(EXEMPLES).map(([k, e]) => `<button data-a="exemple" data-v="${k}" aria-pressed="${etat.exemple === k}">${e.nom}</button>`).join("") + `<button data-a="exemple" data-v="vierge" aria-pressed="${E.estDossier()}">Mon dossier</button>`);
+  document.body.toggleAttribute("data-vide", !etat.projet.enjeux.length || etat.onglet === "comparer" || etat.onglet === "depart"); // la carte compare des accords, pas des offrants
+  rendre($("#dossier"), P.titreDossier());
   rendre($("#dossiers"), P.mesDossiers());
-  document.querySelectorAll<HTMLElement>("[data-a=onglet][role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === etat.onglet)));
+  document.querySelectorAll<HTMLElement>("[data-a=onglet][role=tab]").forEach((b) => { const ici = b.dataset.v === etat.onglet; b.setAttribute("aria-selected", String(ici)); b.tabIndex = ici || (!ONGLETS.includes(etat.onglet) && b.dataset.v === "enjeux") ? 0 : -1; });
+  const libre = !ONGLETS.includes(etat.onglet), pan = $("#panneau"); // accueil et comparateur ne dépendent d'aucun onglet
+  if (libre) { pan.setAttribute("role", "region"); pan.setAttribute("aria-label", etat.onglet === "depart" ? "Accueil" : "Offres reçues"); pan.removeAttribute("aria-labelledby"); }
+  else { pan.setAttribute("role", "tabpanel"); pan.setAttribute("aria-labelledby", `onglet-${etat.onglet}`); pan.removeAttribute("aria-label"); }
+  $("#carte").hidden = enTableau;
+  $("#tableau-carte").hidden = !enTableau;
+  $("#incertitudes").hidden = enTableau;
+  document.querySelectorAll<HTMLElement>("[data-a=vue-carte]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "tableau") === enTableau)));
+  if (enTableau) rendre($("#tableau-carte"), P.tableauCarte());
   $<HTMLButtonElement>("#annuler").disabled = !E.peutAnnuler();
   rendre($("#compte"), P.compte());
   rendre($("#panneau"), VUES[etat.onglet]());
@@ -37,14 +47,20 @@ function onglet(v: E.Onglet): void {
   $("#panneau").scrollTop = 0;
   if (scrollY > 0) scrollTo(0, 0);
 }
+/** Change d'écran depuis un bouton de contenu : le focus suit, pour qu'une synthèse vocale annonce où l'on est. */
+function aller(v: E.Onglet): void {
+  onglet(v);
+  const h = $<HTMLElement>("#panneau h2");
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
 
 let minuteur = 0;
 function dire(m: string): void {
   const t = $("#toast");
   t.textContent = m;
-  t.hidden = false;
+  t.classList.add("on");
   clearTimeout(minuteur);
-  minuteur = window.setTimeout(() => { t.hidden = true; }, 3600);
+  minuteur = window.setTimeout(() => t.classList.remove("on"), 6000);
 }
 
 // --- Fichiers ---
@@ -80,7 +96,7 @@ const nettoyer = (l: Contrepartie[], id: string) => l.filter((c) => !(id in c.si
 
 /** Ouvre un dossier reçu ou gardé : une erreur s'affiche, rien n'est perdu. */
 function ouvrir(f: () => void): void {
-  try { f(); onglet(E.calcul ? "offres" : "enjeux"); } catch (err) { dire((err as Error).message); }
+  try { f(); aller(E.calcul ? "offres" : "enjeux"); } catch (err) { dire((err as Error).message); }
 }
 /** Dossier PARETO, nego/1 ou tableau, reconnu au contenu. */
 function ouvrirTexte(texte: string, nom: string): void {
@@ -93,24 +109,29 @@ function ouvrirTexte(texte: string, nom: string): void {
 const modifierRecues = (f: (l: C.OffreRecue[]) => void) => E.modifier((p) => { const l = [...(p.recues ?? [])]; f(l); if (l.length) p.recues = l; else delete p.recues; }, { garderLot: true });
 type Donnees = { v: string; i: number; k: number; c: string };
 const CLICS: Record<string, (d: Donnees) => void> = {
-  onglet: (d) => onglet(d.v as E.Onglet),
+  onglet: (d) => (ONGLETS.includes(d.v as E.Onglet) && document.activeElement?.getAttribute("role") === "tab" ? onglet : aller)(d.v as E.Onglet),
+  accueil: () => aller("depart"),
+  menu: () => { $<HTMLDialogElement>("#menu").showModal(); $("#titre-menu").focus(); },
+  "fermer-menu": () => $<HTMLDialogElement>("#menu").close(),
+  "plier-carte": () => { const z = $("#zone"), o = z.classList.toggle("ouverte"); $("#plier-carte").setAttribute("aria-expanded", String(o)); $("#plier-carte").textContent = o ? "Masquer la carte" : "Voir la carte des accords"; },
+  "vue-carte": (d) => { enTableau = d.v === "tableau"; afficher(); },
+  incertitudes: () => { $("#incertitudes").setAttribute("aria-pressed", String(basculerIncertitudes())); },
   exemple: (d) => {
-    const dernier = d.v === "vierge" && !E.estDossier() ? E.dossiers()[0] : undefined;
-    if (dernier) { ouvrir(() => E.reprendreDossier(dernier.id)); return; }
     E.charger(d.v);
-    onglet(d.v === "vierge" ? "enjeux" : "offres");
+    aller("offres");
   },
-  nouveau: () => { E.charger("vierge"); onglet("enjeux"); },
+  nouveau: () => aller("depart"),
+  vierge: () => { E.charger("vierge"); aller("enjeux"); },
   reprendre: (d) => ouvrir(() => E.reprendreDossier(d.v)),
-  effacer: (d) => { E.supprimerDossier(d.v); dire("Dossier supprimé."); },
+  effacer: (d) => { E.supprimerDossier(d.v); $("#titre-menu").focus(); dire("Dossier supprimé."); },
   garder: () => { E.garder(); dire("Ajouté à vos dossiers."); },
-  modele: (d) => { E.charger("", MODELES_METIER[d.v].projet); dire("Modèle chargé : remplacez les montants par les vôtres."); $("#panneau").scrollTop = 0; scrollTo(0, 0); },
+  modele: (d) => { E.charger("", MODELES_METIER[d.v].projet); aller("enjeux"); dire("Remplacez les montants par les vôtres."); },
   langue: (d) => E.modifier((p) => { if (d.v === "en") p.langue = "en"; else delete p.langue; }, { garderLot: true }),
   riposte: (d) => {
     const r = E.ripostes(etat.reaction.demande!).liste[d.i];
     if (r) void copier(`D'accord sur vos demandes, à une condition : ${r.demandes.map(direMouvement).join(", et ")}.`, "Phrase copiée.");
   },
-  "aller-planb": () => { onglet("enjeux"); const z = $<HTMLDetailsElement>("#planb"); z.open = true; z.scrollIntoView({ block: "center" }); },
+  "aller-planb": () => { aller("enjeux"); const z = $<HTMLDetailsElement>("#planb"); z.open = true; z.scrollIntoView({ block: "center" }); },
   "planb-creer": () => E.modifier((p) => { p.planB = E.plancher() ?? etat.lot[0]; }, { garderLot: true }),
   "planb-oter": () => E.modifier((p) => { delete p.planB; }, { garderLot: true }),
   "planb-reserve": (d) => E.modifier((p) => { p.reserve = Number(d.v); p.cible = Math.max(p.cible, p.reserve); }),
@@ -195,9 +216,10 @@ const donnees = (e: HTMLElement): Donnees => ({ v: e.dataset.v ?? "", i: Number(
 
 document.addEventListener("click", (ev) => {
   const e = (ev.target as Element).closest<HTMLElement>("button[data-a]");
+  // Un choix dans le menu le ferme, sauf quand on range ses dossiers.
+  const m = $<HTMLDialogElement>("#menu");
+  if (m?.open && (ev.target === m || (e && m.contains(e) && e.dataset.a !== "effacer"))) m.close();
   if (e) CLICS[e.dataset.a!]?.(donnees(e));
-  const m = $<HTMLDetailsElement>("#menu");
-  if (m?.open && !(ev.target as Element).closest("#menu summary")) m.open = false;
 });
 
 /** Curseurs : l'effet suit le doigt. */
@@ -262,10 +284,34 @@ document.addEventListener("keydown", (ev) => {
   const t = ev.target as HTMLElement;
   if ((ev.metaKey || ev.ctrlKey) && ev.key === "z" && !ev.shiftKey && t.tagName !== "INPUT" && $("#panneau")) { ev.preventDefault(); E.annuler(); }
   if (ev.key === "Enter" && t.tagName === "INPUT") t.blur();
+  if (t.getAttribute("role") === "tab") {
+    const i = ONGLETS.indexOf(t.dataset.v as E.Onglet), n = ONGLETS.length;
+    const v = ({ ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 } as Record<string, number>)[ev.key];
+    if (v !== undefined) { ev.preventDefault(); onglet(ONGLETS[v]); $(`#onglet-${ONGLETS[v]}`).focus(); }
+  }
 });
 
 installerCarte();
-E.restaurer();
+installerAide({
+  etapes: [
+    ["Posez vos enjeux", "Ce que vous visez, jusqu'où vous acceptez d'aller, l'importance de chacun."],
+    ["Montrez trois offres", "Elles se valent pour vous. Ne le dites jamais à l'autre."],
+    ["Notez sa réaction", "Celle qu'il préfère, celle qu'il écarte, ce qu'il demande : l'outil en déduit ses priorités et propose la suite."],
+    ["Gardez votre plan sous la main", "Dans quel ordre céder, et quoi demander à chaque fois."],
+  ],
+  mots: {
+    valeur: "La note d'un accord pour vous, de 0 (vos limites partout) à 100 (vos objectifs partout), selon l'importance que vous donnez à chaque enjeu.",
+    estimation: "Sa note à lui, devinée. Tant qu'il n'a pas réagi, chaque enjeu est supposé compter autant pour lui. La fourchette couvre 80 % des hypothèses plausibles.",
+    réserve: "Votre limite. En dessous de cette note, ne pas signer vaut mieux que signer. Elle ne se montre jamais.",
+    contrepartie: "Ce que vous exigez en échange d'une concession : « si paiement mensuel, alors engagement de 24 mois ». Aucune offre ne l'enfreindra.",
+    "plan B": "Ce que vous ferez sans cet accord. C'est lui qui donne une réserve défendable.",
+    carte: "Chaque point est un accord. Plus il est à droite, mieux c'est pour vous ; plus il est haut, mieux c'est pour l'autre. La courbe réunit les meilleurs. Les pastilles A, B et C sont vos trois offres. Le bouton « Tableau » montre la même chose en chiffres.",
+  },
+  clavier: [["Flèches gauche et droite", "Changer d'onglet, ou régler un curseur"], ["Cmd ou Ctrl + Z", "Annuler la dernière modification"], ["Échap", "Fermer le menu, une définition ou l'aide"]],
+});
+if (!E.restaurer()) etat.onglet = "depart";
+// « #exemple » ouvre directement un exemple terminé. L'ancre est retirée : recharger la page garde le travail en cours.
+if (location.hash === "#exemple") { etat.onglet = "offres"; try { history.replaceState(null, "", location.href.split("#")[0]); } catch { /* fichier ouvert dans un cadre */ } }
 {
   // Depuis DÉBRIEF : les enjeux de la négociation précédente, à reprendre et à corriger.
   const recu = reprendre("pareto");

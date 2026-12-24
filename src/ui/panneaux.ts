@@ -1,6 +1,7 @@
 import resultats from "../../simulation/resultats.json" with { type: "json" };
 import * as C from "../comparatif.ts";
 import * as M from "../moteur/index.ts";
+import { EXEMPLES } from "../exemples.ts";
 import { MODELES_METIER } from "../modeles.ts";
 import { MOI, type EnjeuSaisi } from "../projet.ts";
 import { direCondition, direGeste, direMouvement, direTermes, questions } from "../fiche.ts";
@@ -37,10 +38,10 @@ export function offres(): string {
     if (!M.contrepartiesRespectees(e.nego.contreparties, o)) alertes.push(`L'offre ${LETTRES[i]} ne respecte pas l'une de vos contreparties.`);
   });
 
-  const ligne = (j: M.Enjeu, i: number) => `<tr><th scope="row">${x(j.libelle)}${j.unite ? `<small>${x(j.unite)}</small>` : ""}</th>${cols.map((k) => {
+  const ligne = (j: M.Enjeu, i: number) => `<tr role="row"><th role="rowheader" scope="row">${x(j.libelle)}${j.unite ? `<small>${x(j.unite)}</small>` : ""}</th>${cols.map((k) => {
     const u = M.utilite(j, e.nego.positions[MOI].utilites[j.id], lot[k][j.id]);
     const actif = ajuste?.[0] === k && ajuste[1] === i;
-    return `<td><button data-a="case" data-k="${k}" data-i="${i}" aria-pressed="${actif}" aria-label="Ajuster ${x(j.libelle)} de l'offre ${LETTRES[k]}, ${x(M.ecrire(j, lot[k][j.id]))}">${x(M.ecrire({ ...j, unite: "" }, lot[k][j.id]))}<i style="--v:${u}%"></i></button></td>`;
+    return `<td role="cell"><button data-a="case" data-k="${k}" data-i="${i}" aria-pressed="${actif}" aria-label="Ajuster ${x(j.libelle)} de l'offre ${LETTRES[k]}, ${x(M.ecrire(j, lot[k][j.id]))}">${x(M.ecrire({ ...j, unite: "" }, lot[k][j.id]))}<i style="--v:${u}%"></i></button></td>`;
   }).join("")}</tr>`;
 
   const [ak, ai] = ajuste ?? [-1, -1];
@@ -51,16 +52,16 @@ export function offres(): string {
 
   return `
   <h2>${serie === 1 ? "Trois offres qui se valent pour vous" : `Série ${serie}, ajustée à ses réactions`}</h2>
-  <table class="offres">
-    <thead><tr><td></td>${cols.map((k) => `<th scope="col"><span class="pastille">${LETTRES[k]}</span></th>`).join("")}</tr></thead>
-    <tbody>${e.enjeux.map(ligne).join("")}</tbody>
-    <tfoot>
-      <tr><th scope="row">Pour vous</th>${v.map((q) => `<td><b class="moi">${nb(q.moi)}</b></td>`).join("")}</tr>
-      <tr><th scope="row">Pour l'autre<small>estimé</small></th>${v.map((q) => `<td><b class="lui">${nb(q.autre)}</b><small>${nb(q.bas)} à ${nb(q.haut)}</small></td>`).join("")}</tr>
-      <tr class="reac"><th scope="row">Sa réaction</th>${cols.map((k) => `<td><button data-a="prefere" data-k="${k}" aria-pressed="${r.preferee === k}" aria-label="Offre ${LETTRES[k]} préférée">${ICONES.oui}</button><button data-a="ecarte" data-k="${k}" aria-pressed="${r.ecartee === k}" aria-label="Offre ${LETTRES[k]} écartée">${ICONES.non}</button></td>`).join("")}</tr>
+  <table role="table" class="offres" aria-label="Vos trois offres">
+    <thead role="rowgroup"><tr role="row"><td role="cell"></td>${cols.map((k) => `<th role="columnheader" scope="col"><span class="vu">Offre </span><span class="pastille">${LETTRES[k]}</span></th>`).join("")}</tr></thead>
+    <tbody role="rowgroup">${e.enjeux.map(ligne).join("")}</tbody>
+    <tfoot role="rowgroup">
+      <tr role="row"><th role="rowheader" scope="row"><button class="mot" data-mot="valeur">Pour vous</button><small>sur 100</small></th>${v.map((q) => `<td role="cell"><b class="moi">${nb(q.moi)}</b></td>`).join("")}</tr>
+      <tr role="row"><th role="rowheader" scope="row"><button class="mot" data-mot="estimation">Pour l'autre</button><small>estimé</small></th>${v.map((q) => `<td role="cell"><b class="lui">${nb(q.autre)}</b><small>${nb(q.bas)} à ${nb(q.haut)}</small></td>`).join("")}</tr>
+      <tr role="row" class="reac"><th role="rowheader" scope="row">Sa réaction</th>${cols.map((k) => `<td role="cell"><button data-a="prefere" data-k="${k}" aria-pressed="${r.preferee === k}" aria-label="Offre ${LETTRES[k]} préférée">${ICONES.oui}</button><button data-a="ecarte" data-k="${k}" aria-pressed="${r.ecartee === k}" aria-label="Offre ${LETTRES[k]} écartée">${ICONES.non}</button></td>`).join("")}</tr>
     </tfoot>
   </table>
-  ${j ? `<div class="ajuste"><span><b>Offre ${LETTRES[ak]}</b> ${x(j.libelle)}</span><button data-a="moins" aria-label="Valeur précédente" ${niveau === 0 ? "disabled" : ""}>−</button><output>${x(M.ecrire(j, lot[ak][j.id]))}</output><button data-a="plus" aria-label="Valeur suivante" ${niveau === e.niveaux[ai].length - 1 ? "disabled" : ""}>+</button><button class="lien" data-a="fin-ajuste">Terminé</button></div>` : `<p class="note">Trait bleu : ce que vous gardez sur l'enjeu. Touchez une valeur pour l'ajuster.</p>`}
+  ${j ? `<div class="ajuste"><span><b>Offre ${LETTRES[ak]}</b> ${x(j.libelle)}</span><button data-a="moins" aria-label="Valeur précédente" ${niveau === 0 ? "disabled" : ""}>−</button><output>${x(M.ecrire(j, lot[ak][j.id]))}</output><button data-a="plus" aria-label="Valeur suivante" ${niveau === e.niveaux[ai].length - 1 ? "disabled" : ""}>+</button><button class="lien" data-a="fin-ajuste">Terminé</button></div>` : `<p class="note">Touchez une valeur pour l'ajuster. Le trait bleu montre ce que vous gardez sur cet enjeu.</p>`}
   ${alertes.map((a) => `<p class="alerte">${a}</p>`).join("")}
   <div class="actions">
     ${peut ? `<button class="noir" data-a="suite">Proposer la suite</button>` : `<button class="noir" data-a="rdv">Montrer au client</button>`}
@@ -73,7 +74,7 @@ export function offres(): string {
   <div class="reglage"><label for="cible">Valeur visée pour vous</label><output>${nb(p.cible)} sur 100</output>${curseur("cible", "cible", p.reserve, 95, p.cible, "Valeur visée pour vous")}</div>
   <div class="reglage"><label for="ecart">Écart toléré entre les trois</label><output>${nb(p.ecart)} points</output>${curseur("ecart", "ecart", 1, 12, p.ecart, "Écart toléré entre les trois offres")}</div>
   <section class="remise" aria-label="Négocier par écrit"><h3>Négocier par écrit</h3><p class="note">Vous collez chaque message reçu, le copilote écrit la réponse sans jamais dépasser ces limites.</p><div class="fichiers"><button data-a="copilote">Continuer dans le copilote</button><button data-a="onglet" data-v="comparer">Comparer des offres reçues</button></div></section>
-  <section class="remise" aria-label="Documents pour le client"><h3>À remettre au client</h3>${segment("langue", 0, p.langue ?? "fr", [["fr", "En français"], ["en", "En anglais"]])}<div class="fichiers"><button data-a="fiche">Page à envoyer</button><button data-a="copier">Copier le texte</button></div></section>`;
+  <section class="remise" aria-label="Documents pour le client"><h3>À remettre au client</h3>${segment("langue", 0, p.langue ?? "fr", [["fr", "En français"], ["en", "En anglais"]], "Langue des documents")}<div class="fichiers"><button data-a="fiche">Page à envoyer</button><button data-a="copier">Copier le texte</button></div></section>`;
 }
 
 /** Sa contre-offre : un curseur par enjeu, sur les valeurs que j'accepte d'envisager. */
@@ -153,7 +154,7 @@ export function comparer(): string {
   <ol class="classement"${vides ? " hidden" : ""}>${r.map((k) => {
     const n = notes[k], d = C.demandes(e.nego, MOI, e.enjeux, e.niveaux, offres, notes, k, k === r[0] ? 101 : C.milieu(premiere) + 0.5);
     const l = k === r[0] ? d.alignements : d.suffisent.length ? d.suffisent : d.alignements;
-    return `<li${n.recevable ? "" : ' class="ecartee"'}><header><b>${x(n.nom)}</b><span class="moi">${prix(n)}</span></header><i class="jauge" style="--a:${n.bas}%;--b:${n.haut}%"></i>
+    return `<li${n.recevable ? "" : ' class="ecartee"'}><div class="tete-offre"><b>${x(n.nom)}</b><span class="moi">${prix(n)}<span class="vu"> sur 100</span></span></div><i class="jauge" style="--a:${n.bas}%;--b:${n.haut}%"></i>
       ${n.hors.length ? `<p class="alerte">Dépasse votre limite : ${x(n.hors.map(nomDe).join(", "))}.</p>` : ""}${n.contreparties ? "" : `<p class="alerte">Ne respecte pas l'une de vos contreparties.</p>`}${n.manque.length ? `<p class="note">À lui demander d'abord : ${x(n.manque.map(nomDe).join(", "))}.</p>` : ""}
       ${l.length ? `<details id="dem-${k}"><summary>${k === r[0] ? "Quoi lui demander encore" : d.suffisent.length ? "Un seul de ces gestes met cette offre en tête" : "Où les autres font mieux"}</summary><ul class="puce">${l.slice(0, 4).map((q) => `<li>${geste(q)} <small>+${nb(q.points, 1)}</small></li>`).join("")}</ul></details>` : ""}
       <button data-a="copilote" data-k="${k}">Négocier avec ${x(n.nom)}</button></li>`;
@@ -170,9 +171,11 @@ export function comparer(): string {
 }
 
 // --- Mes dossiers ---
+const jour = (d: string) => { const t = new Date(d); return Number.isNaN(t.getTime()) ? "" : t.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); };
+/** Le dossier ouvert, rappelé dans l'en-tête. */
+export const titreDossier = () => (etat.onglet === "depart" ? "" : `<span>${x(etat.projet.titre)}</span>${estDossier() ? "" : " <small>Exemple fictif</small>"}`);
 export function mesDossiers(): string {
   const l = dossiers();
-  const jour = (d: string) => { const t = new Date(d); return Number.isNaN(t.getTime()) ? "" : t.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); };
   return `${estDossier() ? "" : `<button data-a="garder">Garder cet exemple dans mes dossiers</button>`}
   ${l.length ? `<h3>Mes dossiers</h3><ul>${l.map((d) => `<li><button data-a="reprendre" data-v="${x(d.id)}" aria-current="${d.id === etat.exemple}">${x(d.titre)}<small>${jour(d.date)}</small></button><button data-a="effacer" data-v="${x(d.id)}" aria-label="Supprimer le dossier ${x(d.titre)}">${ICONES.non}</button></li>`).join("")}</ul>` : ""}`;
 }
@@ -185,17 +188,24 @@ export const MODELES: Record<string, Partial<EnjeuSaisi>> = {
 };
 const saisie = (id: string, champ: string, i: number, val: string | number, nom: string, num = true) =>
   `<input id="${id}" data-a="champ" data-c="${champ}" data-i="${i}" value="${x(typeof val === "number" ? (Number.isFinite(val) ? String(val).replace(".", ",") : "") : val)}" aria-label="${x(nom)}" ${num ? 'inputmode="decimal"' : 'maxlength="60"'} autocomplete="off">`;
-const segment = (action: string, i: number, val: string, choix: [string, string][]) =>
-  `<div class="segment">${choix.map(([v, n]) => `<button data-a="${action}" data-i="${i}" data-v="${v}" aria-pressed="${v === val}">${n}</button>`).join("")}</div>`;
+const segment = (action: string, i: number, val: string, choix: [string, string][], nom = "") =>
+  `<div class="segment" role="group" aria-label="${x(nom)}">${choix.map(([v, n]) => `<button data-a="${action}" data-i="${i}" data-v="${v}" aria-pressed="${v === val}">${n}</button>`).join("")}</div>`;
 
-/** Dossier vide : partir d'un métier ou coller un tableau, plutôt que d'une page blanche. */
-const depart = () => `
-  <h2>Que négociez-vous ?</h2>
-  <div class="modeles">${Object.entries(MODELES_METIER).map(([k, m]) => `<button data-a="modele" data-v="${k}"><b>${x(m.nom)}</b><small>${x(m.detail)}</small></button>`).join("")}</div>
-  <p class="note">Les montants sont des exemples à remplacer, pas des prix de marché.</p>
-  <label>Ou collez un tableau depuis Excel ou Google Sheets<textarea id="tableau" data-a="tableau" rows="4" spellcheck="false" placeholder="Prix ; € ; 18 ; 23 ; 9&#10;Livraison ; jours ; 7 ; 21 ; 6"></textarea></label>
-  <p class="note">Colonnes : enjeu, unité, je vise, j'accepte jusqu'à, importance de 0 à 10. En plus, si besoin : arrondi, options séparées par « | ».</p>
-  <h3>Ou ajoutez vos enjeux un par un</h3>`;
+const choixSegment = (nom: string, action: string, i: number, val: string, choix: [string, string][], classe = "") => `<div class="champ ${classe}"><span aria-hidden="true">${nom}</span>${segment(action, i, val, choix, nom)}</div>`;
+
+/** L'accueil : partir d'un métier, d'un dossier, d'un exemple ou d'un tableau, jamais d'une page blanche sans le vouloir. */
+export function depart(): string {
+  const l = dossiers();
+  return `<div class="intro"><h2>Que négociez-vous ?</h2>
+  <p>Choisissez ce qui s'en approche : les enjeux sont prêts, il reste à mettre vos chiffres. Vous obtenez trois offres qui se valent pour vous, et la réaction de l'autre vous dit ce qui compte pour lui.</p></div>
+  ${l.length ? `<section><h3>Reprendre</h3><div class="modeles">${l.slice(0, 3).map((d) => `<button data-a="reprendre" data-v="${x(d.id)}"><b>${x(d.titre)}</b><small>${jour(d.date)}</small></button>`).join("")}</div></section>` : ""}
+  <section>${l.length ? "<h3>Commencer</h3>" : ""}<div class="modeles">${Object.entries(MODELES_METIER).map(([k, m]) => `<button data-a="modele" data-v="${k}"><b>${x(m.nom)}</b><small>${x(m.detail)}</small></button>`).join("")}</div>
+  <p class="note">Les montants sont des exemples à remplacer, pas des prix de marché.</p></section>
+  <section><h3>Autre chose</h3><div class="fichiers"><button data-a="vierge">Partir d'une page blanche</button><button data-a="importer">Ouvrir un fichier</button><button data-a="onglet" data-v="comparer">Comparer des offres reçues</button></div>
+  <details id="coller"><summary>Coller un tableau depuis Excel ou Google Sheets</summary><label>Une ligne par enjeu<textarea id="tableau" data-a="tableau" rows="4" spellcheck="false" aria-describedby="aide-tableau" placeholder="Prix ; € ; 18 ; 23 ; 9&#10;Livraison ; jours ; 7 ; 21 ; 6"></textarea></label>
+  <p class="note" id="aide-tableau">Colonnes : enjeu, unité, je vise, j'accepte jusqu'à, importance de 0 à 10. En plus, si besoin : arrondi, options séparées par « | ».</p></details></section>
+  <section><h3>Voir d'abord un exemple terminé</h3><div class="modeles">${Object.entries(EXEMPLES).map(([k, e]) => `<button data-a="exemple" data-v="${k}"><b>${e.nom}</b><small>${x(e.projet.titre)}</small></button>`).join("")}</div></section>`;
+}
 
 export function enjeux(): string {
   const p = etat.projet;
@@ -204,29 +214,32 @@ export function enjeux(): string {
     const id = `e-${e.id}`;
     const o = e.options.filter((q) => !q.exclue);
     const trajet = e.type === "choix" ? (o.length > 1 ? `Obtenir « ${x(o[0].nom)} » plutôt que « ${x(o[o.length - 1].nom)} »` : "Cet enjeu") : `Passer de ${nb(e.limite, 2)} à ${nb(e.ideal, 2)}${e.unite ? ` ${x(e.unite)}` : ""}`;
-    return `<section class="enjeu" id="${id}">
-      <header>${saisie(`${id}-nom`, "libelle", i, e.libelle, "Nom de l'enjeu", false)}<span>${nb((100 * e.priorite) / total)} %</span></header>
-      ${curseur(`${id}-p`, "priorite", 0, 10, e.priorite, `Importance de ${e.libelle}`, `data-i="${i}" step="0.5"`)}
+    return `<section class="enjeu" id="${id}" aria-label="${x(e.libelle)}">
+      <div class="tete-enjeu">${saisie(`${id}-nom`, "libelle", i, e.libelle, "Nom de l'enjeu", false)}<span title="Part de cet enjeu dans vos priorités">${nb((100 * e.priorite) / total)}\u00a0%</span></div>
+      ${curseur(`${id}-p`, "priorite", 0, 10, e.priorite, `Importance de ${e.libelle}`, `data-i="${i}" step="0.5" aria-valuetext="${nb(e.priorite, 1)} sur 10, ${FORCE[Math.round(e.priorite)]}"`)}
       <p>${trajet} <b>${FORCE[Math.round(e.priorite)]}</b>.</p>
       ${e.type === "nombre" ? `<div class="duo"><label>Je vise${saisie(`${id}-ideal`, "ideal", i, e.ideal, `${e.libelle}, valeur visée`)}</label><label>J'accepte jusqu'à${saisie(`${id}-limite`, "limite", i, e.limite, `${e.libelle}, limite`)}</label></div>`
         : `<ol class="options">${e.options.map((q, k) => `<li class="${q.exclue ? "exclue" : ""}"><input id="${id}-o${k}" data-a="option" data-i="${i}" data-k="${k}" value="${x(q.nom)}" aria-label="Option ${k + 1}" maxlength="60" autocomplete="off"><button data-a="monter" data-i="${i}" data-k="${k}" aria-label="Je préfère cette option à la précédente" ${k ? "" : "disabled"}>${ICONES.haut}</button><button data-a="exclure" data-i="${i}" data-k="${k}" aria-pressed="${q.exclue}">${q.exclue ? "Refusée" : "Refuser"}</button></li>`).join("")}</ol><p class="note">De votre option préférée à la moins bonne. <button class="lien" data-a="ajouter-option" data-i="${i}">Ajouter une option</button></p>`}
       <details id="${id}-d"><summary>Réglages fins</summary>
         ${e.type === "nombre" ? `<div class="duo"><label>Unité${saisie(`${id}-unite`, "unite", i, e.unite, "Unité", false)}</label><label>Arrondi des offres${saisie(`${id}-pas`, "pas", i, e.pas || "", "Arrondi")}</label></div>
-        <div class="champ">Ma satisfaction progresse${segment("courbe", i, e.courbe, [["regulier", "Régulièrement"], ["debut", "Surtout au début"], ["fin", "Surtout à la fin"]])}</div>` : ""}
-        <div class="champ">L'autre préfère sans doute${segment("sens", i, e.autreVeut, [["inverse", "L'inverse de moi"], ["pareil", "La même chose"]])}</div>
+        ${choixSegment("Ma satisfaction progresse", "courbe", i, e.courbe, [["regulier", "Régulièrement"], ["debut", "Surtout au début"], ["fin", "Surtout à la fin"]])}` : ""}
+        ${choixSegment("L'autre préfère sans doute", "sens", i, e.autreVeut, [["inverse", "L'inverse de moi"], ["pareil", "La même chose"]])}
         <button class="lien rouge" data-a="supprimer" data-i="${i}">Supprimer cet enjeu</button>
       </details></section>`;
   };
-  return `${p.enjeux.length ? `
-  <h2>Ce que vous négociez</h2>` : depart()}
-  <div class="duo"><label class="large">Sujet, visible par le client<input id="titre" data-a="titre" value="${x(p.titre)}" maxlength="90" autocomplete="off"></label><div class="champ large">Votre rôle${segment("role", 0, p.role, [["vendeur", "Je vends"], ["acheteur", "J'achète"]])}</div></div>
+  return `
+  <h2>${p.enjeux.length ? "Ce que vous négociez" : "Ajoutez vos enjeux"}</h2>
+  <p class="note">${p.enjeux.length ? "Pour chaque enjeu : ce que vous visez, jusqu'où vous acceptez d'aller, et son importance pour vous." : "Au moins deux : c'est en échangeant l'un contre l'autre qu'on trouve de meilleurs accords."}</p>
+  <div class="duo"><label class="large">Sujet, visible par le client<input id="titre" data-a="titre" value="${x(p.titre)}" maxlength="90" autocomplete="off"></label>${choixSegment("Votre rôle", "role", 0, p.role, [["vendeur", "Je vends"], ["acheteur", "J'achète"]], "large")}</div>
   ${p.enjeux.map(carte).join("")}
   <div class="puces">${Object.keys(MODELES).map((k) => `<button data-a="ajouter" data-v="${k}">${ICONES.plus}${k}</button>`).join("")}<button data-a="ajouter" data-v="choix">${ICONES.plus}Liste d'options</button></div>
-  ${calcul ? `<section class="enjeu"><header><h3>Quand préférez-vous partir ?</h3><span>${nb(p.reserve)}</span></header>
+  ${calcul ? `<section class="enjeu"><div class="tete-enjeu"><h3>Quand préférez-vous partir ?</h3><span>${nb(p.reserve)} sur 100</span></div>
+    <p>C'est votre <button class="mot" data-mot="réserve">réserve</button> : en dessous, pas d'accord.</p>
     ${curseur("reserve", "reserve", 5, 90, p.reserve, "Réserve : en dessous, vous préférez partir")}
     <p>${exempleReserve()}</p>
     ${formulairePlanB()}</section>
-  ${contreparties()}` : blocage && p.enjeux.length ? `<p class="alerte">${x(blocage)}</p>` : ""}`;
+  ${contreparties()}
+  <div class="actions"><button class="noir" data-a="onglet" data-v="offres">Voir mes trois offres</button></div>` : blocage && p.enjeux.length ? `<p class="alerte">${x(blocage)}</p>` : ""}`;
 }
 
 /** Traduit la réserve en accord concret. */
@@ -266,7 +279,7 @@ function contreparties(): string {
       return `<option value="${x(JSON.stringify({ [j.id]: si }))}">${phrase({ [j.id]: si } as Record<string, M.Condition>)}</option>`;
     }).join("")}</optgroup>`;
   }).join("");
-  return `<section class="enjeu"><header><h3>Vos contreparties</h3></header>
+  return `<section class="enjeu"><div class="tete-enjeu"><h3>Vos <button class="mot" data-mot="contrepartie">contreparties</button></h3></div>
     ${p.contreparties.length ? `<ul class="liste">${p.contreparties.map((c, i) => `<li><span>Si ${phrase(c.si)}, alors ${phrase(c.alors)}.</span><button class="lien" data-a="oter-contrepartie" data-i="${i}">Retirer</button></li>`).join("")}</ul>` : `<p>Aucune offre ne pourra accorder l'un sans obtenir l'autre.</p>`}
     <details id="cp"><summary>Ajouter une contrepartie</summary><label>Si j'accorde<select id="cp-si"><option value="">Choisir</option>${conditions(0)}</select></label><label>Alors j'obtiens<select id="cp-alors"><option value="">Choisir</option>${conditions(1)}</select></label><button data-a="contrepartie">Ajouter</button></details></section>`;
 }
@@ -357,5 +370,15 @@ export function compte(): string {
   let n = 0;
   for (let k = 0; k < e.nb; k++) if (e.x[k] >= r) n++;
   const nd = f.filter((k) => e.x[k] >= r).length;
-  return `<b>${nb(n)}</b> accords possibles, <b>${nb(nd)}</b> non dominés sur la frontière`;
+  return `<b>${nb(n)}</b> accords respectent votre limite. La courbe réunit les <b>${nb(nd)}</b> meilleurs : partout ailleurs, l'un de vous peut gagner sans que l'autre y perde.`;
+}
+
+/** La carte, en tableau : les trois offres, puis un échantillon des meilleurs accords au-dessus de la réserve. */
+export function tableauCarte(): string {
+  if (!calcul) return "";
+  const { espace: e, frontiere: f } = calcul, r = etat.projet.reserve;
+  const bons = f.filter((k) => e.x[k] >= r), n = Math.min(8, bons.length);
+  const choisis = [...new Set(Array.from({ length: n }, (_, i) => bons[Math.round((i * (bons.length - 1)) / Math.max(1, n - 1))]))];
+  const ligne = (nom: string, t: M.Termes) => { const v = valeurs(t); return `<tr><th scope="row">${nom}</th><td><b class="moi">${nb(v.moi)}</b></td><td><b class="lui">${nb(v.autre)}</b></td>${e.enjeux.map((j) => `<td>${x(M.ecrire(j, t[j.id]))}</td>`).join("")}</tr>`; };
+  return `<table class="accords"><thead><tr><th scope="col">Accord</th><th scope="col">Pour vous</th><th scope="col">Pour l'autre, estimé</th>${e.enjeux.map((j) => `<th scope="col">${x(j.libelle)}</th>`).join("")}</tr></thead><tbody>${etat.lot.map((o, i) => ligne(`Offre ${LETTRES[i]}`, o)).join("")}${choisis.map((k, i) => ligne(`Meilleur ${i + 1}`, M.termesDe(e, k))).join("")}</tbody></table>`;
 }

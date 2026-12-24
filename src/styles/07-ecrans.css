@@ -1,22 +1,27 @@
 @media(hover:hover) and (pointer:fine){
-button:not(:disabled,.noir,.lien,[aria-pressed=true]):hover{background:color-mix(in srgb,var(--encre) 9%,var(--fond))}
+button:not(:disabled,.noir,.lien,.mot,[aria-pressed=true],[role=tab],[data-fermer-mot]):hover{background:color-mix(in srgb,var(--encre) 9%,var(--fond))}
 button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
 .offres tbody button:not([aria-pressed=true]):hover{background:var(--voile)}}
 
-/* Téléphone et tablette étroite : la carte reste visible, les onglets passent sous le pouce. */
-@media(max-width:940px){
-#tete{grid-template-columns:auto 1fr;gap:4px 12px;padding-bottom:6px}
-#exemples{grid-column:1/-1;grid-row:2}#exemples button{padding:0 6px}
+/* Téléphone, tablette étroite ou texte agrandi : une colonne. La carte s'ouvre à la demande, les onglets passent sous le pouce. */
+:root.e940 {
 #scene{display:block;height:auto}
-#zone{position:sticky;top:0;z-index:10;background:var(--fond);padding-bottom:8px;padding-top:max(6px,env(safe-area-inset-top,0px));margin-inline:-16px;padding-inline:12px 10px;border-bottom:1px solid var(--filet)}
-#carte{flex:none;height:clamp(230px,36dvh,430px)}
-#compte{font-size:13px;padding:4px 0 0 4px}
+#zone{padding-bottom:10px;border-bottom:1px solid var(--filet)}
+#plier-carte{display:block;width:100%}
+#zone:not(.ouverte) :is(.options-carte,#carte,#tableau-carte,#compte){display:none}
+#zone.ouverte .options-carte{padding-top:12px}
+#carte{flex:none;height:clamp(230px,34dvh,430px)}#tableau-carte{max-height:40dvh}
+#compte{display:none}
 [data-onglet=preuves] #zone{display:none}
 #panneau{overflow:visible;padding:20px 0 calc(100px + var(--sab))}
-#onglets{position:fixed;inset:auto 0 0;z-index:20;background:color-mix(in srgb,var(--fond) 94%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:0;border-top:1px solid var(--filet);padding:5px 8px calc(5px + var(--sab));gap:2px}
-#onglets button{flex-direction:column;gap:1px;font-size:13px;min-height:52px;border-radius:14px}#onglets svg{width:22px;height:22px}#onglets [aria-selected=true]{background:none}
-#toast{bottom:calc(80px + var(--sab))}}
-@media(max-width:480px){.reac button{display:grid;margin:4px auto}}
-@media(max-height:560px) and (max-width:940px){#zone{position:static}}
+#onglets{position:fixed;inset:auto 0 0;z-index:20;background:var(--fond);border:0;border-top:1px solid var(--filet);padding:5px 8px calc(5px + var(--sab));gap:2px}
+#onglets button{flex-direction:column;gap:1px;font-size:0.8125rem;min-height:54px;padding:0 2px}#onglets svg{width:22px;height:22px}#onglets [aria-selected=true]{box-shadow:inset 0 3px var(--encre)}
+#toast{bottom:calc(84px + var(--sab))}}
+:root.e620 {#menu{margin:auto 0 0;height:auto;max-height:92dvh;width:100vw;border-radius:24px 24px 0 0}
+#dossier{order:3;flex:1 1 100%;width:auto;font-size:0.9375rem}[data-onglet=depart] #dossier{display:none}}
+:root.e480 {.reac button{display:grid;margin:4px auto}}
+/* Texte très grand sur petit écran : plus rien de fixe, tout défile. */
+:root.e340 {#onglets{position:static;flex-wrap:wrap;padding-inline:0}#onglets button{flex:1 1 30%}#panneau{padding-bottom:40px}.duo,.actions,.reglage{grid-template-columns:minmax(0,1fr)}.offres,.offres :is(thead,tbody,tfoot){display:block}.offres tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.offres th[scope=row]{grid-column:1/-1;width:auto;padding-bottom:0}.offres thead td{display:none}.offres :is(td,button){overflow-wrap:anywhere}.offres i{display:none}.poids>div{grid-template-columns:minmax(0,1fr) auto}.poids .piste{grid-column:1/-1;grid-row:2}}
+@media(max-height:480px){:root.e940 #onglets{position:static}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(forced-colors:active){.offres i,.piste i{forced-color-adjust:none}}

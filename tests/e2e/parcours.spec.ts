@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { verifier } from "../../src/moteur/index.ts";
 
-const PAGE = new URL("../../dist/pareto.html", import.meta.url).href;
+const PAGE = `${new URL("../../dist/pareto.html", import.meta.url).href}#exemple`;
 const dossier = mkdtempSync(join(tmpdir(), "pareto-"));
 test.skip(({ isMobile }) => isMobile, "chaque parcours fixe lui-même son écran");
 
@@ -27,10 +27,11 @@ function essai(nom: string, taille: [number, number], f: (p: Page) => Promise<vo
   });
 }
 const lettres = (p: Page) => p.locator(".pastille").count();
-const onglet = (p: Page, v: string) => p.click(`[role=tab][data-v=${v}]`);
+const onglet = (p: Page, v: string) => p.click(`#onglet-${v}`);
+const exemple = async (p: Page, v: string) => { await p.click("[data-a=accueil]"); await p.click(v === "vierge" ? "[data-a=vierge]" : `[data-a=exemple][data-v=${v}]`); };
 const pasDeDebord = async (p: Page) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "débordement horizontal");
 const telecharge = async (p: Page, a: string) => {
-  if (["mandat", "enregistrer", "tableur"].includes(a)) await p.click("#menu summary");
+  if (["mandat", "enregistrer", "tableur"].includes(a) && !(await p.isVisible("#menu"))) await p.click("#ouvrir-menu");
   const [d] = await Promise.all([p.waitForEvent("download"), p.click("mandat enregistrer tableur".split(" ").includes(a) ? `#menu [data-a=${a}]` : `#panneau [data-a=${a}]`)]);
   const f = join(dossier, d.suggestedFilename());
   await d.saveAs(f);
@@ -39,7 +40,7 @@ const telecharge = async (p: Page, a: string) => {
 
 essai("trois offres dès l'ouverture, puis en un clic pour chaque exemple", [1440, 900], async (p) => {
   for (const k of ["saas", "recrutement", "prestation"]) {
-    await p.click(`[data-a=exemple][data-v=${k}]`);
+    await exemple(p, k);
     assert.equal(await lettres(p), 3);
     assert.equal(await p.locator("table.offres tbody tr").count(), 5);
   }
@@ -153,7 +154,7 @@ essai("fichiers : client sans fuite, mandat conforme, réimport identique", [144
 });
 
 essai("partir de zéro : deux enjeux ajoutés, trois offres", [390, 844], async (p) => {
-  await p.click("[data-a=exemple][data-v=vierge]");
+  await exemple(p, "vierge");
   await p.click("[data-a=ajouter][data-v=Prix]");
   await p.click("[data-a=ajouter][data-v=Durée]");
   await p.click("[data-a=ajouter][data-v=choix]");
@@ -225,8 +226,8 @@ essai("clavier : curseur, retour à l'état après rechargement", [1440, 900], a
 });
 
 essai("modèle métier, plan B, réserve déduite, fiche de préparation", [1440, 900], async (p) => {
-  await p.click("[data-a=exemple][data-v=vierge]");
-  assert.equal(await p.locator(".modeles button").count(), 8);
+  await p.click("[data-a=accueil]");
+  assert.equal(await p.locator("[data-a=modele]").count(), 8);
   await p.click("[data-a=modele][data-v=achat]");
   await p.click("#planb summary");
   await p.click("[data-a=planb-creer]");
@@ -242,14 +243,15 @@ essai("modèle métier, plan B, réserve déduite, fiche de préparation", [1440
 });
 
 essai("coller un tableau : les offres arrivent aussitôt ; il ressort en CSV", [390, 844], async (p) => {
-  await p.click("[data-a=exemple][data-v=vierge]");
+  await p.click("[data-a=accueil]");
+  await p.click("#coller summary");
   await p.fill("#tableau", "Prix ; € ; 18 ; 23 ; 9 ; 0,5\nLivraison ; jours ; 7 ; 21 ; 6 ; 2\nGarantie ; ; ; ; 4 ; ; 3 ans | 2 ans | 1 an");
   await p.locator("#tableau").blur();
   await p.waitForSelector("table.offres");
   assert.equal(await lettres(p), 3);
   const f = await telecharge(p, "tableur");
   assert.match(f.texte, /Prix;€;18;23;9;0,5/);
-  await p.click("[data-a=exemple][data-v=saas]");
+  await exemple(p, "saas");
   await p.setInputFiles("#fichier", f.f);
   await p.waitForFunction(() => document.querySelectorAll("table.offres tbody tr").length === 3);
 }, true);
@@ -257,17 +259,15 @@ essai("coller un tableau : les offres arrivent aussitôt ; il ressort en CSV", [
 essai("dossiers : gardés, retrouvés après rechargement, enregistrés, rouverts, supprimés", [1440, 900], async (p) => {
   await p.click("[data-a=prefere][data-k='1']");
   await p.click("[data-a=suite]");
-  await p.click("#menu summary");
+  await p.click("#ouvrir-menu");
   await p.click("[data-a=garder]");
   const f = await telecharge(p, "enregistrer");
-  await p.click("[data-a=exemple][data-v=recrutement]");
-  await p.reload();
-  await p.waitForSelector("table.offres");
-  await p.click("[data-a=exemple][data-v=vierge]"); // « Mon dossier » rouvre le dernier
+  await exemple(p, "recrutement");
+  await p.reload(); // un exemple intact ne se rouvre pas : on revient à l'accueil, où le dossier attend
+  await p.click("#panneau [data-a=reprendre]");
   assert.match(await p.locator("#panneau h2").innerText(), /Série 2/);
-  await p.click("#menu summary");
+  await p.click("#ouvrir-menu");
   await p.click("[data-a=effacer]");
-  await p.click("#menu summary");
   assert.equal(await p.locator("[data-a=reprendre]").count(), 0);
   await p.keyboard.press("Escape");
   await p.setInputFiles("#fichier", f.f);
@@ -293,10 +293,10 @@ essai("client anglophone : page en anglais", [1440, 900], async (p) => {
 
 test("comparer des offres reçues, puis négocier avec l'une d'elles", async ({ page }) => {
   await page.goto(PAGE);
-  await page.click("#menu summary");
+  await page.click("#ouvrir-menu");
   await page.click("[data-a=nouveau]");
   await page.click("[data-a=modele][data-v=achat]");
-  await page.click("#menu summary");
+  await page.click("#ouvrir-menu");
   await page.click("#menu [data-v=comparer]");
   await page.fill("#recues", "Enjeu;Atelier Nord;Mécanor\nPrix unitaire;18;25\nVolume garanti;5000;5000\nDélai de paiement;60;60\nDélai de livraison;10;7\nGarantie;24;36");
   await page.locator("#recues").blur();
@@ -313,7 +313,7 @@ test("comparer des offres reçues, puis négocier avec l'une d'elles", async ({ 
 test("en ligne : le copilote reçoit le mandat et l'offre choisie, DÉBRIEF renvoie des enjeux", async ({ page }) => {
   const html = readFileSync(new URL("../../dist/pareto.html", import.meta.url), "utf8");
   await page.route("https://skysaks.github.io/**", (r) => r.fulfill({ contentType: "text/html", body: html }));
-  await page.goto("https://skysaks.github.io/Pareto/");
+  await page.goto("https://skysaks.github.io/Pareto/#exemple");
   await page.click("[data-a=copilote]");
   await page.waitForURL("https://skysaks.github.io/Mandat/copilote.html");
   const recu = await page.evaluate(() => JSON.parse(localStorage.getItem("passage/1")!));

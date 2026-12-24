@@ -18,11 +18,13 @@ Du premier dossier au rendez-vous. Comptez vingt minutes de réflexion pour une 
 
 ## 1. Créer le dossier
 
-Menu en haut à droite, **Nouveau dossier**. Trois façons de partir :
+L'accueil demande **« Que négociez-vous ? »**. On y revient en touchant PARETO, ou par le menu, « Nouvelle négociation ». Trois façons de partir :
 
 - **un métier** parmi huit, avec ses enjeux déjà posés. Les montants sont des exemples, à remplacer tous ;
 - **un tableau** collé depuis Excel ou Google Sheets ([format](#importer-un-tableau)) ;
-- **un enjeu à la fois.**
+- **une page blanche**, un enjeu à la fois.
+
+Trois exemples terminés permettent de voir le résultat avant de commencer.
 
 ![Les points de départ](captures/depart.png)
 
@@ -60,7 +62,7 @@ Onglet **Plan**, « Fiche de préparation à imprimer ». Elle réunit vos limit
 
 Onglet **Offres**. Les trois se valent pour vous, à quelques points près. Touchez une case pour l'ajuster ; « Rééquilibrer » rétablit l'équivalence.
 
-- **En face à face** : « Montrer au client » remplace l'écran par trois formules, sans aucune donnée privée. Il touche sa préférée. Un appui long vous ramène à votre écran.
+- **En face à face** : « Montrer au client » remplace l'écran par trois formules, sans aucune donnée privée. Il touche sa préférée. Un appui long vous ramène à votre écran ; un appui bref demande une confirmation.
 - **À distance** : « Page à envoyer » ou « Copier le texte », en français ou en anglais.
 
 Demandez : « Laquelle vous convient le mieux, et laquelle le moins ? » Notez les deux réponses. Demandez aussi pourquoi : sa raison vaut plus que n'importe quel calcul.
@@ -167,7 +169,9 @@ Menu, « Tableau des enjeux » produit le même format : pratique pour faire rem
 
 **Pourquoi trois offres et pas une ?** Une offre seule appelle un oui, un non ou un rabais. Trois offres appellent un choix, et le choix renseigne.
 
-**Les barres sur la carte sont immenses.** C'est normal avant la première réaction : l'outil ne sait encore rien de l'autre. Elles se resserrent à chaque réponse.
+**À quoi sert la carte ?** À voir d'un coup d'œil si vos offres sont proches des meilleurs accords. « Lire la carte » l'explique, « Tableau » la remplace par des chiffres. Sur téléphone, elle s'ouvre à la demande.
+
+**« Montrer les incertitudes » affiche des barres immenses.** C'est normal avant la première réaction : l'outil ne sait encore rien de l'autre. Elles se resserrent à chaque réponse.
 
 **Il répond « tout m'intéresse » ou change d'avis.** L'onglet Fiabilité dit quand ses réactions n'apprennent rien. Posez une question directe.
 

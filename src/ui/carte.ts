@@ -1,4 +1,5 @@
 import * as M from "../moteur/index.ts";
+import { calme, echelleTexte } from "./affichage.ts";
 import { $, nb, x } from "./dom.ts";
 import { calcul, etat, modifier, terminerGeste, valeurs } from "./etat.ts";
 
@@ -8,6 +9,10 @@ import { calcul, etat, modifier, terminerGeste, valeurs } from "./etat.ts";
  */
 const DUREE = 550;
 const G = { g: 34, d: 12, h: 30, b: 40 };
+let k = 1; // taille du texte choisie : marges et étiquettes la suivent
+/** Fourchettes et hypothèses : utiles, mais pas au premier regard. */
+let incertitudes = false;
+export function basculerIncertitudes(): boolean { incertitudes = !incertitudes; peindre(); return incertitudes; }
 let toile: HTMLCanvasElement;
 let calque: SVGSVGElement;
 let bulle: HTMLElement;
@@ -20,7 +25,6 @@ const py = (v: number) => H - G.b - (v / 100) * (H - G.h - G.b);
 let vue: { w: number[]; bande: M.Bande; bas: number; haut: number } | null = null;
 let anim = 0;
 let dernierEspace: M.Espace | null = null;
-const calme = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function installerCarte(): void {
   toile = $("#nuage");
@@ -28,7 +32,7 @@ export function installerCarte(): void {
   bulle = $("#bulle");
   new ResizeObserver(() => { mesurer(); peindre(); }).observe($("#carte"));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", peindre);
-  new MutationObserver(peindre).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  new MutationObserver(peindre).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
   calque.addEventListener("pointerdown", debutGeste);
   calque.addEventListener("pointermove", survol);
   calque.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") montrer(-1); });
@@ -36,6 +40,8 @@ export function installerCarte(): void {
 function mesurer(): void {
   if (!toile.isConnected) return; // mode rendez-vous : la carte est hors de la page
   const r = $("#carte").getBoundingClientRect();
+  k = echelleTexte();
+  Object.assign(G, { g: 34 * k, d: 12, h: 30 * k, b: 40 * k });
   L = r.width;
   H = r.height;
   const d = Math.min(devicePixelRatio || 1, 2);
@@ -112,7 +118,7 @@ function dessinerCalque(): void {
   const { projet: p, lot, reaction } = etat;
   const { bande: b, bas, haut, w } = vue!;
   const e = calcul!.espace;
-  const large = L > 520;
+  const large = L > 520 * k, serre = L < 330 * k; // serré : les étiquettes se marcheraient dessus
   const X0 = px(0);
   const X1 = px(100);
   const Y0 = py(0);
@@ -146,26 +152,27 @@ function dessinerCalque(): void {
 
   // La bande dit ce qu'on pourrait lui offrir si l'on connaissait ses priorités ; elle rejoint la frontière quand on les apprend.
   const ib = b.x.findIndex((v) => v >= Math.max(p.reserve + 6, 44));
-  const etiquette = ib > 0 && b.haut[ib] - b.bas[ib] > 4
-    ? `<text x="${px(b.x[ib]) + 8}" y="${Math.max(Y1 + 34, py(b.haut[ib]) - 8)}" class="mot">${large ? "Possible si vous connaissiez ses priorités" : "Si vous le connaissiez"}</text>` : "";
+  const flou = incertitudes || calcul!.croyance.limite.informee;
+  const etiquette = incertitudes && !serre && ib > 0 && b.haut[ib] - b.bas[ib] > 4
+    ? `<text x="${px(b.x[ib]) + 8}" y="${Math.max(Y1 + 34, py(b.haut[ib]) - 8)}" class="legende-carte">${large ? "Possible si vous connaissiez ses priorités" : "Si vous le connaissiez"}</text>` : "";
   calque.innerHTML = `
   <defs><linearGradient id="lim" x1="0" y1="${py(haut)}" x2="0" y2="${py(bas)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--lui)" stop-opacity="0"/><stop offset="1" stop-color="var(--lui)" stop-opacity=".1"/></linearGradient></defs>
-  ${grad.map((v) => `<line x1="${X0}" x2="${X1}" y1="${py(v)}" y2="${py(v)}" class="grille"/><text x="${X0 - 7}" y="${py(v) + 4}" text-anchor="end">${v}</text><text x="${px(v)}" y="${Y0 + 17}" text-anchor="middle">${v}</text>`).join("")}
+  ${grad.map((v) => `<line x1="${X0}" x2="${X1}" y1="${py(v)}" y2="${py(v)}" class="grille"/><text x="${X0 - 7}" y="${py(v) + 4 * k}" text-anchor="end">${v}</text><text x="${px(v)}" y="${Y0 + 17 * k}" text-anchor="middle">${v}</text>`).join("")}
   <rect x="${X0}" y="${Y1}" width="${px(p.reserve) - X0}" height="${Y0 - Y1}" class="hors"/>
-  <rect x="${X0}" y="${py(haut)}" width="${X1 - X0}" height="${Math.max(0, Y0 - py(haut))}" fill="url(#lim)"/>
-  <line x1="${X0}" x2="${X1}" y1="${py(mil)}" y2="${py(mil)}" class="limite"${pointille}/>
+  ${flou ? `<rect x="${X0}" y="${py(haut)}" width="${X1 - X0}" height="${Math.max(0, Y0 - py(haut))}" fill="url(#lim)"/>
+  <line x1="${X0}" x2="${X1}" y1="${py(mil)}" y2="${py(mil)}" class="limite"${pointille}/>` : ""}
   <rect x="${c0}" y="${Y1}" width="${Math.max(2, c1 - c0)}" height="${Y0 - Y1}" class="cible"/>
-  <polygon points="${pts(b.haut)} ${pts(b.bas, true)}" class="bande"/>
+  ${incertitudes ? `<polygon points="${pts(b.haut)} ${pts(b.bas, true)}" class="bande"/>` : ""}
   <line x1="${px(p.reserve)}" x2="${px(p.reserve)}" y1="${Y1 - 4}" y2="${Y0}" class="reserve"/>
   ${passes}
   ${sesDemandes}
-  ${place.map((o) => `<g><line x1="${o.D}" x2="${o.D}" y1="${o.h}" y2="${o.b}" class="doute"/><line x1="${o.X}" x2="${o.D}" y1="${o.Y}" y2="${o.Y}" class="rappel"/><circle cx="${o.D}" cy="${o.Y}" r="13" class="offre${reaction.preferee === o.i ? " aimee" : reaction.ecartee === o.i || reaction.aucune ? " ecartee" : ""}"/><text x="${o.D}" y="${o.Y + 5}" text-anchor="middle" class="lettre">${"ABC"[o.i]}</text></g>`).join("")}
-  <text x="${X1}" y="${py(mil) + 17}" text-anchor="end" class="mot">${calcul!.croyance.limite.informee ? "Sa limite estimée" : large ? "Sa limite, encore inconnue (hypothèse)" : "Sa limite (hypothèse)"}</text>
+  ${place.map((o) => `<g>${incertitudes ? `<line x1="${o.D}" x2="${o.D}" y1="${o.h}" y2="${o.b}" class="doute"/>` : ""}<line x1="${o.X}" x2="${o.D}" y1="${o.Y}" y2="${o.Y}" class="rappel"/><circle cx="${o.D}" cy="${o.Y}" r="13" class="offre${reaction.preferee === o.i ? " aimee" : reaction.ecartee === o.i || reaction.aucune ? " ecartee" : ""}"/><text x="${o.D}" y="${o.Y + 5}" text-anchor="middle" class="lettre">${"ABC"[o.i]}</text></g>`).join("")}
+  ${flou && !serre ? `<text x="${X1}" y="${py(mil) + 17 * k}" text-anchor="end" class="legende-carte">${calcul!.croyance.limite.informee ? "Sa limite estimée" : large ? "Sa limite, encore inconnue (hypothèse)" : "Sa limite (hypothèse)"}</text>` : ""}
   ${etiquette}
-  <text x="${px(100)}" y="${H - 5}" text-anchor="end" class="mot">Valeur pour vous</text>
-  <text x="${2}" y="13" class="mot">Valeur pour l'autre, estimée</text>
+  <text x="${px(100)}" y="${H - 5}" text-anchor="end" class="legende-carte">${serre ? "Pour vous" : "Valeur pour vous"}</text>
+  <text x="${2}" y="${13 * k}" class="legende-carte">${serre ? "Pour l'autre" : "Valeur pour l'autre, estimée"}</text>
   <g class="poignee" data-g="reserve" transform="translate(${px(p.reserve)},${Y0})"><rect x="-22" y="-30" width="44" height="52" fill="transparent"/><circle r="8"/></g>
-  <text x="${px(p.reserve)}" y="${Y0 + 33}" text-anchor="middle" class="fort moi">Réserve ${nb(p.reserve)}</text>
+  <text x="${px(p.reserve)}" y="${Y0 + 33 * k}" text-anchor="middle" class="fort moi">Réserve ${nb(p.reserve)}</text>
   <g class="poignee noire" data-g="cible" transform="translate(${(c0 + c1) / 2},${Y1})"><rect x="-22" y="-24" width="44" height="52" fill="transparent"/><circle r="8"/></g>
   <text x="${Math.min((c0 + c1) / 2, X1 - 26)}" y="${Y1 - 14}" text-anchor="middle" class="fort">Visé ${nb(p.cible)}</text>`;
 }
@@ -217,7 +224,7 @@ function montrer(k: number): void {
   const t = M.termesDe(e, k);
   const v = valeurs(t);
   const i = etat.lot.findIndex((o) => e.enjeux.every((j) => o[j.id] === t[j.id]));
-  const statut = i >= 0 ? `Offre ${"ABC"[i]}` : v.moi < etat.projet.reserve ? "Sous votre réserve" : frontiere.includes(k) ? "Accord non dominé" : "Accord dominé : il existe mieux";
+  const statut = i >= 0 ? `Offre ${"ABC"[i]}` : v.moi < etat.projet.reserve ? "Sous votre réserve" : frontiere.includes(k) ? "Un des meilleurs accords" : "Il existe mieux pour vous deux";
   bulle.innerHTML = `<b>${statut}</b><p>Pour vous ${nb(v.moi)}, pour l'autre ${nb(v.autre)} (${nb(v.bas)} à ${nb(v.haut)})</p><dl>${e.enjeux.map((j) => `<div><dt>${x(j.libelle)}</dt><dd>${x(M.ecrire(j, t[j.id]))}</dd></div>`).join("")}</dl>`;
   bulle.hidden = false;
   const X = px(e.x[k]);

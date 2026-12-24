@@ -9,7 +9,7 @@ const CLE_DOSSIERS = "pareto/dossiers";
 const MAX_DOSSIERS = 40;
 const HISTORIQUE = 60;
 
-export type Onglet = "offres" | "enjeux" | "autre" | "plan" | "preuves" | "comparer";
+export type Onglet = "offres" | "enjeux" | "autre" | "plan" | "preuves" | "comparer" | "depart";
 export interface Etat {
   /** Exemple ouvert, ou identifiant du dossier de la personne. */
   exemple: string;
@@ -105,12 +105,18 @@ export function annuler(): void {
   appliquer(JSON.parse(p));
   prevenir();
 }
-export function restaurer(): void {
+/** Rend faux à la première visite, et tant que la personne n'a pas touché à l'exemple ouvert d'office. */
+export function restaurer(): boolean {
   try {
     const p = JSON.parse(localStorage.getItem(CLE) ?? "null") as Photo | null;
-    if (p?.projet?.enjeux && Array.isArray(p.lot)) { appliquer(p); derniere = photo(); if (!blocage && etat.lot.length) return; }
+    if (p?.projet?.enjeux && Array.isArray(p.lot)) { appliquer(p); derniere = photo(); if (!blocage && etat.lot.length) return estDossier() || photoNeuve(p) !== photo(); }
   } catch { /* sauvegarde illisible : on repart de l'exemple */ }
   charger("saas");
+  return false;
+}
+function photoNeuve(p: Photo): string {
+  const x = EXEMPLES[p.exemple];
+  return x && JSON.stringify(x.projet) === JSON.stringify(p.projet) && !Object.keys(p.reaction).length ? photo() : "";
 }
 
 // --- Calcul ---

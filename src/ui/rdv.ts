@@ -16,7 +16,7 @@ export function ouvrirRdv(titre: string, enjeux: Enjeu[], offres: Termes[], lang
   r.id = "rdv";
   r.innerHTML = `<header><h1>${x(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p></header>
   <main>${f.offres.map((o, i) => `<button data-k="${i}" aria-pressed="false"><h2>${m.formule} ${o.lettre}</h2><span>${x(o.accroche)}</span>${o.lignes.map((l) => `<div><i>${x(l.libelle)}</i><b>${x(l.valeur)}</b></div>`).join("")}</button>`).join("")}</main>
-  <footer><button id="quitter">Maintenir pour fermer</button></footer>`;
+  <footer><button id="quitter">Maintenir pour fermer</button><button id="confirmer" hidden>Fermer cet écran</button></footer>`;
   r.querySelector("main")!.addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLElement>("[data-k]");
     if (!b) return;
@@ -41,6 +41,11 @@ export function ouvrirRdv(titre: string, enjeux: Enjeu[], offres: Termes[], lang
   for (const ev of ["pointerup", "pointerleave", "pointercancel"]) q.addEventListener(ev, relache);
   q.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) debut(); });
   q.addEventListener("keyup", relache);
+  // Qui ne peut pas maintenir un appui, ou passe par une synthèse vocale, ferme en deux gestes distincts.
+  const c = r.querySelector<HTMLElement>("#confirmer")!;
+  q.addEventListener("click", () => { c.hidden = false; });
+  c.addEventListener("click", fermer);
+  r.querySelector("main")!.addEventListener("click", () => { c.hidden = true; });
   q.addEventListener("contextmenu", (e) => e.preventDefault());
 
   document.body.replaceChildren(r);

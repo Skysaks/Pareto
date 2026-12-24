@@ -6,9 +6,9 @@
 
 **Open the tool**: [skysaks.github.io/Pareto](https://skysaks.github.io/Pareto/) · standalone file: [`dist/pareto.html`](dist/pareto.html), download and open, offline, no account or install.
 
-**[User guide](docs/GUIDE.md)** (French) · [Method and validation](docs/METHOD.en.md) · [Changelog](CHANGELOG.md) (French)
+**[User guide](docs/GUIDE.md)** (French) · [Method and validation](docs/METHOD.en.md) · [Changelog](CHANGELOG.md) and [accessibility](docs/ACCESSIBILITE.md) (French)
 
-![PARETO on desktop: the deal map, three offers and their uncertainty](docs/captures/index-bureau.png)
+![PARETO on desktop: the deal map, three offers and their estimated value](docs/captures/index-bureau.png)
 
 > © 2026 Florian Iglesias — All rights reserved. Public for portfolio purposes only: no licence is granted. See [LICENSE](LICENSE).
 
@@ -32,7 +32,7 @@ Eight starting points by job: supplier purchase, client renewal, freelance work,
 
 ## Start in five minutes
 
-1. **Open [PARETO](https://skysaks.github.io/Pareto/)**, then menu, "Nouveau dossier" (new file). Pick your job.
+1. **Open [PARETO](https://skysaks.github.io/Pareto/)** and pick what you are negotiating.
 2. **Replace the amounts** ("Enjeux"): what you aim for, the worst you accept, what matters.
 3. **Describe your plan B** ("Mon plan B"): what you have if you do not sign. The tool derives your reserve from it.
 4. **Show the three offers** ("Montrer au client"), or send the page, in French or English. Note which one they prefer.
@@ -82,6 +82,12 @@ Error is the mean gap per issue between estimated and true priority, in points o
 
 Full tables, detailed computation, and what your own offers reveal about you: [docs/METHOD.en.md](docs/METHOD.en.md).
 
+## For everyone
+
+The **Aa** button sets text up to 145%, spacing, stronger contrast, light or dark, and no animation. Everything works from the keyboard, and the map is also available as a table. CI checks every screen with axe-core, down to 320 px wide.
+
+No real screen reader has been tried yet, so no conformance is claimed. Details (French): [docs/ACCESSIBILITE.md](docs/ACCESSIBILITE.md).
+
 ## Limits
 
 - **The numbers are yours.** A badly set reserve or importance gives a precise, wrong result.
@@ -111,7 +117,7 @@ npm ci
 npm run dev        # http://localhost:5173, rebuilt on every change in src/
 npm run build      # src/ → dist/pareto.html (single file, embedded font)
 npm run verify     # no external resource, size budget, no personal data
-npm test           # types, engine, plan, format, non-leakage, desktop and mobile journeys
+npm test           # types, engine, plan, format, non-leakage, desktop and mobile journeys, accessibility
 npm run simuler    # 1,000 negotiations per profile, about an hour on 2 cores
 npm run publier    # documentation figures and samples, from the results
 ```
