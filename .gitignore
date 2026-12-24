@@ -22,3 +22,6 @@ Thumbs.db
 
 # Mandats exportés pendant les essais : ils contiennent une réserve
 *-confidentiel.nego.json
+*-preparation-confidentielle.html
+*-enjeux.csv
+*.pareto.json

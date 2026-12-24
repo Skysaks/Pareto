@@ -29,7 +29,8 @@ d'hébergement et les failles de dépendances déjà suivies en amont.
   réapparaît.
 - **Fichiers importés contrôlés avant usage** : schéma, bornes, tailles, identifiants interdits. Tout texte saisi ou
   importé est échappé avant affichage.
-- **Le mandat exporté contient la réserve** : son nom porte la mention `confidentiel` et `.gitignore` l'exclut.
+- **Dossier, tableau, fiche de préparation et mandat exporté contiennent la réserve ou les limites** : `.gitignore` les
+  exclut. Une cellule de tableau qui commencerait par une formule est désamorcée.
 - **Aucun secret dans le code** ; `npm run verify` cherche jetons et adresses à chaque push.
 - **Aucune dépendance d'exécution** ; quatre dépendances de développement à version exacte, contrôlées par
   `npm audit` en CI. Actions GitHub épinglées par empreinte SHA, jeton de CI en lecture seule.

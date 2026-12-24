@@ -64,3 +64,14 @@ details:not(#menu)[open]>:not(summary){margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(28px + var(--sab));transform:translateX(-50%);z-index:40;background:var(--encre);color:var(--fond);border-radius:22px;padding:11px 20px;font-size:14px;font-weight:500;width:max-content;max-width:calc(100vw - 32px);animation:monte .25s var(--sortie)}
 @keyframes monte{from{opacity:0;transform:translate(-50%,8px)}}
 
+.demande h4{margin:4px 0 0;font-size:14px;font-weight:600}.demande .liste small{display:block}.remise{display:grid;gap:10px;border-top:1px solid var(--filet);padding-top:16px}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--encre);background:var(--fond);border:1px solid var(--filet);border-radius:12px;padding:10px 12px;resize:vertical}
+.modeles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.modeles button{display:grid;gap:2px;align-content:start;text-align:left;border-radius:16px;padding:13px 16px;min-height:72px}.modeles b{font-weight:600}.modeles small{line-height:1.3}
+.paliers{list-style:none;display:grid}
+.paliers li{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:11px 0;border-top:1px solid var(--filet);align-items:baseline}
+.paliers b{font-size:23px;font-weight:600;letter-spacing:-.02em;line-height:1}.paliers p{display:grid;gap:3px;font-size:15px;overflow-wrap:anywhere}.demande .liste span{overflow-wrap:anywhere}.paliers span{font-weight:500}.paliers small{line-height:1.4}
+.bareme{width:100%;border-collapse:collapse;font-size:15px}.bareme th,.bareme td{padding:9px 0;border-top:1px solid var(--filet);text-align:right;vertical-align:top}
+.bareme th[scope=row]{text-align:left;font-weight:500;padding-right:12px;overflow-wrap:anywhere}.bareme td,.bareme thead th{overflow-wrap:anywhere}.bareme td{padding-left:14px;min-width:64px}.bareme td:last-child{font-weight:600}
+.bareme thead th{border:0;font-size:13px;font-weight:400;color:var(--gris);padding-left:14px}.bareme thead th:first-child{text-align:left;padding-left:0}
+.paliers span::first-letter,.demande .liste span::first-letter{text-transform:uppercase}

@@ -2,6 +2,23 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions datées.
 
+## [1.2.0] — 2026-12-24
+
+### Ajouté
+
+- Onglet Plan : ordre des concessions jusqu'à la réserve, valeur de chaque geste convertie sur l'enjeu principal, questions à poser.
+- Fiche de préparation confidentielle, à imprimer.
+- Plan B décrit avec les mêmes enjeux : la réserve s'en déduit.
+- Réponse à une contre-offre : ce qu'il faut demander en échange pour l'accepter, prêt à copier.
+- Huit points de départ par métier, et import d'un tableau collé ou d'un CSV. Export du tableau des enjeux.
+- Dossiers conservés dans le navigateur et fichier complet à rouvrir, réactions comprises.
+- Page et texte pour le client en anglais.
+- Guide d'utilisation, et méthode séparée du README.
+
+### Corrigé
+
+- Ouvrir un fichier remplace le dossier au lieu de le mélanger au précédent.
+
 ## [1.1.1] — 2026-12-24
 
 ### Corrigé

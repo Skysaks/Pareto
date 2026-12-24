@@ -1,5 +1,9 @@
 import { EXEMPLES } from "../exemples.ts";
+import { lireDossier } from "../dossier.ts";
+import { direMouvement, pageFiche } from "../fiche.ts";
+import { MODELES_METIER } from "../modeles.ts";
 import { depuisNego, type EnjeuSaisi } from "../projet.ts";
+import { ecrireTableau, lireTableau } from "../tableur.ts";
 import type { Contrepartie, Role } from "../moteur/index.ts";
 import { actualiserCarte, installerCarte } from "./carte.ts";
 import { $, rendre } from "./dom.ts";
@@ -8,11 +12,13 @@ import * as P from "./panneaux.ts";
 import { fichierClient, ouvrirRdv, texteClient } from "./rdv.ts";
 
 const { etat } = E;
-const VUES: Record<E.Onglet, () => string> = { offres: P.offres, enjeux: P.enjeux, autre: P.autre, preuves: P.preuves };
+const VUES: Record<E.Onglet, () => string> = { offres: P.offres, enjeux: P.enjeux, autre: P.autre, plan: P.plan, preuves: P.preuves };
 
 function afficher(): void {
   document.body.dataset.onglet = etat.onglet;
-  rendre($("#exemples"), Object.entries(EXEMPLES).map(([k, e]) => `<button data-a="exemple" data-v="${k}" aria-pressed="${etat.exemple === k}">${e.nom}</button>`).join("") + `<button data-a="exemple" data-v="vierge" aria-pressed="${etat.exemple === "vierge"}">Vierge</button>`);
+  document.body.toggleAttribute("data-vide", !etat.projet.enjeux.length);
+  rendre($("#exemples"), Object.entries(EXEMPLES).map(([k, e]) => `<button data-a="exemple" data-v="${k}" aria-pressed="${etat.exemple === k}">${e.nom}</button>`).join("") + `<button data-a="exemple" data-v="vierge" aria-pressed="${E.estDossier()}">Mon dossier</button>`);
+  rendre($("#dossiers"), P.mesDossiers());
   document.querySelectorAll<HTMLElement>("[data-a=onglet][role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === etat.onglet)));
   $<HTMLButtonElement>("#annuler").disabled = !E.peutAnnuler();
   rendre($("#compte"), P.compte());
@@ -61,7 +67,8 @@ async function copier(t: string, message: string): Promise<void> {
   try { await navigator.clipboard.writeText(t); dire(message); } catch { dire("Copie refusée par le navigateur."); }
 }
 const nomFichier = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "negociation";
-const pourClient = () => [etat.projet.titre, E.calcul!.espace.enjeux, etat.lot] as const;
+const langue = () => etat.projet.langue ?? "fr";
+const pourClient = () => [etat.projet.titre, E.calcul!.espace.enjeux, etat.lot, langue()] as const;
 
 // --- Actions ---
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s.replace(/[\s\u00a0\u202f]/g, "").replace(",", ".")));
@@ -69,10 +76,44 @@ const nouvelId = () => { let i = 1; while (etat.projet.enjeux.some((e) => e.id =
 /** Retire les contreparties qui citent un enjeu ou une option disparus. */
 const nettoyer = (l: Contrepartie[], id: string) => l.filter((c) => !(id in c.si) && !(id in c.alors));
 
+/** Ouvre un dossier reçu ou gardé : une erreur s'affiche, rien n'est perdu. */
+function ouvrir(f: () => void): void {
+  try { f(); onglet(E.calcul ? "offres" : "enjeux"); } catch (err) { dire((err as Error).message); }
+}
+/** Dossier PARETO, nego/1 ou tableau, reconnu au contenu. */
+function ouvrirTexte(texte: string, nom: string): void {
+  if (!texte.trimStart().startsWith("{")) { E.charger("", { ...E.VIERGE, titre: nom, enjeux: lireTableau(texte) }); return; }
+  let v: unknown;
+  try { v = JSON.parse(texte); } catch { throw new Error("Ce fichier est illisible."); }
+  if (E.estFichierDossier(v)) E.ouvrirDossier(lireDossier(v)); else E.charger("", depuisNego(texte, nom));
+}
+
 type Donnees = { v: string; i: number; k: number; c: string };
 const CLICS: Record<string, (d: Donnees) => void> = {
   onglet: (d) => onglet(d.v as E.Onglet),
-  exemple: (d) => { E.charger(d.v); onglet(d.v === "vierge" ? "enjeux" : "offres"); },
+  exemple: (d) => {
+    const dernier = d.v === "vierge" && !E.estDossier() ? E.dossiers()[0] : undefined;
+    if (dernier) { ouvrir(() => E.reprendreDossier(dernier.id)); return; }
+    E.charger(d.v);
+    onglet(d.v === "vierge" ? "enjeux" : "offres");
+  },
+  nouveau: () => { E.charger("vierge"); onglet("enjeux"); },
+  reprendre: (d) => ouvrir(() => E.reprendreDossier(d.v)),
+  effacer: (d) => { E.supprimerDossier(d.v); dire("Dossier supprimé."); },
+  garder: () => { E.garder(); dire("Ajouté à vos dossiers."); },
+  modele: (d) => { E.charger("", MODELES_METIER[d.v].projet); dire("Modèle chargé : remplacez les montants par les vôtres."); $("#panneau").scrollTop = 0; scrollTo(0, 0); },
+  langue: (d) => E.modifier((p) => { if (d.v === "en") p.langue = "en"; else delete p.langue; }, { garderLot: true }),
+  riposte: (d) => {
+    const r = E.ripostes(etat.reaction.demande!).liste[d.i];
+    if (r) void copier(`D'accord sur vos demandes, à une condition : ${r.demandes.map(direMouvement).join(", et ")}.`, "Phrase copiée.");
+  },
+  "aller-planb": () => { onglet("enjeux"); const z = $<HTMLDetailsElement>("#planb"); z.open = true; z.scrollIntoView({ block: "center" }); },
+  "planb-creer": () => E.modifier((p) => { p.planB = E.plancher() ?? etat.lot[0]; }, { garderLot: true }),
+  "planb-oter": () => E.modifier((p) => { delete p.planB; }, { garderLot: true }),
+  "planb-reserve": (d) => E.modifier((p) => { p.reserve = Number(d.v); p.cible = Math.max(p.cible, p.reserve); }),
+  preparation: () => void enregistrer(`${nomFichier(etat.projet.titre)}-preparation-confidentielle.html`, pageFiche(E.preparation(), new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })), "text/html"),
+  enregistrer: () => void enregistrer(`${nomFichier(etat.projet.titre)}-confidentiel.pareto.json`, E.dossier(), "application/json"),
+  tableur: () => { if (etat.projet.enjeux.length) void enregistrer(`${nomFichier(etat.projet.titre)}-enjeux.csv`, ecrireTableau(etat.projet.enjeux), "text/csv"); else dire("Ajoutez d'abord un enjeu."); },
   annuler: () => E.annuler(),
   case: (d) => { etat.ajuste = etat.ajuste?.[0] === d.k && etat.ajuste[1] === d.i ? null : [d.k, d.i]; afficher(); },
   moins: () => etat.ajuste && E.ajuster(...etat.ajuste, -1),
@@ -92,14 +133,14 @@ const CLICS: Record<string, (d: Donnees) => void> = {
   ceder: (d) => E.modifier((p) => { p.cible = Number(d.v); }, { garderLot: true }),
   rdv: () => {
     const [titre, enjeux, lot] = pourClient();
-    ouvrirRdv(titre, enjeux, lot, (k) => {
+    ouvrirRdv(titre, enjeux, lot, langue(), (k) => {
       if (k != null) E.reagir({ ...etat.reaction, preferee: k, ecartee: etat.reaction.ecartee === k ? undefined : etat.reaction.ecartee });
       E.prevenir();
     });
   },
   fiche: () => void enregistrer(`${nomFichier(etat.projet.titre)}-client.html`, fichierClient(...pourClient()), "text/html"),
   copier: () => void copier(texteClient(...pourClient()), "Texte client copié."),
-  mandat: () => void enregistrer(`${nomFichier(etat.projet.titre)}-confidentiel.nego.json`, E.mandat(), "application/json"),
+  mandat: () => { if (!E.calcul) { dire(E.blocage ?? "Complétez les enjeux."); return; } void enregistrer(`${nomFichier(etat.projet.titre)}-confidentiel.nego.json`, E.mandat(), "application/json"); },
   importer: () => $<HTMLInputElement>("#fichier").click(),
   // Enjeux
   role: (d) => E.modifier((p) => { p.role = d.v as Role; }, { garderLot: true }),
@@ -140,6 +181,7 @@ document.addEventListener("click", (ev) => {
 document.addEventListener("input", (ev) => {
   const e = ev.target as HTMLInputElement;
   const v = Number(e.value);
+  if (e.dataset.a === "tableau" && (ev as InputEvent).inputType === "insertFromPaste") { e.blur(); return; } // collé : on lit aussitôt
   if (e.type !== "range") return;
   e.style.setProperty("--p", `${(100 * (v - Number(e.min))) / (Number(e.max) - Number(e.min))}%`);
   if (e.dataset.a === "demande-valeur") E.reglerDemande(Number(e.dataset.i), v, true);
@@ -166,8 +208,14 @@ document.addEventListener("change", (ev) => {
       const f = e.files?.[0];
       e.value = "";
       if (!f) break;
-      if (f.size > 2e6) { dire("Fichier trop lourd pour un mandat."); break; }
-      void f.text().then((t) => { E.charger("import", depuisNego(t, f.name.replace(/(-confidentiel)?\.(nego\.)?json$/i, ""))); onglet("offres"); dire("Négociation importée."); }).catch((err: Error) => dire(err.message));
+      if (f.size > 2e6) { dire("Fichier trop lourd pour une négociation."); break; }
+      void f.text().then((t) => ouvrir(() => { ouvrirTexte(t, f.name.replace(/(-confidentiel|-enjeux)?(\.nego|\.pareto)?\.\w+$/i, "").slice(0, 90)); dire("Négociation ouverte."); }));
+      break;
+    }
+    case "planb": E.modifier((p) => { p.planB = { ...p.planB, [p.enjeux[d.i].id]: E.calcul!.espace.niveaux[d.i][Number(e.value)] }; }, { garderLot: true }); break;
+    case "tableau": {
+      const texte = e.value;
+      if (texte.trim()) ouvrir(() => { E.charger("", { ...E.VIERGE, enjeux: lireTableau(texte) }); });
     }
   }
 });

@@ -27,13 +27,17 @@
     <div class="outils">
       <button id="annuler" data-a="annuler" aria-label="Annuler la dernière modification"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 010 11h-3"/></svg></button>
       <details id="menu"><summary aria-label="Fichiers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></summary><div>
-        <button data-a="importer">Importer un fichier nego/1</button>
-        <button data-a="mandat">Exporter pour MANDAT</button>
-        <button data-a="fiche">Fichier client</button>
-        <p>Le fichier pour MANDAT contient votre réserve : ne l'envoyez pas au client.</p>
+        <button data-a="nouveau">Nouveau dossier</button>
+        <div id="dossiers"></div>
+        <h3>Fichiers</h3>
+        <button data-a="importer">Ouvrir un fichier<small>dossier, tableau CSV ou nego/1</small></button>
+        <button data-a="enregistrer">Enregistrer le dossier<small>complet, à rouvrir ou à partager en interne</small></button>
+        <button data-a="tableur">Tableau des enjeux<small>CSV pour Excel ou Google Sheets</small></button>
+        <button data-a="mandat">Exporter pour MANDAT ou DÉBRIEF<small>nego/1</small></button>
+        <p>Ces fichiers contiennent votre réserve : ne les envoyez pas au client. Vos dossiers restent dans ce navigateur.</p>
         <p>© Florian Iglesias – All rights reserved</p>
       </div></details>
-      <input type="file" id="fichier" data-a="fichier" accept=".json,application/json" hidden>
+      <input type="file" id="fichier" data-a="fichier" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden>
     </div>
   </header>
   <div id="scene">
@@ -46,6 +50,7 @@
         <button role="tab" data-a="onglet" data-v="offres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 5h4v14h-4z"/></svg>Offres</button>
         <button role="tab" data-a="onglet" data-v="enjeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></svg>Enjeux</button>
         <button role="tab" data-a="onglet" data-v="autre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20c1-4 4-5.5 7.5-5.5s6.500 1.500 7.500 5.500"/></svg>L'autre</button>
+        <button role="tab" data-a="onglet" data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5v5h5v4h6"/></svg>Plan</button>
         <button role="tab" data-a="onglet" data-v="preuves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg>Fiabilité</button>
       </nav>
       <main id="panneau" role="tabpanel" tabindex="0" aria-label="Section ouverte"></main>

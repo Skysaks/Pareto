@@ -1,4 +1,4 @@
-import { lire, poidsArrondis, type Condition, type Contrepartie, type Coup, type Enjeu, type Nego, type Position, type Role, type Termes, type Valeur } from "./moteur/index.ts";
+import { lire, poidsArrondis, type Condition, type Langue, type Contrepartie, type Coup, type Enjeu, type Nego, type Position, type Role, type Termes, type Valeur } from "./moteur/index.ts";
 
 /** Ce que la personne saisit, en langage courant. Converti en nego/1 pour tout calcul. */
 export interface EnjeuSaisi {
@@ -41,6 +41,10 @@ export interface Projet {
   tours: Tour[];
   /** Quand ses choix et ses demandes se contredisent, ce qu'on retient. Tout, par défaut. */
   croire?: "choix" | "demandes";
+  /** Ce que j'aurais sans accord avec lui : le meilleur accord possible ailleurs. */
+  planB?: Termes;
+  /** Langue des documents remis au client. */
+  langue?: Langue;
 }
 
 export const MOI = "moi";

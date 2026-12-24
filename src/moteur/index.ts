@@ -6,5 +6,6 @@ export * from "./frontiere.ts";
 export * from "./inference.ts";
 export * from "./contre.ts";
 export * from "./offres.ts";
+export * from "./plan.ts";
 export * from "./nego.ts";
 export * from "./client.ts";

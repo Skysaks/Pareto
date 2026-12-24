@@ -1,8 +1,10 @@
 import resultats from "../../simulation/resultats.json" with { type: "json" };
 import * as M from "../moteur/index.ts";
+import { MODELES_METIER } from "../modeles.ts";
 import { MOI, type EnjeuSaisi } from "../projet.ts";
+import { direCondition, direGeste, direMouvement, direTermes, questions } from "../fiche.ts";
 import { nb, x } from "./dom.ts";
-import { blocage, calcul, etat, valeurs } from "./etat.ts";
+import { blocage, calcul, dossiers, estDossier, etat, paliers, planB, plancher, ripostes, valeurs } from "./etat.ts";
 
 const LETTRES = "ABC";
 const curseur = (id: string, action: string, min: number, max: number, val: number, nom: string, extra = "") =>
@@ -69,7 +71,7 @@ export function offres(): string {
   ${serie > 1 ? `<p class="alerte">Dès la deuxième série, ne lui dites jamais que vos offres se valent pour vous. S'il connaît vos bornes, il peut en déduire vos priorités.</p>` : ""}
   <div class="reglage"><label for="cible">Valeur visée pour vous</label><output>${nb(p.cible)} sur 100</output>${curseur("cible", "cible", p.reserve, 95, p.cible, "Valeur visée pour vous")}</div>
   <div class="reglage"><label for="ecart">Écart toléré entre les trois</label><output>${nb(p.ecart)} points</output>${curseur("ecart", "ecart", 1, 12, p.ecart, "Écart toléré entre les trois offres")}</div>
-  <div class="fichiers"><button data-a="fiche">Fichier client</button><button data-a="copier">Copier le texte client</button><button data-a="mandat">Exporter pour MANDAT</button></div>`;
+  <section class="remise" aria-label="Documents pour le client"><h3>À remettre au client</h3>${segment("langue", 0, p.langue ?? "fr", [["fr", "En français"], ["en", "En anglais"]])}<div class="fichiers"><button data-a="fiche">Page à envoyer</button><button data-a="copier">Copier le texte</button></div></section>`;
 }
 
 /** Sa contre-offre : un curseur par enjeu, sur les valeurs que j'accepte d'envisager. */
@@ -84,7 +86,47 @@ function demande(d: M.Termes): string {
       const k = Math.max(0, l.indexOf(d[j.id]));
       return `<div class="reglage"><label for="demande-${i}">${x(j.libelle)}</label><output>${x(M.ecrire(j, l[k]))}</output>${curseur(`demande-${i}`, "demande-valeur", 0, l.length - 1, k, `${j.libelle} demandé`, `data-i="${i}" aria-valuetext="${x(M.ecrire(j, l[k]))}"`)}</div>`;
     }).join("")}
-    <p class="note">Vaut <b class="moi">${nb(v.moi)}</b> pour vous${v.moi < r ? `, sous votre réserve (${nb(r)})` : v.moi >= etat.projet.cible ? ", autant ou plus que ce que vous visez" : ", au-dessus de votre réserve"}${horsRegle ? ", et ne respecte pas l'une de vos contreparties" : ""}. S'il demande au-delà de vos limites, laissez le curseur en butée.</p></section>`;
+    <p class="note">Vaut <b class="moi">${nb(v.moi)}</b> pour vous${v.moi < r ? `, sous votre réserve (${nb(r)})` : v.moi >= etat.projet.cible ? ", autant ou plus que ce que vous visez" : ", au-dessus de votre réserve"}${horsRegle ? ", et ne respecte pas l'une de vos contreparties" : ""}. S'il demande au-delà de vos limites, laissez le curseur en butée.</p>
+    ${riposter(d, v.moi)}</section>`;
+}
+
+/** Sa demande ne suffit pas : ce qu'il faudrait lui demander en échange, prêt à copier. */
+function riposter(d: M.Termes, vaut: number): string {
+  if (vaut >= etat.projet.cible - etat.projet.ecart / 2) return `<p class="note"><b>Vous pouvez accepter</b>, ou demander un dernier geste sur ce qui compte peu pour lui.</p>`;
+  const { seuil, liste } = ripostes(d);
+  if (!liste.length) return `<p class="note">Aucun échange simple ne ramène sa demande au-dessus de votre réserve.</p>`;
+  return `<h4>Accepter, à condition d'obtenir</h4><ul class="liste">${liste.map((r, i) => `<li><span>${x(r.demandes.map(direMouvement).join(", et "))}<small>Vaudrait ${nb(r.moi)} pour vous${seuil < etat.projet.cible - etat.projet.ecart ? `, sous les ${nb(etat.projet.cible)} visés` : ""}</small></span><button class="lien" data-a="riposte" data-i="${i}">Copier</button></li>`).join("")}</ul>`;
+}
+
+// --- Plan ---
+export function plan(): string {
+  if (!calcul) return vide();
+  const { espace: e, croyance: c } = calcul;
+  const l = paliers();
+  const b = M.bareme(e);
+  const pb = planB();
+  const r = etat.projet.reserve;
+  const q = questions(e.enjeux, c.haut.map((h, i) => h - c.bas[i]), etat.projet.tours.length > 0);
+  return `
+  <h2>${l.length > 2 ? "Si vous devez céder, dans cet ordre" : "Il vous reste peu de marge pour céder"}</h2>
+  <ol class="paliers">${l.map((p, i) => `<li><b class="moi">${nb(p.moi)}</b><p>${i ? p.changements.map((m) => `<span>${x(direMouvement(m))}</span>`).join("") : `<span>Ouverture</span><small>${x(direTermes(e.enjeux, p.termes))}</small>`}${i && i === l.length - 1 ? "<small>Dernier palier, au plus près de votre réserve</small>" : ""}</p></li>`).join("")}</ol>
+  <p class="note">Des gestes de plus en plus petits montrent que vous approchez de la limite. Chaque palier se paie : demandez quelque chose avant de l'annoncer.</p>
+  ${pb ? "" : `<p class="alerte">Vous n'avez pas écrit votre plan B. Sans lui, votre réserve (${nb(r)}) est une intuition. <button class="lien" data-a="aller-planb">Le renseigner</button></p>`}
+  <h3>Ce que vaut chaque geste, pour vous</h3>
+  <table class="bareme"><thead><tr><th scope="col">Geste</th><th scope="col">Points</th>${b.reference ? `<th scope="col">Soit, en ${x(b.reference.libelle.toLowerCase())}</th>` : ""}</tr></thead><tbody>${b.gestes.map((_, i) => { const g = direGeste(b, i); return `<tr><th scope="row">${x(g.geste)}</th><td>${g.points}</td>${b.reference ? `<td>${g.equivalent ? x(g.equivalent) : "—"}</td>` : ""}</tr>`; }).join("")}</tbody></table>
+  <p class="note">En moyenne, d'après l'importance que vous avez donnée à chaque enjeu. Utile pour savoir tout de suite si un échange est bon.</p>
+  <h3>À lui demander</h3>
+  <ul class="puce">${q.map((t) => `<li>${x(t)}</li>`).join("")}</ul>
+  <div class="actions"><button class="noir" data-a="preparation">Fiche de préparation à imprimer</button></div>
+  <p class="note">Elle contient votre réserve et votre plan de concessions : ne la laissez pas sur la table.</p>`;
+}
+
+// --- Mes dossiers ---
+export function mesDossiers(): string {
+  const l = dossiers();
+  const jour = (d: string) => { const t = new Date(d); return Number.isNaN(t.getTime()) ? "" : t.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); };
+  return `${estDossier() ? "" : `<button data-a="garder">Garder cet exemple dans mes dossiers</button>`}
+  ${l.length ? `<h3>Mes dossiers</h3><ul>${l.map((d) => `<li><button data-a="reprendre" data-v="${x(d.id)}" aria-current="${d.id === etat.exemple}">${x(d.titre)}<small>${jour(d.date)}</small></button><button data-a="effacer" data-v="${x(d.id)}" aria-label="Supprimer le dossier ${x(d.titre)}">${ICONES.non}</button></li>`).join("")}</ul>` : ""}`;
 }
 
 // --- Enjeux ---
@@ -97,6 +139,15 @@ const saisie = (id: string, champ: string, i: number, val: string | number, nom:
   `<input id="${id}" data-a="champ" data-c="${champ}" data-i="${i}" value="${x(typeof val === "number" ? (Number.isFinite(val) ? String(val).replace(".", ",") : "") : val)}" aria-label="${x(nom)}" ${num ? 'inputmode="decimal"' : 'maxlength="60"'} autocomplete="off">`;
 const segment = (action: string, i: number, val: string, choix: [string, string][]) =>
   `<div class="segment">${choix.map(([v, n]) => `<button data-a="${action}" data-i="${i}" data-v="${v}" aria-pressed="${v === val}">${n}</button>`).join("")}</div>`;
+
+/** Dossier vide : partir d'un métier ou coller un tableau, plutôt que d'une page blanche. */
+const depart = () => `
+  <h2>Que négociez-vous ?</h2>
+  <div class="modeles">${Object.entries(MODELES_METIER).map(([k, m]) => `<button data-a="modele" data-v="${k}"><b>${x(m.nom)}</b><small>${x(m.detail)}</small></button>`).join("")}</div>
+  <p class="note">Les montants sont des exemples à remplacer, pas des prix de marché.</p>
+  <label>Ou collez un tableau depuis Excel ou Google Sheets<textarea id="tableau" data-a="tableau" rows="4" spellcheck="false" placeholder="Prix ; € ; 18 ; 23 ; 9&#10;Livraison ; jours ; 7 ; 21 ; 6"></textarea></label>
+  <p class="note">Colonnes : enjeu, unité, je vise, j'accepte jusqu'à, importance de 0 à 10. En plus, si besoin : arrondi, options séparées par « | ».</p>
+  <h3>Ou ajoutez vos enjeux un par un</h3>`;
 
 export function enjeux(): string {
   const p = etat.projet;
@@ -118,41 +169,40 @@ export function enjeux(): string {
         <button class="lien rouge" data-a="supprimer" data-i="${i}">Supprimer cet enjeu</button>
       </details></section>`;
   };
-  return `
-  <h2>Ce que vous négociez</h2>
+  return `${p.enjeux.length ? `
+  <h2>Ce que vous négociez</h2>` : depart()}
   <div class="duo"><label class="large">Sujet, visible par le client<input id="titre" data-a="titre" value="${x(p.titre)}" maxlength="90" autocomplete="off"></label><div class="champ large">Votre rôle${segment("role", 0, p.role, [["vendeur", "Je vends"], ["acheteur", "J'achète"]])}</div></div>
   ${p.enjeux.map(carte).join("")}
   <div class="puces">${Object.keys(MODELES).map((k) => `<button data-a="ajouter" data-v="${k}">${ICONES.plus}${k}</button>`).join("")}<button data-a="ajouter" data-v="choix">${ICONES.plus}Liste d'options</button></div>
   ${calcul ? `<section class="enjeu"><header><h3>Quand préférez-vous partir ?</h3><span>${nb(p.reserve)}</span></header>
     ${curseur("reserve", "reserve", 5, 90, p.reserve, "Réserve : en dessous, vous préférez partir")}
-    <p>${exempleReserve()}</p></section>
+    <p>${exempleReserve()}</p>
+    ${formulairePlanB()}</section>
   ${contreparties()}` : blocage && p.enjeux.length ? `<p class="alerte">${x(blocage)}</p>` : ""}`;
 }
 
-/** Traduit la réserve en accord concret : le plus équilibré parmi ceux qui valent juste la réserve. */
+/** Traduit la réserve en accord concret. */
 function exempleReserve(): string {
-  const { espace: e } = calcul!;
-  const r = etat.projet.reserve;
-  let mieux = -1;
-  let note = Infinity;
-  for (let k = 0; k < e.nb; k++) {
-    if (e.x[k] < r || e.x[k] > r + 2) continue;
-    let s = 0;
-    for (let i = 0; i < e.n; i++) s += (e.uMoi[i][e.idx[k * e.n + i]] - r) ** 2;
-    if (s < note) { note = s; mieux = k; }
-  }
-  if (mieux < 0) return "Aucun accord n'atteint ce niveau.";
-  const t = M.termesDe(e, mieux);
-  return `À ce niveau, vous signeriez encore ceci, mais rien de moins bon : <b>${e.enjeux.map((j) => `${x(j.libelle.toLowerCase())} ${x(M.ecrire(j, t[j.id]))}`).join(", ")}</b>. Si votre plan B vaut mieux, montez le curseur.`;
+  const t = plancher();
+  if (!t) return "Aucun accord n'atteint ce niveau.";
+  return `À ce niveau, vous signeriez encore ceci, mais rien de moins bon : <b>${calcul!.espace.enjeux.map((j) => `${x(j.libelle.toLowerCase())} ${x(M.ecrire(j, t[j.id]))}`).join(", ")}</b>.`;
 }
 
-const phrase = (c: Record<string, M.Condition>) => Object.entries(c).map(([id, v]) => {
-  const j = calcul?.espace.enjeux.find((q) => q.id === id);
-  if (!j) return "?";
-  const nom = x(j.libelle.toLowerCase());
-  if (typeof v !== "object") return `${nom} = ${x(M.ecrire(j, v))}`;
-  return [v.min != null ? `${nom} d'au moins ${x(M.ecrire(j, v.min))}` : "", v.max != null ? `${nom} d'au plus ${x(M.ecrire(j, v.max))}` : ""].filter(Boolean).join(" et ");
-}).join(" et ");
+/** Le plan B, dans les mêmes termes que l'accord : c'est lui qui donne une réserve défendable. */
+function formulairePlanB(): string {
+  const { espace: e } = calcul!;
+  const pb = planB();
+  const r = etat.projet.reserve;
+  const v = pb ? Math.round(pb.valeur) : 0;
+  return `<details id="planb"${pb ? " open" : ""}><summary>Mon plan B : ce que j'ai sans cet accord</summary>
+    ${pb ? `<div class="duo">${e.enjeux.map((j, i) => `<label>${x(j.libelle)}<select id="pb-${i}" data-a="planb" data-i="${i}">${e.niveaux[i].map((q, k) => `<option value="${k}"${q === pb.termes[j.id] ? " selected" : ""}>${x(M.ecrire(j, q))}</option>`).join("")}</select></label>`).join("")}</div>
+    <p>Il vaut <b>${nb(v)}</b> sur 100${v > r ? `, plus que votre réserve : à ${nb(r)}, vous signeriez moins bien que ce que vous avez déjà.` : v < r - 1 ? `. Votre réserve est plus haute : vous préféreriez ce plan B à un accord qui vaut pourtant mieux.` : ", comme votre réserve."}</p>
+    ${Math.abs(v - r) > 0.5 && v >= 5 ? `<button data-a="planb-reserve" data-v="${Math.min(90, v)}">Régler la réserve à ${nb(Math.min(90, v))}</button>` : ""} <button class="lien" data-a="planb-oter">Retirer le plan B</button>`
+      : `<p>Un concurrent, un autre client, garder la situation actuelle : décrivez-le avec les mêmes enjeux, l'outil en déduit votre réserve.</p><button data-a="planb-creer">Décrire mon plan B</button>`}
+  </details>`;
+}
+
+const phrase = (c: Record<string, M.Condition>) => x(direCondition(calcul?.espace.enjeux ?? [], c));
 
 function contreparties(): string {
   const p = etat.projet;

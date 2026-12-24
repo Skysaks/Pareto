@@ -76,6 +76,11 @@ summary::-webkit-details-marker{display:none}
 #panneau{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:22px 4px 40px;display:flex;flex-direction:column;gap:18px;scrollbar-width:thin}
 #panneau>*{flex:none}
 
+#menu>div{max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+#menu h3{padding:10px 18px 4px;font-size:13px;color:var(--gris);font-weight:500}
+#menu>div button small{display:block;line-height:1.3;padding-bottom:5px}#menu>div button:has(small){padding-top:7px}
+#dossiers:empty{display:none}#dossiers ul{list-style:none}#dossiers li{display:flex}#dossiers li button:first-child{flex:1;overflow-wrap:anywhere}#dossiers li button:last-child{width:44px;flex:none;padding:0;display:grid;place-items:center;color:var(--gris)}#dossiers [aria-current=true]{background:var(--voile)}
+[data-vide] #zone{display:none!important}[data-vide] #scene{grid-template-columns:minmax(0,820px);justify-content:center}
 /* Carte */
 #calque text{font-size:13px;fill:var(--gris)}
 #calque .mot{font-weight:500;paint-order:stroke;stroke:var(--fond);stroke-width:3px}
@@ -164,6 +169,17 @@ details:not(#menu)[open]>:not(summary){margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(28px + var(--sab));transform:translateX(-50%);z-index:40;background:var(--encre);color:var(--fond);border-radius:22px;padding:11px 20px;font-size:14px;font-weight:500;width:max-content;max-width:calc(100vw - 32px);animation:monte .25s var(--sortie)}
 @keyframes monte{from{opacity:0;transform:translate(-50%,8px)}}
 
+.demande h4{margin:4px 0 0;font-size:14px;font-weight:600}.demande .liste small{display:block}.remise{display:grid;gap:10px;border-top:1px solid var(--filet);padding-top:16px}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--encre);background:var(--fond);border:1px solid var(--filet);border-radius:12px;padding:10px 12px;resize:vertical}
+.modeles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.modeles button{display:grid;gap:2px;align-content:start;text-align:left;border-radius:16px;padding:13px 16px;min-height:72px}.modeles b{font-weight:600}.modeles small{line-height:1.3}
+.paliers{list-style:none;display:grid}
+.paliers li{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:11px 0;border-top:1px solid var(--filet);align-items:baseline}
+.paliers b{font-size:23px;font-weight:600;letter-spacing:-.02em;line-height:1}.paliers p{display:grid;gap:3px;font-size:15px;overflow-wrap:anywhere}.demande .liste span{overflow-wrap:anywhere}.paliers span{font-weight:500}.paliers small{line-height:1.4}
+.bareme{width:100%;border-collapse:collapse;font-size:15px}.bareme th,.bareme td{padding:9px 0;border-top:1px solid var(--filet);text-align:right;vertical-align:top}
+.bareme th[scope=row]{text-align:left;font-weight:500;padding-right:12px;overflow-wrap:anywhere}.bareme td,.bareme thead th{overflow-wrap:anywhere}.bareme td{padding-left:14px;min-width:64px}.bareme td:last-child{font-weight:600}
+.bareme thead th{border:0;font-size:13px;font-weight:400;color:var(--gris);padding-left:14px}.bareme thead th:first-child{text-align:left;padding-left:0}
+.paliers span::first-letter,.demande .liste span::first-letter{text-transform:uppercase}
 /* Rendez-vous */
 #rdv{min-height:100dvh;display:flex;flex-direction:column;padding:max(clamp(22px,5vw,64px),env(safe-area-inset-top,0px)) max(clamp(18px,5vw,72px),env(safe-area-inset-right,0px)) calc(18px + var(--sab)) max(clamp(18px,5vw,72px),env(safe-area-inset-left,0px))}
 #rdv h1{font-size:clamp(28px,4.4vw,52px);line-height:1.06;letter-spacing:-.03em;font-weight:600;text-wrap:balance;overflow-wrap:break-word}
@@ -211,13 +227,17 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     <div class="outils">
       <button id="annuler" data-a="annuler" aria-label="Annuler la dernière modification"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 010 11h-3"/></svg></button>
       <details id="menu"><summary aria-label="Fichiers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></summary><div>
-        <button data-a="importer">Importer un fichier nego/1</button>
-        <button data-a="mandat">Exporter pour MANDAT</button>
-        <button data-a="fiche">Fichier client</button>
-        <p>Le fichier pour MANDAT contient votre réserve : ne l'envoyez pas au client.</p>
+        <button data-a="nouveau">Nouveau dossier</button>
+        <div id="dossiers"></div>
+        <h3>Fichiers</h3>
+        <button data-a="importer">Ouvrir un fichier<small>dossier, tableau CSV ou nego/1</small></button>
+        <button data-a="enregistrer">Enregistrer le dossier<small>complet, à rouvrir ou à partager en interne</small></button>
+        <button data-a="tableur">Tableau des enjeux<small>CSV pour Excel ou Google Sheets</small></button>
+        <button data-a="mandat">Exporter pour MANDAT ou DÉBRIEF<small>nego/1</small></button>
+        <p>Ces fichiers contiennent votre réserve : ne les envoyez pas au client. Vos dossiers restent dans ce navigateur.</p>
         <p>© Florian Iglesias – All rights reserved</p>
       </div></details>
-      <input type="file" id="fichier" data-a="fichier" accept=".json,application/json" hidden>
+      <input type="file" id="fichier" data-a="fichier" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden>
     </div>
   </header>
   <div id="scene">
@@ -230,6 +250,7 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
         <button role="tab" data-a="onglet" data-v="offres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 5h4v14h-4z"/></svg>Offres</button>
         <button role="tab" data-a="onglet" data-v="enjeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></svg>Enjeux</button>
         <button role="tab" data-a="onglet" data-v="autre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20c1-4 4-5.5 7.5-5.5s6.500 1.500 7.500 5.500"/></svg>L'autre</button>
+        <button role="tab" data-a="onglet" data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5v5h5v4h6"/></svg>Plan</button>
         <button role="tab" data-a="onglet" data-v="preuves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg>Fiabilité</button>
       </nav>
       <main id="panneau" role="tabpanel" tabindex="0" aria-label="Section ouverte"></main>
@@ -325,6 +346,90 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     }
   };
 
+  // src/dossier.ts
+  var SCHEMA = "pareto/dossier-1";
+  var objet = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var refuser = (quoi) => {
+    throw new Error(`Dossier PARETO illisible : ${quoi}.`);
+  };
+  var texte = (v, max, defaut2 = "") => typeof v === "string" ? v.slice(0, max) : defaut2;
+  var nombre2 = (v, a, b, defaut2) => typeof v === "number" && Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : defaut2;
+  var parmi = (v, l, defaut2) => l.includes(v) ? v : defaut2;
+  var liste = (v, max) => Array.isArray(v) ? v.slice(0, max) : [];
+  var ID = /^[a-z][a-z0-9_-]{0,30}$/i;
+  var INTERDITS = ["constructor", "prototype"];
+  function lireDossier(v) {
+    if (!objet(v) || v.schema !== SCHEMA || !objet(v.projet)) return refuser("format inconnu");
+    const p = v.projet;
+    const enjeux2 = liste(p.enjeux, 20).map((e, i) => {
+      if (!objet(e) || typeof e.id !== "string" || !ID.test(e.id) || INTERDITS.includes(e.id)) return refuser(`enjeu ${i + 1}`);
+      const valeurs2 = liste(e.valeurs, 200).filter((x) => typeof x === "number" && Number.isFinite(x));
+      const q = (x) => typeof x === "number" ? x : NaN;
+      return {
+        id: e.id,
+        libelle: texte(e.libelle, 60),
+        type: parmi(e.type, ["nombre", "choix"], "nombre"),
+        unite: texte(e.unite, 30),
+        ideal: q(e.ideal),
+        limite: q(e.limite),
+        pas: nombre2(e.pas, 0, 1e12, 0),
+        ...valeurs2.length > 2 ? { valeurs: valeurs2 } : {},
+        courbe: parmi(e.courbe, ["regulier", "debut", "fin"], "regulier"),
+        priorite: nombre2(e.priorite, 0, 10, 5),
+        autreVeut: parmi(e.autreVeut, ["inverse", "pareil"], "inverse"),
+        options: liste(e.options, 30).filter(objet).map((o) => ({ nom: texte(o.nom, 60), exclue: o.exclue === true }))
+      };
+    });
+    const ids = new Set(enjeux2.map((e) => e.id));
+    if (ids.size !== enjeux2.length) return refuser("deux enjeux portent le même identifiant");
+    const valeur = (x) => typeof x === "number" && Number.isFinite(x) || typeof x === "string";
+    const termes = (t) => objet(t) && [...ids].every((k) => valeur(t[k])) ? Object.fromEntries([...ids].map((k) => [k, t[k]])) : null;
+    const lots = (l) => liste(l, 3).map(termes).filter((t) => t !== null);
+    const rang = (x, n) => Number.isInteger(x) && x >= 0 && x < n ? x : void 0;
+    const reaction = (r, n) => {
+      if (!objet(r)) return {};
+      const [a, b, d] = [rang(r.preferee, n), rang(r.ecartee, n), termes(r.demande)];
+      return { ...a !== void 0 ? { preferee: a } : {}, ...b !== void 0 && b !== a ? { ecartee: b } : {}, ...r.aucune === true ? { aucune: true } : {}, ...d ? { demande: d } : {} };
+    };
+    const conditions = (c) => {
+      if (!objet(c)) return null;
+      const l = Object.entries(c).filter(([k]) => ids.has(k)).map(([k, x]) => {
+        if (valeur(x)) return [k, x];
+        if (!objet(x)) return null;
+        const borne = (y) => typeof y === "number" && Number.isFinite(y) ? y : void 0;
+        const [min, max] = [borne(x.min), borne(x.max)];
+        return min === void 0 && max === void 0 ? null : [k, { ...min !== void 0 ? { min } : {}, ...max !== void 0 ? { max } : {} }];
+      });
+      return l.length && l.every((x) => x !== null) ? Object.fromEntries(l) : null;
+    };
+    const planB2 = termes(p.planB);
+    const reserve = nombre2(p.reserve, 5, 90, 35);
+    const projet = {
+      titre: texte(p.titre, 90, "Ma négociation"),
+      devise: texte(p.devise, 8, "EUR"),
+      role: parmi(p.role, ["vendeur", "acheteur"], "vendeur"),
+      enjeux: enjeux2,
+      reserve,
+      cible: Math.max(reserve, nombre2(p.cible, 5, 95, 64)),
+      ecart: nombre2(p.ecart, 1, 12, 4),
+      contreparties: liste(p.contreparties, 40).flatMap((c) => {
+        if (!objet(c)) return [];
+        const [si, alors] = [conditions(c.si), conditions(c.alors)];
+        return si && alors ? [{ si, alors }] : [];
+      }),
+      tours: liste(p.tours, 60).filter(objet).flatMap((t) => {
+        const offres2 = lots(t.offres);
+        return offres2.length ? [{ offres: offres2, ...reaction(t, offres2.length) }] : [];
+      }),
+      ...p.croire === "choix" || p.croire === "demandes" ? { croire: p.croire } : {},
+      ...planB2 ? { planB: planB2 } : {},
+      ...p.langue === "en" ? { langue: "en" } : {}
+    };
+    const lot = lots(v.lot);
+    return { projet, lot, reaction: reaction(v.reaction, lot.length) };
+  }
+  var ecrireDossier = (d) => JSON.stringify({ schema: SCHEMA, projet: d.projet, lot: d.lot, reaction: d.reaction }, null, 2) + "\n";
+
   // src/moteur/alea.ts
   function alea(graine) {
     let a = graine >>> 0;
@@ -356,15 +461,15 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
   }
 
   // src/moteur/valeur.ts
-  function utilite(enjeu, points, valeur) {
-    if (enjeu.type === "choix") {
+  function utilite(enjeu2, points, valeur) {
+    if (enjeu2.type === "choix") {
       const p = points.find(([v]) => v === valeur);
-      if (!p) throw new Error(`Option inconnue pour « ${enjeu.libelle} » : ${valeur}`);
+      if (!p) throw new Error(`Option inconnue pour « ${enjeu2.libelle} » : ${valeur}`);
       return p[1];
     }
     const x = Number(valeur);
     const tri = points.map(([v, u]) => [Number(v), u]).sort((a, b) => a[0] - b[0]);
-    if (!tri.length || !Number.isFinite(x)) throw new Error(`Valeur illisible pour « ${enjeu.libelle} »`);
+    if (!tri.length || !Number.isFinite(x)) throw new Error(`Valeur illisible pour « ${enjeu2.libelle} »`);
     if (x <= tri[0][0]) return tri[0][1];
     for (let i = 1; i < tri.length; i++) {
       const [x1, u1] = tri[i];
@@ -436,8 +541,8 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
       return eclaircir(e.domaine.filter((v) => v >= a && v <= b), pasUtilise[i]);
     });
     let niveaux = calcul2();
-    const taille = () => niveaux.reduce((s, l) => s * l.length, 1);
-    while (taille() > max) {
+    const taille2 = () => niveaux.reduce((s, l) => s * l.length, 1);
+    while (taille2() > max) {
       let k = -1;
       enjeux2.forEach((e, i) => {
         if (e.type === "nombre" && niveaux[i].length > 2 && (k < 0 || niveaux[i].length > niveaux[k].length)) k = i;
@@ -449,12 +554,12 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     const uMoi = niveaux.map((l, i) => l.map((v) => utilite(enjeux2[i], pm.utilites[enjeux2[i].id], v)));
     const uAutre = niveaux.map((l, i) => l.map((v) => utilite(enjeux2[i], pa.utilites[enjeux2[i].id], v)));
     const wm = enjeux2.map((e) => pm.poids[e.id]);
-    const total = taille();
+    const total = taille2();
     const idx = new Uint8Array(total * n);
     const xs = new Float64Array(total);
     const c = new Array(n).fill(0);
     const termes = {};
-    let nb2 = 0;
+    let nb3 = 0;
     for (let k = 0; k < total; k++) {
       let garde = true;
       if (nego.contreparties.length) {
@@ -464,28 +569,28 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
       if (garde) {
         let s = 0;
         for (let i = 0; i < n; i++) {
-          idx[nb2 * n + i] = c[i];
+          idx[nb3 * n + i] = c[i];
           s += wm[i] * uMoi[i][c[i]];
         }
-        xs[nb2++] = s;
+        xs[nb3++] = s;
       }
       for (let i = 0; i < n && ++c[i] === niveaux[i].length; i++) c[i] = 0;
     }
-    if (!nb2) throw new Error("Vos contreparties se contredisent : aucun accord ne les respecte.");
-    const ua = new Float32Array(nb2 * n);
-    for (let k = 0; k < nb2; k++) for (let i = 0; i < n; i++) ua[k * n + i] = uAutre[i][idx[k * n + i]];
-    const x = xs.slice(0, nb2);
-    const ordre = new Uint32Array(nb2).map((_, i) => i).sort((a, b) => x[b] - x[a] || a - b);
-    return { nego, moi, autre: autre2, enjeux: enjeux2, n, niveaux, uMoi, uAutre, nb: nb2, idx: idx.slice(0, nb2 * n), x, ua, ordre, reserve: pm.reserve };
+    if (!nb3) throw new Error("Vos contreparties se contredisent : aucun accord ne les respecte.");
+    const ua = new Float32Array(nb3 * n);
+    for (let k = 0; k < nb3; k++) for (let i = 0; i < n; i++) ua[k * n + i] = uAutre[i][idx[k * n + i]];
+    const x = xs.slice(0, nb3);
+    const ordre = new Uint32Array(nb3).map((_, i) => i).sort((a, b) => x[b] - x[a] || a - b);
+    return { nego, moi, autre: autre2, enjeux: enjeux2, n, niveaux, uMoi, uAutre, nb: nb3, idx: idx.slice(0, nb3 * n), x, ua, ordre, reserve: pm.reserve };
   }
   function termesDe(e, k) {
     return Object.fromEntries(e.enjeux.map((j, i) => [j.id, e.niveaux[i][e.idx[k * e.n + i]]]));
   }
-  function valeursAutre(e, poids, sortie = new Float64Array(e.nb)) {
-    const { n, ua, nb: nb2 } = e;
-    for (let k = 0, o = 0; k < nb2; k++, o += n) {
+  function valeursAutre(e, poids2, sortie = new Float64Array(e.nb)) {
+    const { n, ua, nb: nb3 } = e;
+    for (let k = 0, o = 0; k < nb3; k++, o += n) {
       let s = 0;
-      for (let i = 0; i < n; i++) s += poids[i] * ua[o + i];
+      for (let i = 0; i < n; i++) s += poids2[i] * ua[o + i];
       sortie[k] = s;
     }
     return sortie;
@@ -548,11 +653,11 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
   var LIMITE_MAX = 65;
   var FORMES = [0.4, 1, 6];
   var FLOU_CONTRE = 2;
-  function hypotheses(n, nb2 = 8e3, graine = 20261223) {
+  function hypotheses(n, nb3 = 8e3, graine = 20261223) {
     const h = alea(graine);
-    const tours = Math.ceil(nb2 / n);
-    nb2 = tours * n;
-    const r = { n, nb: nb2, w: new Float64Array(nb2 * n), t: new Float64Array(nb2), hasard: new Float64Array(nb2), r: new Float64Array(nb2) };
+    const tours = Math.ceil(nb3 / n);
+    nb3 = tours * n;
+    const r = { n, nb: nb3, w: new Float64Array(nb3 * n), t: new Float64Array(nb3), hasard: new Float64Array(nb3), r: new Float64Array(nb3) };
     for (let k = 0; k < tours; k++) {
       const w = dirichlet(h, n, FORMES[k % FORMES.length]);
       for (let d = 0; d < n; d++) {
@@ -628,19 +733,19 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     return l;
   }
   function deduire(h, reactions) {
-    const { n, nb: nb2 } = h;
-    const p = new Float64Array(nb2).fill(1 / nb2);
+    const { n, nb: nb3 } = h;
+    const p = new Float64Array(nb3).fill(1 / nb3);
     let evidence = 1;
     for (const r of reactions) {
       if (r.preferee == null && r.ecartee == null && !r.aucune && !r.contre) continue;
       if (r.preferee != null && r.preferee === r.ecartee) throw new Error("Une offre ne peut pas être à la fois préférée et écartée.");
       const l = vraisemblances(h, r);
       let s = 0;
-      for (let k = 0; k < nb2; k++) {
+      for (let k = 0; k < nb3; k++) {
         p[k] *= l[k];
         s += p[k];
       }
-      for (let k = 0; k < nb2; k++) p[k] /= s;
+      for (let k = 0; k < nb3; k++) p[k] /= s;
       evidence *= s / auHasard(r);
     }
     const m = (1 - COUVERTURE) / 2;
@@ -649,7 +754,7 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     const haut = [];
     for (let i = 0; i < n; i++) {
       let s = 0;
-      for (let k = 0; k < nb2; k++) s += p[k] * h.w[k * n + i];
+      for (let k = 0; k < nb3; k++) s += p[k] * h.w[k * n + i];
       moyenne.push(s);
       const [b, t] = quantiles(h.w, i, n, p, 0, 1, [m, 1 - m]);
       bas.push(b);
@@ -657,16 +762,16 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     }
     const [lb, lm, lh] = quantiles(h.r, 0, 1, p, LIMITE_MIN, LIMITE_MAX, [m, 0.5, 1 - m]);
     let carre = 0;
-    for (let k = 0; k < nb2; k++) carre += p[k] * p[k];
+    for (let k = 0; k < nb3; k++) carre += p[k] * p[k];
     return { h, p, moyenne, bas, haut, limite: { bas: lb, milieu: lm, haut: lh, informee: reactions.some((r) => r.aucune) }, evidence, effectif: 1 / carre };
   }
-  function tirages(c, nb2) {
+  function tirages(c, nb3) {
     const { n } = c.h;
     const res = [];
     let s = 0;
     let k = -1;
-    for (let i = 0; i < nb2; i++) {
-      const seuil = (i + 0.5) / nb2;
+    for (let i = 0; i < nb3; i++) {
+      const seuil = (i + 0.5) / nb3;
       while (s < seuil && k < c.p.length - 1) s += c.p[++k];
       res.push(c.h.w.subarray(k * n, k * n + n));
     }
@@ -892,30 +997,135 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     return chercher(TOLERANCE, [1]) ?? { offres: [bande[premier]], ecart: 0, manque: "variete" };
   }
 
+  // src/moteur/plan.ts
+  var poids = (e, i) => e.nego.positions[e.moi].poids[e.enjeux[i].id];
+  function mouvements(e, de, a) {
+    return e.enjeux.flatMap((j, i) => {
+      if (de[j.id] === a[j.id]) return [];
+      const u = (v) => e.uMoi[i][e.niveaux[i].indexOf(v)];
+      return [{ enjeu: j, de: de[j.id], a: a[j.id], points: poids(e, i) * (u(a[j.id]) - u(de[j.id])) }];
+    }).sort((p, q) => Math.abs(q.points) - Math.abs(p.points));
+  }
+  function taille(l) {
+    const plage = l[l.length - 1] - l[0];
+    const pas = Math.min(...l.slice(1).map((v, k) => v - l[k]));
+    return Number((Math.max(1, Math.round(plage / 6 / pas)) * pas).toPrecision(10));
+  }
+  function bareme(e) {
+    const nombres = e.enjeux.map((_, i) => i).filter((i) => e.enjeux[i].type === "nombre" && poids(e, i) > 0 && e.niveaux[i].length > 1);
+    const ref = nombres.sort((a, b) => poids(e, b) - poids(e, a))[0] ?? -1;
+    const pente = (i) => {
+      const l = e.niveaux[i];
+      return 100 * poids(e, i) / (l[l.length - 1] - l[0]);
+    };
+    const convertir = (i, points) => i === ref || ref < 0 ? null : points / pente(ref);
+    return {
+      reference: e.enjeux[ref] ?? null,
+      gestes: e.enjeux.flatMap((j, i) => {
+        const l = e.niveaux[i];
+        if (l.length < 2 || !(poids(e, i) > 0)) return [];
+        if (j.type === "nombre") {
+          const pas = taille(l);
+          const points = pas * pente(i);
+          return [{ enjeu: j, pas, de: l[0], a: l[l.length - 1], points, equivalent: convertir(i, points) }];
+        }
+        const tri = l.map((v, k) => [v, e.uMoi[i][k]]).sort((a, b) => b[1] - a[1]);
+        return tri.slice(1).map(([v, u]) => {
+          const points = poids(e, i) * (tri[0][1] - u);
+          return { enjeu: j, pas: null, de: v, a: tri[0][0], points, equivalent: convertir(i, points) };
+        });
+      }).sort((a, b) => b.points - a.points)
+    };
+  }
+  var DESCENTE = [0, 0.5, 0.8, 1];
+  function paliers(e, y, cible, reserve) {
+    const res = [];
+    for (const part of DESCENTE) {
+      const niveau = cible - part * (cible - reserve);
+      const avant = res[res.length - 1];
+      const rang = avant && e.enjeux.map((j, i) => e.uMoi[i][e.niveaux[i].indexOf(avant.termes[j.id])]);
+      let mieux = -1;
+      let note = -Infinity;
+      for (const k of e.ordre) {
+        if (e.x[k] > niveau + 4) continue;
+        if (e.x[k] < niveau - 1e-9) break;
+        let change = 0;
+        let reprend = false;
+        if (rang) for (let i = 0; i < e.n; i++) {
+          const d = e.uMoi[i][e.idx[k * e.n + i]] - rang[i];
+          if (d > 1e-9) {
+            reprend = true;
+            break;
+          }
+          if (d < 0) change++;
+        }
+        if (reprend) continue;
+        const v = y[k] - 2 * change - 0.5 * (e.x[k] - niveau);
+        if (v > note) {
+          note = v;
+          mieux = k;
+        }
+      }
+      if (mieux < 0) continue;
+      const termes = termesDe(e, mieux);
+      const changements = avant ? mouvements(e, avant.termes, termes) : [];
+      if (avant && !changements.length) continue;
+      res.push({ niveau, termes, moi: e.x[mieux], autre: y[mieux], changements });
+    }
+    return res;
+  }
+  function ripostes(e, demande2, y, seuil, nb3 = 3) {
+    const c = e.enjeux.map((j, i) => e.niveaux[i].indexOf(demande2[j.id]));
+    const parGroupe = /* @__PURE__ */ new Map();
+    for (const k of e.ordre) {
+      if (e.x[k] < seuil - 1e-9) break;
+      let groupe = "";
+      let touches = 0;
+      let vain = false;
+      for (let i = 0; i < e.n; i++) {
+        const q = e.idx[k * e.n + i];
+        if (q === c[i]) continue;
+        if (c[i] >= 0 && e.uMoi[i][q] < e.uMoi[i][c[i]]) {
+          vain = true;
+          break;
+        }
+        groupe += `${i},`;
+        touches++;
+      }
+      if (vain || !touches) continue;
+      const vu = parGroupe.get(groupe);
+      if (!vu || y[k] > y[vu.k]) parGroupe.set(groupe, { k, touches });
+    }
+    return [...parGroupe.values()].sort((a, b) => y[b.k] - 6 * b.touches - (y[a.k] - 6 * a.touches)).slice(0, nb3).map(({ k }) => {
+      const termes = termesDe(e, k);
+      return { termes, moi: e.x[k], autre: y[k], demandes: mouvements(e, demande2, termes) };
+    });
+  }
+
   // src/moteur/nego.ts
-  var objet = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-  var nombre2 = (v) => typeof v === "number" && Number.isFinite(v);
-  var texte = (v) => typeof v === "string";
+  var objet2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var nombre3 = (v) => typeof v === "number" && Number.isFinite(v);
+  var texte2 = (v) => typeof v === "string";
   var COUPS = ["offre", "concession", "acceptation", "refus", "retrait"];
-  var INTERDITS = ["__proto__", "constructor", "prototype"];
+  var INTERDITS2 = ["__proto__", "constructor", "prototype"];
   var TAILLE_MAX = 200;
   function verifier(d) {
     const err = [];
-    if (!objet(d)) return ["Le fichier n'est pas un objet JSON."];
+    if (!objet2(d)) return ["Le fichier n'est pas un objet JSON."];
     if (d.schema !== "nego/1") return [`Schéma attendu « nego/1 », reçu « ${String(d.schema).slice(0, 40)} ».`];
-    if (!texte(d.devise)) err.push("devise : texte attendu.");
+    if (!texte2(d.devise)) err.push("devise : texte attendu.");
     for (const k of ["parties", "enjeux", "contreparties", "coups"]) {
       const l = d[k];
       if (!Array.isArray(l)) err.push(`${k} : liste attendue.`);
       else if (l.length > TAILLE_MAX) err.push(`${k} : trop d'éléments.`);
-      else if (!l.every(objet)) err.push(`${k} : objets attendus.`);
+      else if (!l.every(objet2)) err.push(`${k} : objets attendus.`);
     }
-    if (!objet(d.positions)) err.push("positions : objet attendu.");
+    if (!objet2(d.positions)) err.push("positions : objet attendu.");
     if (err.length) return err;
     const parties = d.parties;
     const enjeux2 = d.enjeux;
     const positions = d.positions;
-    const idOk = (v) => texte(v) && v !== "" && !INTERDITS.includes(v);
+    const idOk = (v) => texte2(v) && v !== "" && !INTERDITS2.includes(v);
     const unique = (l) => new Set(l).size === l.length;
     if (parties.length !== 2) err.push("parties : deux parties attendues.");
     for (const p of parties) {
@@ -926,7 +1136,7 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     if (!enjeux2.length) err.push("enjeux : au moins un enjeu attendu.");
     if (!unique(enjeux2.map((e) => e.id))) err.push("enjeux : identifiants en double.");
     for (const e of enjeux2) {
-      if (!idOk(e.id) || !texte(e.libelle) || !texte(e.unite)) {
+      if (!idOk(e.id) || !texte2(e.libelle) || !texte2(e.unite)) {
         err.push("enjeux : id, libelle et unite doivent être du texte.");
         continue;
       }
@@ -936,53 +1146,53 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
       }
       const dom = e.domaine;
       if (!Array.isArray(dom) || dom.length > TAILLE_MAX) err.push(`enjeu « ${e.id} » : domaine illisible.`);
-      else if (e.type === "nombre" && !(dom.length >= 2 && dom.every(nombre2) && dom.every((v, i) => i === 0 || dom[i - 1] < v))) err.push(`enjeu « ${e.id} » : domaine croissant attendu, [min, max] ou liste de valeurs.`);
-      else if (e.type === "choix" && !(dom.length && dom.every(texte) && unique(dom))) err.push(`enjeu « ${e.id} » : liste d'options distinctes attendue.`);
+      else if (e.type === "nombre" && !(dom.length >= 2 && dom.every(nombre3) && dom.every((v, i) => i === 0 || dom[i - 1] < v))) err.push(`enjeu « ${e.id} » : domaine croissant attendu, [min, max] ou liste de valeurs.`);
+      else if (e.type === "choix" && !(dom.length && dom.every(texte2) && unique(dom))) err.push(`enjeu « ${e.id} » : liste d'options distinctes attendue.`);
     }
     if (err.length) return err;
-    if (!parties.some((p) => objet(positions[p.id]))) return ["positions : aucune position lisible."];
+    if (!parties.some((p) => objet2(positions[p.id]))) return ["positions : aucune position lisible."];
     const ids = enjeux2.map((e) => e.id);
     for (const p of parties) {
       const q = positions[p.id];
       if (q === void 0) continue;
-      if (!objet(q)) {
+      if (!objet2(q)) {
         err.push(`positions : « ${p.id} » illisible.`);
         continue;
       }
       const ou = `position « ${p.id} »`;
       if (q.source !== "declare" && q.source !== "estime") err.push(`${ou} : source declare ou estime attendue.`);
-      if (!nombre2(q.reserve) || q.reserve < 0 || q.reserve > 100) err.push(`${ou} : réserve de 0 à 100 attendue.`);
-      if (!objet(q.poids) || !objet(q.utilites) || !objet(q.limites)) {
+      if (!nombre3(q.reserve) || q.reserve < 0 || q.reserve > 100) err.push(`${ou} : réserve de 0 à 100 attendue.`);
+      if (!objet2(q.poids) || !objet2(q.utilites) || !objet2(q.limites)) {
         err.push(`${ou} : poids, utilites et limites attendus.`);
         continue;
       }
-      const poids = q.poids;
-      const somme = ids.reduce((s, i) => s + (nombre2(poids[i]) && poids[i] >= 0 ? poids[i] : NaN), 0);
+      const poids2 = q.poids;
+      const somme = ids.reduce((s, i) => s + (nombre3(poids2[i]) && poids2[i] >= 0 ? poids2[i] : NaN), 0);
       if (!(Math.abs(somme - 1) < 1e-3)) err.push(`${ou} : la somme des poids doit valoir 1.`);
       for (const e of enjeux2) {
         const id = e.id;
         const pts = q.utilites[id];
-        const ok = Array.isArray(pts) && pts.length > 0 && pts.length <= TAILLE_MAX && pts.every((x) => Array.isArray(x) && x.length === 2 && (e.type === "nombre" ? nombre2(x[0]) : texte(x[0])) && nombre2(x[1]) && x[1] >= 0 && x[1] <= 100);
+        const ok = Array.isArray(pts) && pts.length > 0 && pts.length <= TAILLE_MAX && pts.every((x) => Array.isArray(x) && x.length === 2 && (e.type === "nombre" ? nombre3(x[0]) : texte2(x[0])) && nombre3(x[1]) && x[1] >= 0 && x[1] <= 100);
         if (!ok) err.push(`${ou} : utilités de « ${id} » illisibles (paires [valeur, 0 à 100]).`);
         else if (e.type === "choix" && !pts.every(([v]) => e.domaine.includes(v))) err.push(`${ou} : une utilité de « ${id} » vise une option inconnue.`);
         const l = q.limites[id];
-        if (l !== void 0 && !(objet(l) && [l.min, l.max].every((v) => v == null || nombre2(v)))) err.push(`${ou} : limites de « ${id} » illisibles.`);
+        if (l !== void 0 && !(objet2(l) && [l.min, l.max].every((v) => v == null || nombre3(v)))) err.push(`${ou} : limites de « ${id} » illisibles.`);
       }
     }
     const condOk = (id, c) => {
       const e = enjeux2.find((x) => x.id === id);
       if (!e) return false;
-      if (e.type === "choix") return texte(c) && e.domaine.includes(c);
-      return nombre2(c) || objet(c) && Object.keys(c).every((k) => k === "min" || k === "max") && (c.min != null || c.max != null) && [c.min, c.max].every((v) => v == null || nombre2(v));
+      if (e.type === "choix") return texte2(c) && e.domaine.includes(c);
+      return nombre3(c) || objet2(c) && Object.keys(c).every((k) => k === "min" || k === "max") && (c.min != null || c.max != null) && [c.min, c.max].every((v) => v == null || nombre3(v));
     };
     for (const c of d.contreparties) {
       for (const cote of ["si", "alors"]) {
         const m = c[cote];
-        if (!objet(m) || !Object.keys(m).length || !Object.entries(m).every(([i, v]) => condOk(i, v))) err.push(`contreparties : bloc « ${cote} » illisible.`);
+        if (!objet2(m) || !Object.keys(m).length || !Object.entries(m).every(([i, v]) => condOk(i, v))) err.push(`contreparties : bloc « ${cote} » illisible.`);
       }
     }
     for (const c of d.coups) {
-      if (!nombre2(c.n) || !parties.some((p) => p.id === c.partie) || !COUPS.includes(c.type) || !objet(c.termes) || !texte(c.citation)) err.push("coups : un coup est illisible.");
+      if (!nombre3(c.n) || !parties.some((p) => p.id === c.partie) || !COUPS.includes(c.type) || !objet2(c.termes) || !texte2(c.citation)) err.push("coups : un coup est illisible.");
     }
     return err;
   }
@@ -997,19 +1207,24 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
     if (err.length) throw new Error(err.slice(0, 3).join(" "));
     return d;
   }
-  function poidsArrondis(enjeux2, poids, decimales = 4) {
+  function poidsArrondis(enjeux2, poids2, decimales = 4) {
     const f = 10 ** decimales;
-    const total = enjeux2.reduce((s, _, i) => s + poids[i], 0);
-    const v = enjeux2.map((_, i) => Math.round(poids[i] / total * f));
+    const total = enjeux2.reduce((s, _, i) => s + poids2[i], 0);
+    const v = enjeux2.map((_, i) => Math.round(poids2[i] / total * f));
     v[v.indexOf(Math.max(...v))] += f - v.reduce((a, b) => a + b, 0);
     return Object.fromEntries(enjeux2.map((e, i) => [e.id, v[i] / f]));
   }
 
   // src/moteur/client.ts
+  var MOTS = {
+    fr: { bas: "au minimum", haut: "au maximum", egal: "Équilibre", formule: "Formule", choix: "Plusieurs formules possibles. Laquelle vous convient le mieux ?", seule: "Notre proposition." },
+    en: { bas: "lowest", haut: "highest", egal: "Balanced", formule: "Option", choix: "Several options are possible. Which one suits you best?", seule: "Our proposal." }
+  };
+  var mots = (l) => MOTS[l];
   var SYMBOLES = /^[€$£]/;
-  function ecrire(e, v) {
+  function ecrire(e, v, langue2 = "fr") {
     if (e.type === "choix") return String(v);
-    const n = Number(v).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+    const n = Number(v).toLocaleString(langue2 === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: 2 });
     if (!e.unite) return n;
     return e.unite === "%" || SYMBOLES.test(e.unite) ? `${n} ${e.unite}` : `${n} ${e.unite}`;
   }
@@ -1023,10 +1238,11 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
       return a - b;
     });
   }
-  function accroches(enjeux2, offres2) {
+  function accroches(enjeux2, offres2, langue2 = "fr") {
+    const m = MOTS[langue2];
     const pris = /* @__PURE__ */ new Set();
     return offres2.map((o, k) => {
-      let mieux = { mot: "Équilibre", id: "", ecart: 0 };
+      let mieux = { mot: m.egal, id: "", ecart: 0 };
       for (const e of enjeux2) {
         const autres = offres2.filter((_, i) => i !== k).map((q) => q[e.id]);
         if (!autres.length || pris.has(e.id)) continue;
@@ -1035,7 +1251,7 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
         if (e.type === "choix") {
           if (!autres.includes(o[e.id])) {
             ecart = 0.55;
-            mot = `${e.libelle} : ${o[e.id]}`;
+            mot = `${e.libelle}${langue2 === "en" ? ":" : " :"} ${o[e.id]}`;
           }
         } else {
           const v = Number(o[e.id]);
@@ -1043,10 +1259,10 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
           const haut = Math.max(...autres.map(Number));
           if (v < bas) {
             ecart = (bas - v) / (haut - v);
-            mot = `${e.libelle} au minimum`;
+            mot = `${e.libelle} ${m.bas}`;
           } else if (v > haut) {
             ecart = (v - haut) / (v - bas);
-            mot = `${e.libelle} au maximum`;
+            mot = `${e.libelle} ${m.haut}`;
           }
         }
         if (ecart > mieux.ecart) mieux = { mot, id: e.id, ecart };
@@ -1055,14 +1271,15 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
       return mieux.mot;
     });
   }
-  function ficheClient(titre, enjeux2, offres2) {
-    const noms = accroches(enjeux2, offres2);
+  function ficheClient(titre, enjeux2, offres2, langue2 = "fr") {
+    const noms = accroches(enjeux2, offres2, langue2);
     return {
+      langue: langue2,
       titre,
       offres: offres2.map((o, i) => ({
         lettre: String.fromCharCode(65 + i),
         accroche: noms[i],
-        lignes: enjeux2.map((e) => ({ libelle: e.libelle, valeur: ecrire(e, o[e.id]) }))
+        lignes: enjeux2.map((e) => ({ libelle: e.libelle, valeur: ecrire(e, o[e.id], langue2) }))
       }))
     };
   }
@@ -1070,8 +1287,9 @@ button.noir:hover{opacity:.86}#rdv main button:hover{background:var(--voile)}
   var echapper = (s) => s.replace(/[&<>"']/g, (c) => ECHAPPE[c]);
   function pageClient(f) {
     const x = echapper;
+    const m = MOTS[f.langue];
     return `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${f.langue}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${x(f.titre)}</title>
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}
@@ -1086,11 +1304,156 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:1
 dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
 @media print{body{padding:0}}
 </style></head><body>
-<h1>${x(f.titre)}</h1><p>${f.offres.length > 1 ? "Plusieurs formules possibles. Laquelle vous convient le mieux ?" : "Notre proposition."}</p>
-<main>${f.offres.map((o) => `<section><h2>Formule ${x(o.lettre)}</h2><div>${x(o.accroche)}</div><dl>${o.lignes.map((l) => `<div><dt>${x(l.libelle)}</dt><dd>${x(l.valeur)}</dd></div>`).join("")}</dl></section>`).join("")}</main>
+<h1>${x(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p>
+<main>${f.offres.map((o) => `<section><h2>${m.formule} ${x(o.lettre)}</h2><div>${x(o.accroche)}</div><dl>${o.lignes.map((l) => `<div><dt>${x(l.libelle)}</dt><dd>${x(l.valeur)}</dd></div>`).join("")}</dl></section>`).join("")}</main>
 </body></html>
 `;
   }
+
+  // src/fiche.ts
+  var nb = (v, d = 0) => v.toLocaleString("fr-FR", { maximumFractionDigits: d });
+  function direCondition(enjeux2, c) {
+    return Object.entries(c).map(([id, v]) => {
+      const j = enjeux2.find((q) => q.id === id);
+      if (!j) return "?";
+      const nom = j.libelle.toLowerCase();
+      if (typeof v !== "object") return `${nom} = ${ecrire(j, v)}`;
+      return [v.min != null ? `${nom} d'au moins ${ecrire(j, v.min)}` : "", v.max != null ? `${nom} d'au plus ${ecrire(j, v.max)}` : ""].filter(Boolean).join(" et ");
+    }).join(" et ");
+  }
+  var direMouvement = (m) => `${m.enjeu.libelle.toLowerCase()} : ${ecrire({ ...m.enjeu, unite: m.enjeu.type === "nombre" ? "" : m.enjeu.unite }, m.de)} → ${ecrire(m.enjeu, m.a)}`;
+  var direTermes = (enjeux2, t) => enjeux2.map((j) => `${j.libelle.toLowerCase()} ${ecrire(j, t[j.id])}`).join(", ");
+  var etape = (v) => v >= 100 ? 0 : v >= 10 ? 1 : 2;
+  function direGeste(b, i) {
+    const g = b.gestes[i];
+    const u = (e, v) => ecrire(e, v);
+    return {
+      geste: g.pas !== null ? `${g.enjeu.libelle} : ${u(g.enjeu, g.pas)}` : `${g.enjeu.libelle} : ${g.a} plutôt que ${g.de}`,
+      points: nb(g.points, 1),
+      equivalent: g.equivalent === null || !b.reference ? "" : u({ ...b.reference }, Number(g.equivalent.toFixed(etape(g.equivalent))))
+    };
+  }
+  function questions(enjeux2, incertitude, offresFaites) {
+    const tri = enjeux2.map((_, i) => i).sort((a, b) => incertitude[b] - incertitude[a]);
+    const nom = (i) => enjeux2[i].libelle.toLowerCase();
+    const l = tri.length > 1 ? [`Entre ${nom(tri[0])} et ${nom(tri[1])}, qu'est-ce qui pèse le plus pour vous ?`] : [];
+    if (tri.length > 2) l.push(`S'il fallait bouger sur un seul point, ${nom(tri[2])} serait-il le plus simple de votre côté ?`);
+    l.push("Qui d'autre doit valider, et sur quels critères ?", "Que se passe-t-il pour vous si rien n'est signé ce mois-ci ?");
+    if (offresFaites) l.push("Qu'est-ce qui vous a fait écarter les autres formules ?");
+    return l;
+  }
+  function pageFiche(p, date) {
+    const e = p.enjeux;
+    const dire2 = (t) => echapper(direTermes(e, t));
+    return `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Préparation confidentielle : ${echapper(p.titre)}</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}
+body{margin:0 auto;max-width:860px;padding:clamp(20px,5vw,56px);background:#fff;color:#111;font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.conf{display:inline-block;background:#111;color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:5px}
+h1{margin:.5em 0 .1em;font-size:30px;line-height:1.12;letter-spacing:-.022em;font-weight:600;overflow-wrap:anywhere}
+h2{margin:30px 0 8px;font-size:18px;font-weight:600;letter-spacing:-.01em}
+p{margin:0 0 8px}.gris,small{color:#5d5d62}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 6px}.trio div{border-top:3px solid #0a5cff;padding-top:8px}.trio div:first-child{border-color:#111}.trio div:last-child{border-color:#f0561d}
+.trio b{display:block;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 10px 7px 0;border-top:1px solid #e2e2e6;vertical-align:top;overflow-wrap:anywhere}th{font-weight:500;color:#5d5d62;font-size:13px;border:0}td.n,th.n{text-align:right;padding-right:0;white-space:nowrap}
+ol,ul{margin:0;padding-left:20px}li{margin:5px 0}section{break-inside:avoid}
+.notes{height:130px;border:1px solid #d5d5da;border-radius:10px}
+@media print{body{padding:0;font-size:12.5px}h2{margin-top:20px}@page{margin:14mm}}
+</style></head><body>
+<span class="conf">Confidentiel, à garder pour vous</span>
+<h1>${echapper(p.titre)}</h1><p class="gris">${p.role === "vendeur" ? "Vous vendez" : "Vous achetez"}. Préparé le ${echapper(date)}. Valeurs de 0 (toutes vos limites) à 100 (tous vos objectifs).</p>
+<div class="trio"><div><small>Vous partez sous</small><b>${nb(p.reserve)}</b></div><div><small>Vous visez</small><b>${nb(p.cible)}</b></div><div><small>Votre plan B vaut</small><b>${p.planB ? nb(p.planB.valeur) : "?"}</b></div></div>
+${p.plancher ? `<p>Le pire que vous signeriez, par exemple : <b>${dire2(p.plancher)}</b>.</p>` : ""}
+<p>${p.planB ? `Sans accord ici, vous avez : ${dire2(p.planB.termes)}.${p.planB.valeur > p.reserve + 0.5 ? " <b>Il vaut plus que votre réserve : relevez-la.</b>" : ""}` : `Plan B non renseigné. <b>Écrivez ce que vous ferez sans accord</b> : c'est ce qui fixe votre vraie limite.`}</p>
+<section><h2>Ce que vous négociez</h2><table><tr><th>Enjeu</th><th>Objectif</th><th>Limite</th><th class="n">Poids</th></tr>${e.map((j, i) => `<tr><td>${echapper(j.libelle)}</td><td>${echapper(p.lignes[i].vise)}</td><td>${echapper(p.lignes[i].limite)}</td><td class="n">${nb(p.lignes[i].poids)} %</td></tr>`).join("")}</table></section>
+${p.offres.length ? `<section><h2>Vos offres d'ouverture</h2><table><tr><th></th>${p.offres.map((_, k) => `<th>Offre ${"ABC"[k]}</th>`).join("")}</tr>${e.map((j) => `<tr><td>${echapper(j.libelle)}</td>${p.offres.map((o) => `<td>${echapper(ecrire(j, o.termes[j.id]))}</td>`).join("")}</tr>`).join("")}<tr><td><b>Pour vous</b></td>${p.offres.map((o) => `<td><b>${nb(o.moi)}</b></td>`).join("")}</tr></table><p class="gris">Ne dites jamais qu'elles se valent pour vous.</p></section>` : ""}
+<section><h2>Si vous devez céder, dans cet ordre</h2><ol>${p.paliers.map((q, i) => `<li><b>${nb(q.moi)}</b> ${i ? echapper(q.changements.map(direMouvement).join(", ")) : `Ouverture : ${dire2(q.termes)}`}${i === p.paliers.length - 1 && i ? " <b>Dernier palier.</b>" : ""}</li>`).join("")}</ol><p class="gris">Chaque palier se paie : demandez quelque chose en échange avant de l'annoncer.</p></section>
+<section><h2>Ce que vaut chaque geste, pour vous</h2><table><tr><th>Geste</th><th class="n">Points</th>${p.bareme.reference ? `<th class="n">Soit, en ${echapper(p.bareme.reference.libelle.toLowerCase())}</th>` : ""}</tr>${p.bareme.gestes.map((_, i) => {
+      const g = direGeste(p.bareme, i);
+      return `<tr><td>${echapper(g.geste)}</td><td class="n">${g.points}</td>${p.bareme.reference ? `<td class="n">${echapper(g.equivalent)}</td>` : ""}</tr>`;
+    }).join("")}</table></section>
+${p.contreparties.length ? `<section><h2>Vos règles</h2><ul>${p.contreparties.map((c) => `<li>Si ${echapper(direCondition(e, c.si))}, alors ${echapper(direCondition(e, c.alors))}.</li>`).join("")}</ul></section>` : ""}
+${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui.map((l) => `<tr><td>${echapper(l.libelle)}</td><td class="n">${nb(l.milieu)} % <small>(${nb(l.bas)} à ${nb(l.haut)})</small></td></tr>`).join("")}</table><p class="gris">Estimation tirée de ses réactions, à vérifier en lui posant la question.</p></section>` : ""}
+<section><h2>À lui demander</h2><ul>${p.questions.map((q) => `<li>${echapper(q)}</li>`).join("")}</ul></section>
+<section><h2>Notes</h2><div class="notes"></div></section>
+</body></html>
+`;
+  }
+
+  // src/modeles.ts
+  var enjeu = (e) => {
+    if (Array.isArray(e[3])) {
+      const [id2, libelle2, priorite2, noms] = e;
+      return { id: id2, libelle: libelle2, priorite: priorite2, type: "choix", unite: "", ideal: 0, limite: 0, pas: 0, courbe: "regulier", autreVeut: "inverse", options: noms.map((nom) => ({ nom, exclue: false })) };
+    }
+    const [id, libelle, unite, ideal, limite, pas, priorite, autreVeut] = e;
+    return { id, libelle, unite, ideal, limite, pas, priorite, type: "nombre", courbe: "regulier", autreVeut: autreVeut ?? "inverse", options: [] };
+  };
+  var modele = (nom, detail, role, titre, enjeux2, contreparties2 = []) => ({
+    nom,
+    detail,
+    projet: { titre, devise: "EUR", role, reserve: 35, cible: 64, ecart: 4, tours: [], enjeux: enjeux2.map(enjeu), contreparties: contreparties2 }
+  });
+  var MODELES_METIER = {
+    achat: modele("Achat fournisseur", "Prix, volume, paiement, délai, garantie", "acheteur", "Contrat d'approvisionnement", [
+      ["prix", "Prix unitaire", "€", 18, 23, 0.5, 9],
+      ["volume", "Volume garanti", "unités/an", 5e3, 12e3, 1e3, 4],
+      ["paiement", "Délai de paiement", "jours", 60, 30, 15, 5],
+      ["delai", "Délai de livraison", "jours", 7, 21, 2, 6],
+      ["garantie", "Garantie", "mois", 36, 12, 12, 3]
+    ], [{ si: { volume: { min: 9e3 } }, alors: { prix: { max: 21 } } }]),
+    renouvellement: modele("Renouvellement client", "Hausse de prix contre durée et services", "vendeur", "Renouvellement de contrat", [
+      ["hausse", "Hausse de prix", "%", 8, 0, 1, 9],
+      ["duree", "Nouvel engagement", "mois", 36, 12, 6, 7],
+      ["postes", "Postes supplémentaires", "postes", 40, 0, 10, 4],
+      ["support", "Support", 3, ["Standard", "Prioritaire", "Dédié"]],
+      ["reference", "Référence publique", 2, ["Étude de cas", "Logo", "Aucune"]]
+    ], [{ si: { support: "Dédié" }, alors: { duree: { min: 24 } } }]),
+    freelance: modele("Mission freelance", "TJM, durée, télétravail, paiement", "vendeur", "Mission de conseil", [
+      ["tjm", "Tarif journalier", "€", 650, 480, 10, 9],
+      ["duree", "Durée de la mission", "mois", 9, 3, 1, 5],
+      ["surplace", "Présence sur site", "jours/sem.", 1, 4, 1, 6],
+      ["paiement", "Délai de paiement", "jours", 15, 45, 15, 4],
+      ["preavis", "Préavis de fin", "semaines", 6, 2, 1, 3]
+    ]),
+    salaire: modele("Négocier son salaire", "Côté candidat ou salarié", "vendeur", "Proposition d'embauche", [
+      ["fixe", "Salaire brut annuel", "€", 52e3, 44e3, 500, 9],
+      ["variable", "Variable annuel", "€", 1e4, 3e3, 1e3, 5],
+      ["teletravail", "Télétravail", "jours/sem.", 3, 1, 1, 6],
+      ["conges", "Congés supplémentaires", "jours", 8, 0, 1, 3],
+      ["revision", "Révision du salaire", "mois", 6, 18, 6, 4]
+    ]),
+    joueur: modele("Contrat de joueur", "Côté agent, face au club", "vendeur", "Contrat professionnel, joueur fictif", [
+      ["salaire", "Salaire mensuel brut", "€", 32e3, 2e4, 1e3, 9],
+      ["duree", "Durée du contrat", "saisons", 2, 4, 1, 6],
+      ["prime", "Prime à la signature", "€", 15e4, 3e4, 1e4, 6],
+      ["clause", "Clause libératoire", "M€", 4, 12, 1, 7],
+      ["bonus", "Prime par but ou passe", "€", 3e3, 500, 500, 3]
+    ], [{ si: { duree: { min: 4 } }, alors: { clause: { max: 8 } } }]),
+    bail: modele("Bail commercial", "Côté locataire", "acheteur", "Bail d'un local commercial", [
+      ["loyer", "Loyer mensuel HT", "€", 1800, 2400, 50, 9],
+      ["franchise", "Franchise de loyer", "mois", 6, 1, 1, 6],
+      ["depot", "Dépôt de garantie", "mois de loyer", 1, 3, 1, 4],
+      ["travaux", "Travaux pris en charge", "€", 25e3, 5e3, 5e3, 6],
+      ["ferme", "Durée ferme", "ans", 3, 9, 3, 5]
+    ]),
+    sponsoring: modele("Partenariat, sponsoring", "Côté club, média ou événement", "vendeur", "Partenariat annuel", [
+      ["montant", "Contribution annuelle", "€", 4e4, 22e3, 1e3, 9],
+      ["duree", "Durée", "ans", 3, 1, 1, 6],
+      ["visibilite", "Emplacements réservés", "emplacements", 2, 6, 1, 4],
+      ["contenus", "Contenus dédiés", "par mois", 1, 6, 1, 5],
+      ["exclusivite", "Exclusivité", 4, ["Aucune", "Sur le secteur", "Totale"]]
+    ], [{ si: { exclusivite: "Totale" }, alors: { montant: { min: 32e3 } } }]),
+    immobilier: modele("Vente immobilière", "Côté vendeur", "vendeur", "Vente d'un appartement", [
+      ["prix", "Prix de vente", "€", 298e3, 272e3, 1e3, 9],
+      ["signature", "Signature définitive", "semaines", 8, 16, 1, 5],
+      ["depot", "Dépôt de garantie", "%", 10, 5, 1, 4],
+      ["mobilier", "Mobilier laissé", 2, ["Aucun", "Cuisine", "Cuisine et dressing"]],
+      ["pret", "Condition de prêt", 6, ["Sans condition", "Accord de principe fourni", "Condition classique"]]
+    ])
+  };
 
   // src/projet.ts
   var MOI = "moi";
@@ -1228,6 +1591,68 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     };
   }
 
+  // src/tableur.ts
+  var TITRES = ["Enjeu", "Unité", "Je vise", "J'accepte jusqu'à", "Importance (0 à 10)", "Arrondi", "Options"];
+  var MAX = 12;
+  function cellules(texte3) {
+    const propre = texte3.replace(/^\uFEFF/, "");
+    const tete = propre.split(/\r?\n/).find((l) => l.trim()) ?? "";
+    const sep = [";", "	", ","].map((s) => [s, tete.split(s).length]).sort((a, b) => b[1] - a[1])[0][0];
+    const lignes = [[""]];
+    let cite = false;
+    for (let i = 0; i < propre.length; i++) {
+      const c = propre[i];
+      const l = lignes[lignes.length - 1];
+      if (cite) {
+        if (c === '"' && propre[i + 1] === '"') {
+          l[l.length - 1] += '"';
+          i++;
+        } else if (c === '"') cite = false;
+        else l[l.length - 1] += c;
+      } else if (c === '"' && l[l.length - 1].trim() === "") {
+        cite = true;
+        l[l.length - 1] = "";
+      } else if (c === sep) l.push("");
+      else if (c === "\n") lignes.push([""]);
+      else if (c !== "\r") l[l.length - 1] += c;
+    }
+    return lignes.map((l) => l.map((c) => c.trim())).filter((l) => l.some(Boolean));
+  }
+  var lireNombre = (s = "") => {
+    const t = s.replace(/[\s\u00a0\u202f€$£%]/g, "");
+    if (t === "") return NaN;
+    if (/^-?\d{1,3}([.,])\d{3}(\1\d{3})*$/.test(t)) return Number(t.replace(/[.,]/g, ""));
+    return Number(t.lastIndexOf(",") > t.lastIndexOf(".") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, ""));
+  };
+  function lireTableau(texte3) {
+    const lignes = cellules(texte3);
+    if (lignes[0] && /^(enjeu|issue|nom|crit[eè]re)/i.test(lignes[0][0])) lignes.shift();
+    if (!lignes.length) throw new Error("Tableau vide.");
+    if (lignes.length > MAX) throw new Error(`Trop d'enjeux : ${lignes.length}, pour ${MAX} au plus.`);
+    return lignes.map((l, i) => {
+      const [libelle, unite = "", vise, limite, importance, pas, options = ""] = l;
+      const noms = options.split("|").map((o) => o.trim()).filter(Boolean);
+      const p = lireNombre(importance);
+      const base = { id: `enjeu${i + 1}`, libelle: libelle.slice(0, 60) || `Enjeu ${i + 1}`, priorite: Number.isFinite(p) ? Math.min(10, Math.max(0, p)) : 5, courbe: "regulier", autreVeut: "inverse" };
+      if (noms.length) {
+        if (noms.length < 2) throw new Error(`Ligne ${i + 1}, « ${base.libelle} » : il faut au moins deux options.`);
+        return { ...base, type: "choix", unite: "", ideal: 0, limite: 0, pas: 0, options: noms.map((nom) => ({ nom: nom.slice(0, 60), exclue: false })) };
+      }
+      const [ideal, borne] = [lireNombre(vise), lireNombre(limite)];
+      if (!Number.isFinite(ideal) || !Number.isFinite(borne)) throw new Error(`Ligne ${i + 1}, « ${base.libelle} » : il manque un nombre dans « je vise » ou « j'accepte jusqu'à ».`);
+      const a = lireNombre(pas);
+      return { ...base, type: "nombre", unite: unite.slice(0, 30), ideal, limite: borne, pas: Number.isFinite(a) && a > 0 ? a : 0, options: [] };
+    });
+  }
+  var celluleCsv = (v) => {
+    const s = typeof v === "number" ? String(v).replace(".", ",") : /^[=+\-@\t]/.test(v) ? `'${v}` : v;
+    return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  function ecrireTableau(enjeux2) {
+    const l = enjeux2.map((e) => e.type === "choix" ? [e.libelle, "", "", "", e.priorite, "", optionsPermises(e).join(" | ")] : [e.libelle, e.unite, e.ideal, e.limite, e.priorite, e.pas || "", ""]);
+    return "\uFEFF" + [TITRES, ...l].map((r) => r.map(celluleCsv).join(";")).join("\r\n") + "\r\n";
+  }
+
   // src/ui/dom.ts
   var $ = (s, r = document) => r.querySelector(s);
   function rendre(cible, html) {
@@ -1265,7 +1690,7 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
       });
     }
   }
-  var nb = (v, d = 0) => v.toLocaleString("fr-FR", { maximumFractionDigits: d });
+  var nb2 = (v, d = 0) => v.toLocaleString("fr-FR", { maximumFractionDigits: d });
 
   // src/ui/etat.ts
   var etat_exports = {};
@@ -1277,24 +1702,39 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     blocage: () => blocage,
     calcul: () => calcul,
     charger: () => charger,
+    dossier: () => dossier,
+    dossiers: () => dossiers,
+    estDossier: () => estDossier,
+    estFichierDossier: () => estFichierDossier,
     etat: () => etat,
+    garder: () => garder,
     mandat: () => mandat,
     modifier: () => modifier,
+    ouvrirDossier: () => ouvrirDossier,
+    paliers: () => paliers2,
     peutAnnuler: () => peutAnnuler,
+    planB: () => planB,
+    plancher: () => plancher,
+    preparation: () => preparation,
     prevenir: () => prevenir,
     reagir: () => reagir,
     regenerer: () => regenerer,
     reglerDemande: () => reglerDemande,
+    reprendreDossier: () => reprendreDossier,
     restaurer: () => restaurer,
     restructurer: () => restructurer,
     retirerSerie: () => retirerSerie,
+    ripostes: () => ripostes2,
     serieSuivante: () => serieSuivante,
+    supprimerDossier: () => supprimerDossier,
     surChangement: () => surChangement,
     terminerGeste: () => terminerGeste,
     valeurs: () => valeurs,
     vueAutre: () => vueAutre
   });
   var CLE = "pareto/v1";
+  var CLE_DOSSIERS = "pareto/dossiers";
+  var MAX_DOSSIERS = 40;
   var HISTORIQUE = 60;
   var etat = { exemple: "saas", projet: structuredClone(EXEMPLES.saas.projet), lot: [], reaction: {}, onglet: "offres", ajuste: null };
   var calcul = null;
@@ -1318,6 +1758,51 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
       localStorage.setItem(CLE, p);
     } catch {
     }
+    ranger();
+  }
+  function dossiers() {
+    try {
+      const l = JSON.parse(localStorage.getItem(CLE_DOSSIERS) ?? "[]");
+      return Array.isArray(l) ? l.filter((d) => typeof d?.id === "string" && typeof d.titre === "string" && typeof d.dossier === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+  var poser = (l) => {
+    try {
+      localStorage.setItem(CLE_DOSSIERS, JSON.stringify(l.slice(0, MAX_DOSSIERS)));
+    } catch {
+    }
+  };
+  var estDossier = () => /^d-/.test(etat.exemple);
+  var nouveauDossier = () => `d-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+  function ranger() {
+    if (!estDossier() || !etat.projet.enjeux.length) return;
+    const reste = dossiers().filter((d) => d.id !== etat.exemple);
+    poser([{ id: etat.exemple, titre: etat.projet.titre, date: (/* @__PURE__ */ new Date()).toISOString(), dossier: dossier() }, ...reste]);
+  }
+  var dossier = () => ecrireDossier({ projet: etat.projet, lot: etat.lot, reaction: etat.reaction });
+  function ouvrirDossier(d, id = nouveauDossier()) {
+    appliquer({ exemple: id, ...d });
+    if (!etat.lot.length) calculer();
+    memoriser();
+    prevenir();
+  }
+  function reprendreDossier(id) {
+    const d = dossiers().find((q) => q.id === id);
+    if (d) ouvrirDossier(lireDossier(JSON.parse(d.dossier)), id);
+  }
+  function supprimerDossier(id) {
+    poser(dossiers().filter((d) => d.id !== id));
+    if (etat.exemple === id) charger("saas");
+    else prevenir();
+  }
+  var estFichierDossier = (v) => typeof v === "object" && v !== null && v.schema === SCHEMA;
+  function garder() {
+    etat.exemple = nouveauDossier();
+    derniere = "";
+    memoriser();
+    prevenir();
   }
   function appliquer(p) {
     Object.assign(etat, p, { ajuste: null });
@@ -1413,14 +1898,17 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     prevenir();
   };
   function charger(k, projet) {
-    etat.exemple = k;
-    modifier((p) => Object.assign(p, structuredClone(projet ?? EXEMPLES[k]?.projet ?? VIERGE)));
+    etat.exemple = projet || !EXEMPLES[k] ? nouveauDossier() : k;
+    etat.projet = structuredClone(projet ?? EXEMPLES[k]?.projet ?? VIERGE);
+    modifier(() => {
+    });
   }
   var VIERGE = { titre: "Ma négociation", devise: "EUR", role: "vendeur", enjeux: [], reserve: 35, cible: 64, ecart: 4, contreparties: [], tours: [] };
   var restructurer = (f) => modifier((p) => {
     f(p);
     p.tours = [];
     delete p.croire;
+    delete p.planB;
   });
   function reagir(r) {
     etat.reaction = r;
@@ -1476,6 +1964,63 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
   function mandat() {
     const c = calcul.croyance;
     return JSON.stringify(versNego(etat.projet, { estimation: { poids: c.moyenne, reserve: c.limite.milieu }, niveaux: calcul.espace.niveaux }), null, 2) + "\n";
+  }
+  function plancher() {
+    const { espace: e } = calcul;
+    const r = etat.projet.reserve;
+    let mieux = -1;
+    let note = Infinity;
+    for (let k = 0; k < e.nb; k++) {
+      if (e.x[k] < r || e.x[k] > r + 2) continue;
+      let s = 0;
+      for (let i = 0; i < e.n; i++) s += (e.uMoi[i][e.idx[k * e.n + i]] - r) ** 2;
+      if (s < note) {
+        note = s;
+        mieux = k;
+      }
+    }
+    return mieux < 0 ? null : termesDe(e, mieux);
+  }
+  function planB() {
+    const { espace: e } = calcul;
+    const t = etat.projet.planB;
+    if (!t || e.enjeux.some((j, i) => !e.niveaux[i].includes(t[j.id]))) return null;
+    return { termes: t, valeur: valeurTotale(e.enjeux, e.nego.positions[MOI], t) };
+  }
+  var paliers2 = () => paliers(calcul.espace, calcul.y, etat.projet.cible, etat.projet.reserve);
+  function ripostes2(d) {
+    const { espace: e, y } = calcul;
+    const p = etat.projet;
+    for (const seuil of [p.cible - p.ecart / 2, (p.cible + p.reserve) / 2, p.reserve]) {
+      const liste2 = ripostes(e, d, y, seuil);
+      if (liste2.some((r) => r.demandes.length < 3)) return { seuil, liste: liste2.filter((r) => r.demandes.length < 3) };
+    }
+    return { seuil: p.reserve, liste: ripostes(e, d, y, p.reserve) };
+  }
+  function preparation() {
+    const { espace: e, croyance: c } = calcul;
+    const p = etat.projet;
+    const total = p.enjeux.reduce((s, q) => s + q.priorite, 0) || 1;
+    return {
+      titre: p.titre,
+      role: p.role,
+      enjeux: e.enjeux,
+      reserve: p.reserve,
+      cible: p.cible,
+      plancher: plancher(),
+      planB: planB(),
+      contreparties: p.contreparties,
+      lignes: e.enjeux.map((j, i) => {
+        const u = e.uMoi[i];
+        const v = (q) => ecrire(j, e.niveaux[i][u.indexOf(q)]);
+        return { vise: v(Math.max(...u)), limite: v(Math.min(...u)), poids: 100 * p.enjeux[i].priorite / total };
+      }),
+      offres: etat.lot.map((t) => ({ termes: t, moi: valeurs(t).moi })),
+      paliers: paliers2(),
+      bareme: bareme(e),
+      questions: questions(e.enjeux, c.haut.map((h, i) => h - c.bas[i]), p.tours.length > 0),
+      lui: p.tours.length ? e.enjeux.map((j, i) => ({ libelle: j.libelle, milieu: 100 * c.moyenne[i], bas: 100 * c.bas[i], haut: 100 * c.haut[i] })).sort((a, b) => b.milieu - a.milieu) : []
+    };
   }
 
   // src/ui/carte.ts
@@ -1646,9 +2191,9 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
   <text x="${px(100)}" y="${H - 5}" text-anchor="end" class="mot">Valeur pour vous</text>
   <text x="${2}" y="13" class="mot">Valeur pour l'autre, estimée</text>
   <g class="poignee" data-g="reserve" transform="translate(${px(p.reserve)},${Y0})"><rect x="-22" y="-30" width="44" height="52" fill="transparent"/><circle r="8"/></g>
-  <text x="${px(p.reserve)}" y="${Y0 + 33}" text-anchor="middle" class="fort moi">Réserve ${nb(p.reserve)}</text>
+  <text x="${px(p.reserve)}" y="${Y0 + 33}" text-anchor="middle" class="fort moi">Réserve ${nb2(p.reserve)}</text>
   <g class="poignee noire" data-g="cible" transform="translate(${(c0 + c1) / 2},${Y1})"><rect x="-22" y="-24" width="44" height="52" fill="transparent"/><circle r="8"/></g>
-  <text x="${Math.min((c0 + c1) / 2, X1 - 26)}" y="${Y1 - 14}" text-anchor="middle" class="fort">Visé ${nb(p.cible)}</text>`;
+  <text x="${Math.min((c0 + c1) / 2, X1 - 26)}" y="${Y1 - 14}" text-anchor="middle" class="fort">Visé ${nb2(p.cible)}</text>`;
   }
   function versX(ev) {
     const r = calque.getBoundingClientRect();
@@ -1722,7 +2267,7 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     const v = valeurs(t);
     const i = etat.lot.findIndex((o) => e.enjeux.every((j) => o[j.id] === t[j.id]));
     const statut = i >= 0 ? `Offre ${"ABC"[i]}` : v.moi < etat.projet.reserve ? "Sous votre réserve" : frontiere2.includes(k) ? "Accord non dominé" : "Accord dominé : il existe mieux";
-    bulle.innerHTML = `<b>${statut}</b><p>Pour vous ${nb(v.moi)}, pour l'autre ${nb(v.autre)} (${nb(v.bas)} à ${nb(v.haut)})</p><dl>${e.enjeux.map((j) => `<div><dt>${echapper(j.libelle)}</dt><dd>${echapper(ecrire(j, t[j.id]))}</dd></div>`).join("")}</dl>`;
+    bulle.innerHTML = `<b>${statut}</b><p>Pour vous ${nb2(v.moi)}, pour l'autre ${nb2(v.autre)} (${nb2(v.bas)} à ${nb2(v.haut)})</p><dl>${e.enjeux.map((j) => `<div><dt>${echapper(j.libelle)}</dt><dd>${echapper(ecrire(j, t[j.id]))}</dd></div>`).join("")}</dl>`;
     bulle.hidden = false;
     const X = px(e.x[k]);
     const Y = py(y[k]);
@@ -5191,7 +5736,7 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     const ecart = Math.max(...v.map((q) => q.moi)) - Math.min(...v.map((q) => q.moi));
     const alertes = [];
     if (calcul.manque) alertes.push(e.n < 2 ? "Avec un seul enjeu, il n'y a rien à échanger. Ajoutez-en un second." : lot.length < 3 ? "Pas assez d'accords différents à ce niveau. Élargissez l'écart toléré ou les limites d'un enjeu." : "Ces offres se ressemblent : élargissez l'écart toléré ou les limites d'un enjeu.");
-    if (ecart > p.ecart + 0.05) alertes.push(`Vos offres ne se valent plus : ${nb(ecart, 1)} points d'écart pour vous. <button class="lien" data-a="regenerer">Rééquilibrer</button>`);
+    if (ecart > p.ecart + 0.05) alertes.push(`Vos offres ne se valent plus : ${nb2(ecart, 1)} points d'écart pour vous. <button class="lien" data-a="regenerer">Rééquilibrer</button>`);
     lot.forEach((o, i) => {
       if (v[i].moi < p.reserve - 1e-6) alertes.push(`L'offre ${LETTRES[i]} passe sous votre réserve.`);
       if (!contrepartiesRespectees(e.nego.contreparties, o)) alertes.push(`L'offre ${LETTRES[i]} ne respecte pas l'une de vos contreparties.`);
@@ -5212,8 +5757,8 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     <thead><tr><td></td>${cols.map((k) => `<th scope="col"><span class="pastille">${LETTRES[k]}</span></th>`).join("")}</tr></thead>
     <tbody>${e.enjeux.map(ligne).join("")}</tbody>
     <tfoot>
-      <tr><th scope="row">Pour vous</th>${v.map((q) => `<td><b class="moi">${nb(q.moi)}</b></td>`).join("")}</tr>
-      <tr><th scope="row">Pour l'autre<small>estimé</small></th>${v.map((q) => `<td><b class="lui">${nb(q.autre)}</b><small>${nb(q.bas)} à ${nb(q.haut)}</small></td>`).join("")}</tr>
+      <tr><th scope="row">Pour vous</th>${v.map((q) => `<td><b class="moi">${nb2(q.moi)}</b></td>`).join("")}</tr>
+      <tr><th scope="row">Pour l'autre<small>estimé</small></th>${v.map((q) => `<td><b class="lui">${nb2(q.autre)}</b><small>${nb2(q.bas)} à ${nb2(q.haut)}</small></td>`).join("")}</tr>
       <tr class="reac"><th scope="row">Sa réaction</th>${cols.map((k) => `<td><button data-a="prefere" data-k="${k}" aria-pressed="${r.preferee === k}" aria-label="Offre ${LETTRES[k]} préférée">${ICONES.oui}</button><button data-a="ecarte" data-k="${k}" aria-pressed="${r.ecartee === k}" aria-label="Offre ${LETTRES[k]} écartée">${ICONES.non}</button></td>`).join("")}</tr>
     </tfoot>
   </table>
@@ -5225,11 +5770,11 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     <button data-a="aucune" aria-pressed="${!!r.aucune}">Aucune ne convient</button>
   </div>
   ${r.demande ? demande(r.demande) : ""}
-  ${peut && r.aucune ? `<p class="note">La suite garde votre niveau. Pour concéder, visez moins : <button class="lien" data-a="ceder" data-v="${Math.max(p.reserve, p.cible - marge)}">passer de ${nb(p.cible)} à ${nb(Math.max(p.reserve, p.cible - marge))}</button></p>` : ""}
+  ${peut && r.aucune ? `<p class="note">La suite garde votre niveau. Pour concéder, visez moins : <button class="lien" data-a="ceder" data-v="${Math.max(p.reserve, p.cible - marge)}">passer de ${nb2(p.cible)} à ${nb2(Math.max(p.reserve, p.cible - marge))}</button></p>` : ""}
   ${serie > 1 ? `<p class="alerte">Dès la deuxième série, ne lui dites jamais que vos offres se valent pour vous. S'il connaît vos bornes, il peut en déduire vos priorités.</p>` : ""}
-  <div class="reglage"><label for="cible">Valeur visée pour vous</label><output>${nb(p.cible)} sur 100</output>${curseur("cible", "cible", p.reserve, 95, p.cible, "Valeur visée pour vous")}</div>
-  <div class="reglage"><label for="ecart">Écart toléré entre les trois</label><output>${nb(p.ecart)} points</output>${curseur("ecart", "ecart", 1, 12, p.ecart, "Écart toléré entre les trois offres")}</div>
-  <div class="fichiers"><button data-a="fiche">Fichier client</button><button data-a="copier">Copier le texte client</button><button data-a="mandat">Exporter pour MANDAT</button></div>`;
+  <div class="reglage"><label for="cible">Valeur visée pour vous</label><output>${nb2(p.cible)} sur 100</output>${curseur("cible", "cible", p.reserve, 95, p.cible, "Valeur visée pour vous")}</div>
+  <div class="reglage"><label for="ecart">Écart toléré entre les trois</label><output>${nb2(p.ecart)} points</output>${curseur("ecart", "ecart", 1, 12, p.ecart, "Écart toléré entre les trois offres")}</div>
+  <section class="remise" aria-label="Documents pour le client"><h3>À remettre au client</h3>${segment("langue", 0, p.langue ?? "fr", [["fr", "En français"], ["en", "En anglais"]])}<div class="fichiers"><button data-a="fiche">Page à envoyer</button><button data-a="copier">Copier le texte</button></div></section>`;
   }
   function demande(d) {
     const { espace: e } = calcul;
@@ -5242,7 +5787,47 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
       const k = Math.max(0, l.indexOf(d[j.id]));
       return `<div class="reglage"><label for="demande-${i}">${echapper(j.libelle)}</label><output>${echapper(ecrire(j, l[k]))}</output>${curseur(`demande-${i}`, "demande-valeur", 0, l.length - 1, k, `${j.libelle} demandé`, `data-i="${i}" aria-valuetext="${echapper(ecrire(j, l[k]))}"`)}</div>`;
     }).join("")}
-    <p class="note">Vaut <b class="moi">${nb(v.moi)}</b> pour vous${v.moi < r ? `, sous votre réserve (${nb(r)})` : v.moi >= etat.projet.cible ? ", autant ou plus que ce que vous visez" : ", au-dessus de votre réserve"}${horsRegle ? ", et ne respecte pas l'une de vos contreparties" : ""}. S'il demande au-delà de vos limites, laissez le curseur en butée.</p></section>`;
+    <p class="note">Vaut <b class="moi">${nb2(v.moi)}</b> pour vous${v.moi < r ? `, sous votre réserve (${nb2(r)})` : v.moi >= etat.projet.cible ? ", autant ou plus que ce que vous visez" : ", au-dessus de votre réserve"}${horsRegle ? ", et ne respecte pas l'une de vos contreparties" : ""}. S'il demande au-delà de vos limites, laissez le curseur en butée.</p>
+    ${riposter(d, v.moi)}</section>`;
+  }
+  function riposter(d, vaut) {
+    if (vaut >= etat.projet.cible - etat.projet.ecart / 2) return `<p class="note"><b>Vous pouvez accepter</b>, ou demander un dernier geste sur ce qui compte peu pour lui.</p>`;
+    const { seuil, liste: liste2 } = ripostes2(d);
+    if (!liste2.length) return `<p class="note">Aucun échange simple ne ramène sa demande au-dessus de votre réserve.</p>`;
+    return `<h4>Accepter, à condition d'obtenir</h4><ul class="liste">${liste2.map((r, i) => `<li><span>${echapper(r.demandes.map(direMouvement).join(", et "))}<small>Vaudrait ${nb2(r.moi)} pour vous${seuil < etat.projet.cible - etat.projet.ecart ? `, sous les ${nb2(etat.projet.cible)} visés` : ""}</small></span><button class="lien" data-a="riposte" data-i="${i}">Copier</button></li>`).join("")}</ul>`;
+  }
+  function plan() {
+    if (!calcul) return vide();
+    const { espace: e, croyance: c } = calcul;
+    const l = paliers2();
+    const b = bareme(e);
+    const pb = planB();
+    const r = etat.projet.reserve;
+    const q = questions(e.enjeux, c.haut.map((h, i) => h - c.bas[i]), etat.projet.tours.length > 0);
+    return `
+  <h2>${l.length > 2 ? "Si vous devez céder, dans cet ordre" : "Il vous reste peu de marge pour céder"}</h2>
+  <ol class="paliers">${l.map((p, i) => `<li><b class="moi">${nb2(p.moi)}</b><p>${i ? p.changements.map((m) => `<span>${echapper(direMouvement(m))}</span>`).join("") : `<span>Ouverture</span><small>${echapper(direTermes(e.enjeux, p.termes))}</small>`}${i && i === l.length - 1 ? "<small>Dernier palier, au plus près de votre réserve</small>" : ""}</p></li>`).join("")}</ol>
+  <p class="note">Des gestes de plus en plus petits montrent que vous approchez de la limite. Chaque palier se paie : demandez quelque chose avant de l'annoncer.</p>
+  ${pb ? "" : `<p class="alerte">Vous n'avez pas écrit votre plan B. Sans lui, votre réserve (${nb2(r)}) est une intuition. <button class="lien" data-a="aller-planb">Le renseigner</button></p>`}
+  <h3>Ce que vaut chaque geste, pour vous</h3>
+  <table class="bareme"><thead><tr><th scope="col">Geste</th><th scope="col">Points</th>${b.reference ? `<th scope="col">Soit, en ${echapper(b.reference.libelle.toLowerCase())}</th>` : ""}</tr></thead><tbody>${b.gestes.map((_, i) => {
+      const g = direGeste(b, i);
+      return `<tr><th scope="row">${echapper(g.geste)}</th><td>${g.points}</td>${b.reference ? `<td>${g.equivalent ? echapper(g.equivalent) : "—"}</td>` : ""}</tr>`;
+    }).join("")}</tbody></table>
+  <p class="note">En moyenne, d'après l'importance que vous avez donnée à chaque enjeu. Utile pour savoir tout de suite si un échange est bon.</p>
+  <h3>À lui demander</h3>
+  <ul class="puce">${q.map((t) => `<li>${echapper(t)}</li>`).join("")}</ul>
+  <div class="actions"><button class="noir" data-a="preparation">Fiche de préparation à imprimer</button></div>
+  <p class="note">Elle contient votre réserve et votre plan de concessions : ne la laissez pas sur la table.</p>`;
+  }
+  function mesDossiers() {
+    const l = dossiers();
+    const jour = (d) => {
+      const t = new Date(d);
+      return Number.isNaN(t.getTime()) ? "" : t.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    };
+    return `${estDossier() ? "" : `<button data-a="garder">Garder cet exemple dans mes dossiers</button>`}
+  ${l.length ? `<h3>Mes dossiers</h3><ul>${l.map((d) => `<li><button data-a="reprendre" data-v="${echapper(d.id)}" aria-current="${d.id === etat.exemple}">${echapper(d.titre)}<small>${jour(d.date)}</small></button><button data-a="effacer" data-v="${echapper(d.id)}" aria-label="Supprimer le dossier ${echapper(d.titre)}">${ICONES.non}</button></li>`).join("")}</ul>` : ""}`;
   }
   var FORCE = ["ne compte pas", "compte à peine", "compte à peine", "compte un peu", "compte un peu", "compte", "compte", "compte beaucoup", "compte beaucoup", "est décisif", "est décisif"];
   var MODELES = {
@@ -5255,15 +5840,22 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
   };
   var saisie = (id, champ, i, val, nom, num2 = true) => `<input id="${id}" data-a="champ" data-c="${champ}" data-i="${i}" value="${echapper(typeof val === "number" ? Number.isFinite(val) ? String(val).replace(".", ",") : "" : val)}" aria-label="${echapper(nom)}" ${num2 ? 'inputmode="decimal"' : 'maxlength="60"'} autocomplete="off">`;
   var segment = (action, i, val, choix2) => `<div class="segment">${choix2.map(([v, n]) => `<button data-a="${action}" data-i="${i}" data-v="${v}" aria-pressed="${v === val}">${n}</button>`).join("")}</div>`;
+  var depart = () => `
+  <h2>Que négociez-vous ?</h2>
+  <div class="modeles">${Object.entries(MODELES_METIER).map(([k, m]) => `<button data-a="modele" data-v="${k}"><b>${echapper(m.nom)}</b><small>${echapper(m.detail)}</small></button>`).join("")}</div>
+  <p class="note">Les montants sont des exemples à remplacer, pas des prix de marché.</p>
+  <label>Ou collez un tableau depuis Excel ou Google Sheets<textarea id="tableau" data-a="tableau" rows="4" spellcheck="false" placeholder="Prix ; € ; 18 ; 23 ; 9&#10;Livraison ; jours ; 7 ; 21 ; 6"></textarea></label>
+  <p class="note">Colonnes : enjeu, unité, je vise, j'accepte jusqu'à, importance de 0 à 10. En plus, si besoin : arrondi, options séparées par « | ».</p>
+  <h3>Ou ajoutez vos enjeux un par un</h3>`;
   function enjeux() {
     const p = etat.projet;
     const total = p.enjeux.reduce((s, e) => s + e.priorite, 0) || 1;
     const carte = (e, i) => {
       const id = `e-${e.id}`;
       const o = e.options.filter((q) => !q.exclue);
-      const trajet = e.type === "choix" ? o.length > 1 ? `Obtenir « ${echapper(o[0].nom)} » plutôt que « ${echapper(o[o.length - 1].nom)} »` : "Cet enjeu" : `Passer de ${nb(e.limite, 2)} à ${nb(e.ideal, 2)}${e.unite ? ` ${echapper(e.unite)}` : ""}`;
+      const trajet = e.type === "choix" ? o.length > 1 ? `Obtenir « ${echapper(o[0].nom)} » plutôt que « ${echapper(o[o.length - 1].nom)} »` : "Cet enjeu" : `Passer de ${nb2(e.limite, 2)} à ${nb2(e.ideal, 2)}${e.unite ? ` ${echapper(e.unite)}` : ""}`;
       return `<section class="enjeu" id="${id}">
-      <header>${saisie(`${id}-nom`, "libelle", i, e.libelle, "Nom de l'enjeu", false)}<span>${nb(100 * e.priorite / total)} %</span></header>
+      <header>${saisie(`${id}-nom`, "libelle", i, e.libelle, "Nom de l'enjeu", false)}<span>${nb2(100 * e.priorite / total)} %</span></header>
       ${curseur(`${id}-p`, "priorite", 0, 10, e.priorite, `Importance de ${e.libelle}`, `data-i="${i}" step="0.5"`)}
       <p>${trajet} <b>${FORCE[Math.round(e.priorite)]}</b>.</p>
       ${e.type === "nombre" ? `<div class="duo"><label>Je vise${saisie(`${id}-ideal`, "ideal", i, e.ideal, `${e.libelle}, valeur visée`)}</label><label>J'accepte jusqu'à${saisie(`${id}-limite`, "limite", i, e.limite, `${e.libelle}, limite`)}</label></div>` : `<ol class="options">${e.options.map((q, k) => `<li class="${q.exclue ? "exclue" : ""}"><input id="${id}-o${k}" data-a="option" data-i="${i}" data-k="${k}" value="${echapper(q.nom)}" aria-label="Option ${k + 1}" maxlength="60" autocomplete="off"><button data-a="monter" data-i="${i}" data-k="${k}" aria-label="Je préfère cette option à la précédente" ${k ? "" : "disabled"}>${ICONES.haut}</button><button data-a="exclure" data-i="${i}" data-k="${k}" aria-pressed="${q.exclue}">${q.exclue ? "Refusée" : "Refuser"}</button></li>`).join("")}</ol><p class="note">De votre option préférée à la moins bonne. <button class="lien" data-a="ajouter-option" data-i="${i}">Ajouter une option</button></p>`}
@@ -5274,41 +5866,34 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
         <button class="lien rouge" data-a="supprimer" data-i="${i}">Supprimer cet enjeu</button>
       </details></section>`;
     };
-    return `
-  <h2>Ce que vous négociez</h2>
+    return `${p.enjeux.length ? `
+  <h2>Ce que vous négociez</h2>` : depart()}
   <div class="duo"><label class="large">Sujet, visible par le client<input id="titre" data-a="titre" value="${echapper(p.titre)}" maxlength="90" autocomplete="off"></label><div class="champ large">Votre rôle${segment("role", 0, p.role, [["vendeur", "Je vends"], ["acheteur", "J'achète"]])}</div></div>
   ${p.enjeux.map(carte).join("")}
   <div class="puces">${Object.keys(MODELES).map((k) => `<button data-a="ajouter" data-v="${k}">${ICONES.plus}${k}</button>`).join("")}<button data-a="ajouter" data-v="choix">${ICONES.plus}Liste d'options</button></div>
-  ${calcul ? `<section class="enjeu"><header><h3>Quand préférez-vous partir ?</h3><span>${nb(p.reserve)}</span></header>
+  ${calcul ? `<section class="enjeu"><header><h3>Quand préférez-vous partir ?</h3><span>${nb2(p.reserve)}</span></header>
     ${curseur("reserve", "reserve", 5, 90, p.reserve, "Réserve : en dessous, vous préférez partir")}
-    <p>${exempleReserve()}</p></section>
+    <p>${exempleReserve()}</p>
+    ${formulairePlanB()}</section>
   ${contreparties()}` : blocage && p.enjeux.length ? `<p class="alerte">${echapper(blocage)}</p>` : ""}`;
   }
   function exempleReserve() {
-    const { espace: e } = calcul;
-    const r = etat.projet.reserve;
-    let mieux = -1;
-    let note = Infinity;
-    for (let k = 0; k < e.nb; k++) {
-      if (e.x[k] < r || e.x[k] > r + 2) continue;
-      let s = 0;
-      for (let i = 0; i < e.n; i++) s += (e.uMoi[i][e.idx[k * e.n + i]] - r) ** 2;
-      if (s < note) {
-        note = s;
-        mieux = k;
-      }
-    }
-    if (mieux < 0) return "Aucun accord n'atteint ce niveau.";
-    const t = termesDe(e, mieux);
-    return `À ce niveau, vous signeriez encore ceci, mais rien de moins bon : <b>${e.enjeux.map((j) => `${echapper(j.libelle.toLowerCase())} ${echapper(ecrire(j, t[j.id]))}`).join(", ")}</b>. Si votre plan B vaut mieux, montez le curseur.`;
+    const t = plancher();
+    if (!t) return "Aucun accord n'atteint ce niveau.";
+    return `À ce niveau, vous signeriez encore ceci, mais rien de moins bon : <b>${calcul.espace.enjeux.map((j) => `${echapper(j.libelle.toLowerCase())} ${echapper(ecrire(j, t[j.id]))}`).join(", ")}</b>.`;
   }
-  var phrase = (c) => Object.entries(c).map(([id, v]) => {
-    const j = calcul?.espace.enjeux.find((q) => q.id === id);
-    if (!j) return "?";
-    const nom = echapper(j.libelle.toLowerCase());
-    if (typeof v !== "object") return `${nom} = ${echapper(ecrire(j, v))}`;
-    return [v.min != null ? `${nom} d'au moins ${echapper(ecrire(j, v.min))}` : "", v.max != null ? `${nom} d'au plus ${echapper(ecrire(j, v.max))}` : ""].filter(Boolean).join(" et ");
-  }).join(" et ");
+  function formulairePlanB() {
+    const { espace: e } = calcul;
+    const pb = planB();
+    const r = etat.projet.reserve;
+    const v = pb ? Math.round(pb.valeur) : 0;
+    return `<details id="planb"${pb ? " open" : ""}><summary>Mon plan B : ce que j'ai sans cet accord</summary>
+    ${pb ? `<div class="duo">${e.enjeux.map((j, i) => `<label>${echapper(j.libelle)}<select id="pb-${i}" data-a="planb" data-i="${i}">${e.niveaux[i].map((q, k) => `<option value="${k}"${q === pb.termes[j.id] ? " selected" : ""}>${echapper(ecrire(j, q))}</option>`).join("")}</select></label>`).join("")}</div>
+    <p>Il vaut <b>${nb2(v)}</b> sur 100${v > r ? `, plus que votre réserve : à ${nb2(r)}, vous signeriez moins bien que ce que vous avez déjà.` : v < r - 1 ? `. Votre réserve est plus haute : vous préféreriez ce plan B à un accord qui vaut pourtant mieux.` : ", comme votre réserve."}</p>
+    ${Math.abs(v - r) > 0.5 && v >= 5 ? `<button data-a="planb-reserve" data-v="${Math.min(90, v)}">Régler la réserve à ${nb2(Math.min(90, v))}</button>` : ""} <button class="lien" data-a="planb-oter">Retirer le plan B</button>` : `<p>Un concurrent, un autre client, garder la situation actuelle : décrivez-le avec les mêmes enjeux, l'outil en déduit votre réserve.</p><button data-a="planb-creer">Décrire mon plan B</button>`}
+  </details>`;
+  }
+  var phrase = (c) => echapper(direCondition(calcul?.espace.enjeux ?? [], c));
   function contreparties() {
     const p = etat.projet;
     const e = calcul.espace;
@@ -5338,12 +5923,12 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     return `
   <h2>${n === 0 ? "Vous ne savez encore rien de ses priorités" : net ? `Il semble tenir surtout à : ${echapper(e.enjeux[k].libelle.toLowerCase())}` : "Aucune priorité ne se détache encore"}</h2>
   <p class="note">${n === 0 ? "Point de départ : chaque enjeu compte autant. Indiquez l'offre qu'il préfère, celle qu'il écarte ou sa contre-offre : l'estimation se resserre." : `Estimation après ${n} ${n > 1 ? "réactions" : "réaction"}. La barre couvre 80 % des hypothèses plausibles.`}</p>
-  <div class="poids" role="table" aria-label="Priorités estimées de l'autre">${e.enjeux.map((j, i) => `<div role="row"><span role="cell">${echapper(j.libelle)}</span><div class="piste" aria-hidden="true"><i class="naif" style="left:${100 / e.n / max}%"></i><i class="barre" style="left:${100 * c.bas[i] / max}%;width:${100 * (c.haut[i] - c.bas[i]) / max}%"></i><i class="point" style="left:${100 * c.moyenne[i] / max}%"></i></div><b role="cell">${nb(100 * c.moyenne[i])} %<small>${nb(100 * c.bas[i])} à ${nb(100 * c.haut[i])}</small></b></div>`).join("")}</div>
+  <div class="poids" role="table" aria-label="Priorités estimées de l'autre">${e.enjeux.map((j, i) => `<div role="row"><span role="cell">${echapper(j.libelle)}</span><div class="piste" aria-hidden="true"><i class="naif" style="left:${100 / e.n / max}%"></i><i class="barre" style="left:${100 * c.bas[i] / max}%;width:${100 * (c.haut[i] - c.bas[i]) / max}%"></i><i class="point" style="left:${100 * c.moyenne[i] / max}%"></i></div><b role="cell">${nb2(100 * c.moyenne[i])} %<small>${nb2(100 * c.bas[i])} à ${nb2(100 * c.haut[i])}</small></b></div>`).join("")}</div>
   <p class="note">Trait gris : priorités égales, l'hypothèse sans information.</p>
   ${contradiction()}
   ${n >= 2 && !calcul.coherence?.contredit ? `<p class="${c.evidence < SEUIL_HASARD ? "alerte" : "note"}">${c.evidence < SEUIL_HASARD ? "Ses réactions ne s'expliquent pas mieux que le hasard. Fiez-vous peu à cette estimation et posez-lui la question." : c.evidence > 4 ? "Ses réactions vont dans le même sens. Cela n'exclut pas qu'il joue un rôle." : "Ses réactions sont compatibles entre elles, sans plus."}</p>` : ""}
   <h3>Sa limite</h3>
-  <p class="note">${c.limite.informee ? `Il refuserait sans doute sous ${nb(c.limite.milieu)} sur 100 (de ${nb(c.limite.bas)} à ${nb(c.limite.haut)}).` : "Inconnue. La zone orange de la carte est une hypothèse large, tant qu'il n'a pas répondu « aucune ne convient »."}</p>
+  <p class="note">${c.limite.informee ? `Il refuserait sans doute sous ${nb2(c.limite.milieu)} sur 100 (de ${nb2(c.limite.bas)} à ${nb2(c.limite.haut)}).` : "Inconnue. La zone orange de la carte est une hypothèse large, tant qu'il n'a pas répondu « aucune ne convient »."}</p>
   ${n ? `<h3>Ses réactions</h3><ul class="liste">${p.tours.map((t, i) => `<li><span>Série ${i + 1} : ${echapper([t.preferee != null ? `préfère ${LETTRES[t.preferee]}` : "", t.ecartee != null ? `écarte ${LETTRES[t.ecartee]}` : "", t.aucune ? "aucune ne convient" : "", t.demande ? `demande ${e.enjeux.map((j) => ecrire(j, t.demande[j.id])).join(", ")}` : ""].filter(Boolean).join(", "))}</span><button class="lien" data-a="oter-serie" data-i="${i}">Retirer</button></li>`).join("")}</ul>` : ""}`;
   }
   function contradiction() {
@@ -5381,17 +5966,17 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     const groupe = (g, t) => `<h3>${t}</h3><div class="minis">${l.filter((p) => p.groupe === g).map(mini).join("")}</div>`;
     return `
   <h2>Utile face à quelqu'un de sincère, nuisible face à un menteur</h2>
-  <p class="alerte">Simulations, pas de vraies négociations : ${nb(R.nb)} négociations fictives par profil.</p>
+  <p class="alerte">Simulations, pas de vraies négociations : ${nb2(R.nb)} négociations fictives par profil.</p>
   <p>Avec un interlocuteur sincère, l'erreur sur ses priorités passe de ${n1(v.naif)} points (hypothèse naïve) à ${n1(e(v, 1).erreur)} après une réaction, ${n1(e(v, 2).erreur)} après deux, ${n1(e(v, 3).erreur)} après trois et ${n1(e(v, 5).erreur)} après cinq. À valeur égale pour vous, l'accord proposé vaut alors ${n1(e(v, 5).gain)} points de plus pour lui, sur ${n1(v.possible)} possibles.</p>
   <p>Si tout compte presque autant pour lui, l'outil n'apporte presque rien : erreur de ${n1(e(pr, 2).erreur)} après deux réactions et ${n1(e(pr, 5).erreur)} après cinq, contre ${n1(pr.naif)} pour l'hypothèse naïve.</p>
   <p>S'il joue de fausses priorités avec constance, l'outil le croit : erreur de ${n1(e(m, 5).erreur)} points, pire que de ne rien estimer. S'il ment pareil dans ses demandes, rien ne le détecte.</p>
-  <p>Noter ses contre-offres aide : après deux tours, l'erreur passe de ${n1(e(v, 2).erreur)} à ${n1(e(vc, 2).erreur)} avec quelqu'un de sincère. S'il ne ment que dans ses choix, la contradiction est signalée dans ${nb(100 * e(d, 5).contredit)} % des cas après cinq tours, contre ${nb(100 * e(vc, 5).contredit)} % de fausses alertes.</p>
+  <p>Noter ses contre-offres aide : après deux tours, l'erreur passe de ${n1(e(v, 2).erreur)} à ${n1(e(vc, 2).erreur)} avec quelqu'un de sincère. S'il ne ment que dans ses choix, la contradiction est signalée dans ${nb2(100 * e(d, 5).contredit)} % des cas après cinq tours, contre ${nb2(100 * e(vc, 5).contredit)} % de fausses alertes.</p>
   <p class="note legende"><i class="t-lui"></i>PARETO, de 0 à 5 réactions <i class="t-ref"></i>Priorités égales. Erreur moyenne par enjeu, en points sur 100 : plus bas, mieux c'est.</p>
   ${groupe("sincere", "Il répond sincèrement")}
   ${groupe("hypothese", "Le modèle se trompe sur lui")}
   ${groupe("trompeur", "Il hésite ou trompe")}
   <h3>Ce que vos offres disent de vous</h3>
-  <p>Des offres équivalentes trahissent vos priorités à qui sait qu'elles le sont. Dans le pire cas simulé (il connaît aussi vos bornes), il trouve votre priorité n° 1 dans ${nb(100 * att.tours[0].premier)} % des cas après une série, ${nb(100 * att.tours[1].premier)} % après deux. L'écran client ne dit donc jamais que les offres se valent.</p>
+  <p>Des offres équivalentes trahissent vos priorités à qui sait qu'elles le sont. Dans le pire cas simulé (il connaît aussi vos bornes), il trouve votre priorité n° 1 dans ${nb2(100 * att.tours[0].premier)} % des cas après une série, ${nb2(100 * att.tours[1].premier)} % après deux. L'écran client ne dit donc jamais que les offres se valent.</p>
   <h3>Ce que l'outil suppose</h3>
   <ul class="puce"><li>Chaque enjeu compte séparément : pas d'effet croisé, sauf vos contreparties.</li><li>L'autre voit chaque enjeu à l'inverse de vous, sauf si vous indiquez le contraire.</li><li>Sa satisfaction progresse régulièrement entre vos deux bornes.</li><li>La frontière dépend de ses priorités estimées : elle bouge à chaque réaction.</li></ul>`;
   }
@@ -5402,20 +5987,21 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     let n = 0;
     for (let k = 0; k < e.nb; k++) if (e.x[k] >= r) n++;
     const nd = f.filter((k) => e.x[k] >= r).length;
-    return `<b>${nb(n)}</b> accords possibles, <b>${nb(nd)}</b> non dominés sur la frontière`;
+    return `<b>${nb2(n)}</b> accords possibles, <b>${nb2(nd)}</b> non dominés sur la frontière`;
   }
 
   // src/ui/rdv.ts
-  function ouvrirRdv(titre, enjeux2, offres2, fin) {
-    const f = ficheClient(titre, enjeux2, offres2);
+  function ouvrirRdv(titre, enjeux2, offres2, langue2, fin) {
+    const f = ficheClient(titre, enjeux2, offres2, langue2);
+    const m = mots(langue2);
     const prive = [...document.body.childNodes];
     const titrePage = document.title;
     const haut = scrollY;
     let choix2 = null;
     const r = document.createElement("div");
     r.id = "rdv";
-    r.innerHTML = `<header><h1>${echapper(f.titre)}</h1><p>${f.offres.length > 1 ? "Plusieurs formules possibles. Laquelle vous convient le mieux ?" : "Notre proposition."}</p></header>
-  <main>${f.offres.map((o, i) => `<button data-k="${i}" aria-pressed="false"><h2>Formule ${o.lettre}</h2><span>${echapper(o.accroche)}</span>${o.lignes.map((l) => `<div><i>${echapper(l.libelle)}</i><b>${echapper(l.valeur)}</b></div>`).join("")}</button>`).join("")}</main>
+    r.innerHTML = `<header><h1>${echapper(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p></header>
+  <main>${f.offres.map((o, i) => `<button data-k="${i}" aria-pressed="false"><h2>${m.formule} ${o.lettre}</h2><span>${echapper(o.accroche)}</span>${o.lignes.map((l) => `<div><i>${echapper(l.libelle)}</i><b>${echapper(l.valeur)}</b></div>`).join("")}</button>`).join("")}</main>
   <footer><button id="quitter">Maintenir pour fermer</button></footer>`;
     r.querySelector("main").addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]");
@@ -5456,18 +6042,21 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     void document.documentElement.requestFullscreen?.().catch(() => {
     });
   }
-  var fichierClient = (titre, enjeux2, offres2) => pageClient(ficheClient(titre, enjeux2, offres2));
-  function texteClient(titre, enjeux2, offres2) {
-    const f = ficheClient(titre, enjeux2, offres2);
-    return [f.titre, ...f.offres.map((o) => [`Formule ${o.lettre} (${o.accroche})`, ...o.lignes.map((l) => `- ${l.libelle} : ${l.valeur}`)].join("\n"))].join("\n\n");
+  var fichierClient = (titre, enjeux2, offres2, langue2) => pageClient(ficheClient(titre, enjeux2, offres2, langue2));
+  function texteClient(titre, enjeux2, offres2, langue2) {
+    const f = ficheClient(titre, enjeux2, offres2, langue2);
+    const s = langue2 === "en" ? ":" : " :";
+    return [f.titre, ...f.offres.map((o) => [`${mots(langue2).formule} ${o.lettre} (${o.accroche})`, ...o.lignes.map((l) => `- ${l.libelle}${s} ${l.valeur}`)].join("\n"))].join("\n\n");
   }
 
   // src/ui/main.ts
   var { etat: etat2 } = etat_exports;
-  var VUES = { offres, enjeux, autre, preuves };
+  var VUES = { offres, enjeux, autre, plan, preuves };
   function afficher() {
     document.body.dataset.onglet = etat2.onglet;
-    rendre($("#exemples"), Object.entries(EXEMPLES).map(([k, e]) => `<button data-a="exemple" data-v="${k}" aria-pressed="${etat2.exemple === k}">${e.nom}</button>`).join("") + `<button data-a="exemple" data-v="vierge" aria-pressed="${etat2.exemple === "vierge"}">Vierge</button>`);
+    document.body.toggleAttribute("data-vide", !etat2.projet.enjeux.length);
+    rendre($("#exemples"), Object.entries(EXEMPLES).map(([k, e]) => `<button data-a="exemple" data-v="${k}" aria-pressed="${etat2.exemple === k}">${e.nom}</button>`).join("") + `<button data-a="exemple" data-v="vierge" aria-pressed="${estDossier()}">Mon dossier</button>`);
+    rendre($("#dossiers"), mesDossiers());
     document.querySelectorAll("[data-a=onglet][role=tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === etat2.onglet)));
     $("#annuler").disabled = !peutAnnuler();
     rendre($("#compte"), compte());
@@ -5520,7 +6109,8 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     }
   }
   var nomFichier = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "negociation";
-  var pourClient = () => [etat2.projet.titre, calcul.espace.enjeux, etat2.lot];
+  var langue = () => etat2.projet.langue ?? "fr";
+  var pourClient = () => [etat2.projet.titre, calcul.espace.enjeux, etat2.lot, langue()];
   var num = (s) => s.trim() === "" ? NaN : Number(s.replace(/[\s\u00a0\u202f]/g, "").replace(",", "."));
   var nouvelId = () => {
     let i = 1;
@@ -5528,11 +6118,87 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     return `enjeu${i}`;
   };
   var nettoyer = (l, id) => l.filter((c) => !(id in c.si) && !(id in c.alors));
+  function ouvrir(f) {
+    try {
+      f();
+      onglet(calcul ? "offres" : "enjeux");
+    } catch (err) {
+      dire(err.message);
+    }
+  }
+  function ouvrirTexte(texte3, nom) {
+    if (!texte3.trimStart().startsWith("{")) {
+      charger("", { ...VIERGE, titre: nom, enjeux: lireTableau(texte3) });
+      return;
+    }
+    let v;
+    try {
+      v = JSON.parse(texte3);
+    } catch {
+      throw new Error("Ce fichier est illisible.");
+    }
+    if (estFichierDossier(v)) ouvrirDossier(lireDossier(v));
+    else charger("", depuisNego(texte3, nom));
+  }
   var CLICS = {
     onglet: (d) => onglet(d.v),
     exemple: (d) => {
+      const dernier = d.v === "vierge" && !estDossier() ? dossiers()[0] : void 0;
+      if (dernier) {
+        ouvrir(() => reprendreDossier(dernier.id));
+        return;
+      }
       charger(d.v);
       onglet(d.v === "vierge" ? "enjeux" : "offres");
+    },
+    nouveau: () => {
+      charger("vierge");
+      onglet("enjeux");
+    },
+    reprendre: (d) => ouvrir(() => reprendreDossier(d.v)),
+    effacer: (d) => {
+      supprimerDossier(d.v);
+      dire("Dossier supprimé.");
+    },
+    garder: () => {
+      garder();
+      dire("Ajouté à vos dossiers.");
+    },
+    modele: (d) => {
+      charger("", MODELES_METIER[d.v].projet);
+      dire("Modèle chargé : remplacez les montants par les vôtres.");
+      $("#panneau").scrollTop = 0;
+      scrollTo(0, 0);
+    },
+    langue: (d) => modifier((p) => {
+      if (d.v === "en") p.langue = "en";
+      else delete p.langue;
+    }, { garderLot: true }),
+    riposte: (d) => {
+      const r = ripostes2(etat2.reaction.demande).liste[d.i];
+      if (r) void copier(`D'accord sur vos demandes, à une condition : ${r.demandes.map(direMouvement).join(", et ")}.`, "Phrase copiée.");
+    },
+    "aller-planb": () => {
+      onglet("enjeux");
+      const z = $("#planb");
+      z.open = true;
+      z.scrollIntoView({ block: "center" });
+    },
+    "planb-creer": () => modifier((p) => {
+      p.planB = plancher() ?? etat2.lot[0];
+    }, { garderLot: true }),
+    "planb-oter": () => modifier((p) => {
+      delete p.planB;
+    }, { garderLot: true }),
+    "planb-reserve": (d) => modifier((p) => {
+      p.reserve = Number(d.v);
+      p.cible = Math.max(p.cible, p.reserve);
+    }),
+    preparation: () => void enregistrer(`${nomFichier(etat2.projet.titre)}-preparation-confidentielle.html`, pageFiche(preparation(), (/* @__PURE__ */ new Date()).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })), "text/html"),
+    enregistrer: () => void enregistrer(`${nomFichier(etat2.projet.titre)}-confidentiel.pareto.json`, dossier(), "application/json"),
+    tableur: () => {
+      if (etat2.projet.enjeux.length) void enregistrer(`${nomFichier(etat2.projet.titre)}-enjeux.csv`, ecrireTableau(etat2.projet.enjeux), "text/csv");
+      else dire("Ajoutez d'abord un enjeu.");
     },
     annuler: () => annuler(),
     case: (d) => {
@@ -5573,14 +6239,20 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     }, { garderLot: true }),
     rdv: () => {
       const [titre, enjeux2, lot] = pourClient();
-      ouvrirRdv(titre, enjeux2, lot, (k) => {
+      ouvrirRdv(titre, enjeux2, lot, langue(), (k) => {
         if (k != null) reagir({ ...etat2.reaction, preferee: k, ecartee: etat2.reaction.ecartee === k ? void 0 : etat2.reaction.ecartee });
         prevenir();
       });
     },
     fiche: () => void enregistrer(`${nomFichier(etat2.projet.titre)}-client.html`, fichierClient(...pourClient()), "text/html"),
     copier: () => void copier(texteClient(...pourClient()), "Texte client copié."),
-    mandat: () => void enregistrer(`${nomFichier(etat2.projet.titre)}-confidentiel.nego.json`, mandat(), "application/json"),
+    mandat: () => {
+      if (!calcul) {
+        dire(blocage ?? "Complétez les enjeux.");
+        return;
+      }
+      void enregistrer(`${nomFichier(etat2.projet.titre)}-confidentiel.nego.json`, mandat(), "application/json");
+    },
     importer: () => $("#fichier").click(),
     // Enjeux
     role: (d) => modifier((p) => {
@@ -5644,6 +6316,10 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
   document.addEventListener("input", (ev) => {
     const e = ev.target;
     const v = Number(e.value);
+    if (e.dataset.a === "tableau" && ev.inputType === "insertFromPaste") {
+      e.blur();
+      return;
+    }
     if (e.type !== "range") return;
     e.style.setProperty("--p", `${100 * (v - Number(e.min)) / (Number(e.max) - Number(e.min))}%`);
     if (e.dataset.a === "demande-valeur") reglerDemande(Number(e.dataset.i), v, true);
@@ -5695,14 +6371,25 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
         e.value = "";
         if (!f) break;
         if (f.size > 2e6) {
-          dire("Fichier trop lourd pour un mandat.");
+          dire("Fichier trop lourd pour une négociation.");
           break;
         }
-        void f.text().then((t) => {
-          charger("import", depuisNego(t, f.name.replace(/(-confidentiel)?\.(nego\.)?json$/i, "")));
-          onglet("offres");
-          dire("Négociation importée.");
-        }).catch((err) => dire(err.message));
+        void f.text().then((t) => ouvrir(() => {
+          ouvrirTexte(t, f.name.replace(/(-confidentiel|-enjeux)?(\.nego|\.pareto)?\.\w+$/i, "").slice(0, 90));
+          dire("Négociation ouverte.");
+        }));
+        break;
+      }
+      case "planb":
+        modifier((p) => {
+          p.planB = { ...p.planB, [p.enjeux[d.i].id]: calcul.espace.niveaux[d.i][Number(e.value)] };
+        }, { garderLot: true });
+        break;
+      case "tableau": {
+        const texte3 = e.value;
+        if (texte3.trim()) ouvrir(() => {
+          charger("", { ...VIERGE, enjeux: lireTableau(texte3) });
+        });
       }
     }
   });

@@ -30,7 +30,8 @@ const lettres = (p: Page) => p.locator(".pastille").count();
 const onglet = (p: Page, v: string) => p.click(`[role=tab][data-v=${v}]`);
 const pasDeDebord = async (p: Page) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "débordement horizontal");
 const telecharge = async (p: Page, a: string) => {
-  const [d] = await Promise.all([p.waitForEvent("download"), p.click(`#panneau [data-a=${a}]`)]);
+  if (["mandat", "enregistrer", "tableur"].includes(a)) await p.click("#menu summary");
+  const [d] = await Promise.all([p.waitForEvent("download"), p.click("mandat enregistrer tableur".split(" ").includes(a) ? `#menu [data-a=${a}]` : `#panneau [data-a=${a}]`)]);
   const f = join(dossier, d.suggestedFilename());
   await d.saveAs(f);
   return { nom: d.suggestedFilename(), texte: readFileSync(f, "utf8"), f };
@@ -143,7 +144,7 @@ essai("fichiers : client sans fuite, mandat conforme, réimport identique", [144
   assert.deepEqual(verifier(d), []);
   assert.equal(d.coups.length, 3);
   await p.setInputFiles("#fichier", m.f);
-  await p.waitForFunction(() => document.querySelector("#toast")?.textContent?.includes("importée"));
+  await p.waitForFunction(() => document.querySelector("#toast")?.textContent?.includes("ouverte"));
   assert.equal(await lettres(p), 3);
   const casse = join(dossier, "casse.json");
   writeFileSync(casse, "{\"schema\":\"nego/9\"}");
@@ -193,7 +194,7 @@ essai("pire cas : textes très longs, HTML hostile, petit écran, tous les ongle
   await p.locator("#e-paiement-o0").blur();
   await p.fill("#e-prix-ideal", "1 250 000,5");
   await p.locator("#e-prix-ideal").blur();
-  for (const v of ["offres", "enjeux", "autre", "preuves"]) { await onglet(p, v); await pasDeDebord(p); }
+  for (const v of ["offres", "enjeux", "autre", "plan", "preuves"]) { await onglet(p, v); await pasDeDebord(p); }
   assert.equal(await p.locator("#app img").count(), 0);
   await onglet(p, "offres");
   assert.equal(await lettres(p), 3);
@@ -221,4 +222,71 @@ essai("clavier : curseur, retour à l'état après rechargement", [1440, 900], a
   await p.reload();
   await p.waitForSelector("table.offres");
   assert.match(await p.locator("#calque").innerHTML(), /Visé 69/);
+});
+
+essai("modèle métier, plan B, réserve déduite, fiche de préparation", [1440, 900], async (p) => {
+  await p.click("[data-a=exemple][data-v=vierge]");
+  assert.equal(await p.locator(".modeles button").count(), 8);
+  await p.click("[data-a=modele][data-v=achat]");
+  await p.click("#planb summary");
+  await p.click("[data-a=planb-creer]");
+  await p.selectOption("#pb-0", { index: 0 });
+  const v = await p.getAttribute("[data-a=planb-reserve]", "data-v");
+  await p.click("[data-a=planb-reserve]");
+  assert.equal(await p.inputValue("#reserve"), v);
+  await onglet(p, "plan");
+  assert.ok(await p.locator(".paliers li").count() >= 2);
+  const f = await telecharge(p, "preparation");
+  assert.match(f.nom, /confidentielle/);
+  assert.ok(!f.texte.includes("<script") && f.texte.includes(`<b>${v}</b>`));
+});
+
+essai("coller un tableau : les offres arrivent aussitôt ; il ressort en CSV", [390, 844], async (p) => {
+  await p.click("[data-a=exemple][data-v=vierge]");
+  await p.fill("#tableau", "Prix ; € ; 18 ; 23 ; 9 ; 0,5\nLivraison ; jours ; 7 ; 21 ; 6 ; 2\nGarantie ; ; ; ; 4 ; ; 3 ans | 2 ans | 1 an");
+  await p.locator("#tableau").blur();
+  await p.waitForSelector("table.offres");
+  assert.equal(await lettres(p), 3);
+  const f = await telecharge(p, "tableur");
+  assert.match(f.texte, /Prix;€;18;23;9;0,5/);
+  await p.click("[data-a=exemple][data-v=saas]");
+  await p.setInputFiles("#fichier", f.f);
+  await p.waitForFunction(() => document.querySelectorAll("table.offres tbody tr").length === 3);
+}, true);
+
+essai("dossiers : gardés, retrouvés après rechargement, enregistrés, rouverts, supprimés", [1440, 900], async (p) => {
+  await p.click("[data-a=prefere][data-k='1']");
+  await p.click("[data-a=suite]");
+  await p.click("#menu summary");
+  await p.click("[data-a=garder]");
+  const f = await telecharge(p, "enregistrer");
+  await p.click("[data-a=exemple][data-v=recrutement]");
+  await p.reload();
+  await p.waitForSelector("table.offres");
+  await p.click("[data-a=exemple][data-v=vierge]"); // « Mon dossier » rouvre le dernier
+  assert.match(await p.locator("#panneau h2").innerText(), /Série 2/);
+  await p.click("#menu summary");
+  await p.click("[data-a=effacer]");
+  await p.click("#menu summary");
+  assert.equal(await p.locator("[data-a=reprendre]").count(), 0);
+  await p.keyboard.press("Escape");
+  await p.setInputFiles("#fichier", f.f);
+  await p.waitForFunction(() => /Série 2/.test(document.querySelector("#panneau h2")?.textContent ?? ""));
+});
+
+essai("sa contre-offre appelle une condition, prête à copier", [390, 844], async (p) => {
+  await p.click("[data-a=demande]");
+  for (const [i, v] of [[0, "0"], [1, "0"]] as const) await p.locator(`#demande-${i}`).fill(v);
+  const l = p.locator(".demande .liste li");
+  assert.ok(await l.count() >= 1);
+  assert.match(await l.first().innerText(), /→/);
+  await pasDeDebord(p);
+}, true);
+
+essai("client anglophone : page en anglais", [1440, 900], async (p) => {
+  await p.click("[data-a=langue][data-v=en]");
+  const f = await telecharge(p, "fiche");
+  assert.match(f.texte, /<html lang="en">/);
+  await p.click("[data-a=rdv]");
+  assert.match(await p.locator("#rdv").innerText(), /Which one suits you best/);
 });

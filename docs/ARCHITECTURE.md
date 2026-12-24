@@ -32,12 +32,16 @@ Le moteur ignore l'interface et le langage courant. Il ne reçoit que du nego/1.
 | `moteur/inference.ts` | nuage de 8 000 hypothèses sur l'autre, repondéré à chaque réaction |
 | `moteur/contre.ts` | lecture d'une contre-offre, comparaison entre ses choix et ses demandes |
 | `moteur/offres.ts` | choix du trio d'offres |
+| `moteur/plan.ts` | barème des gestes, paliers de concession, ripostes à une contre-offre |
 | `moteur/nego.ts` | contrôle d'un fichier importé, arrondi des poids |
 | `moteur/client.ts` | écran et fichier client. N'importe que des types : la réserve et les poids n'y entrent pas |
 | `projet.ts` | ce que la personne saisit, et sa conversion en nego/1 dans les deux sens |
+| `modeles.ts`, `tableur.ts` | points de départ par métier ; enjeux ↔ tableau CSV, cellules désamorcées |
+| `dossier.ts` | fichier complet `pareto/dossier-1`, relu champ par champ |
+| `fiche.ts` | fiche de préparation confidentielle, sans script |
 | `ui/etat.ts` | état, calculs, annulation, sauvegarde locale |
 | `ui/carte.ts` | la carte : nuage sur canevas, repères et poignées en SVG |
-| `ui/panneaux.ts` | les quatre sections, en fonctions qui renvoient du HTML |
+| `ui/panneaux.ts` | les cinq sections, en fonctions qui renvoient du HTML |
 | `ui/rdv.ts` | mode rendez-vous : remplace le contenu de la page, ne le masque pas |
 | `ui/dom.ts` | mise à jour du document par comparaison, sans toucher au champ en cours de saisie |
 
@@ -82,3 +86,9 @@ Une page qui intègre PARETO peut fournir `globalThis.paretoHote.enregistrer(nom
 | `tests/build.test.mjs` | `dist/` à jour, autonome, complet, sans donnée personnelle |
 | `tests/e2e/app.spec.mjs` | ouverture hors ligne, largeur, parcours décrits dans `build.config.json`, bureau et mobile |
 | `tests/e2e/parcours.spec.ts` | mode rendez-vous, fichiers, gestes, cas limites |
+
+## Le plan de concessions
+
+`paliers` part de l'accord visé et descend vers la réserve en trois étapes : 50 %, 80 % puis 100 % de l'écart. À chaque palier, il choisit parmi les accords permis celui qui est estimé le meilleur pour l'autre en changeant peu de choses, sous une contrainte : aucun enjeu ne revient en arrière. Sans elle, le plan reprenait parfois une concession déjà faite, ce qu'aucun négociateur ne peut défendre. Les proportions sont un choix de conception.
+
+`ripostes` cherche, à partir d'une contre-offre, les plus petits changements qui la ramènent au niveau visé, ou à défaut au-dessus de la réserve.

@@ -12,6 +12,8 @@ test("README, RESULTATS.md et exemples : chaque chiffre vient de resultats.json"
 
 test("les résultats sont annoncés comme des simulations partout où ils apparaissent", () => {
   assert.match(readFileSync(new URL("README.md", racine), "utf8"), /Simulations, pas de vraies négociations/);
+  assert.match(readFileSync(new URL("docs/METHODE.md", racine), "utf8"), /Simulations, pas de vraies négociations/);
+  assert.match(readFileSync(new URL("docs/METHOD.en.md", racine), "utf8"), /Simulations, not real negotiations/);
   assert.match(readFileSync(new URL("README.en.md", racine), "utf8"), /Simulations, not real negotiations/);
   assert.match(readFileSync(new URL("simulation/RESULTATS.md", racine), "utf8"), /Simulations, pas de vraies négociations/);
 });

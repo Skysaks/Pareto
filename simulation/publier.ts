@@ -162,9 +162,11 @@ const lecture = (en: boolean) => en
   ? `With a 4-point spread, one set reveals little: the error stays close to naive, even though the top priority is found ${pc(a4.tours[0].premier, en)} of the time against 20% by chance. Two sets are almost enough to reveal everything.`
   : `Avec 4 points d'écart, une série en dit peu : l'erreur reste proche du naïf, même si la priorité n° 1 est trouvée ${pc(a4.tours[0].premier, en)} du temps, contre 20 % au hasard. Deux séries suffisent presque à tout révéler.`;
 
-for (const [fichier, en] of [["README.md", false], ["README.en.md", true]] as const) {
+// Les tableaux complets vivent dans docs/ ; les README n'en gardent que la lecture, bonne et mauvaise.
+for (const [fichier, en, complet] of [["docs/METHODE.md", false, true], ["docs/METHOD.en.md", true, true], ["README.md", false, false], ["README.en.md", true, false]] as const) {
   let t = readFileSync(url(fichier), "utf8");
   const pose = (nom: string, v: string) => {
+    if (!complet && nom !== "marche" && nom !== "echecs") return;
     const re = new RegExp(`(<!-- ${nom} -->)[\\s\\S]*?(<!-- /${nom} -->)`);
     if (!re.test(t)) throw new Error(`${fichier} : repère ${nom} absent`);
     t = t.replace(re, (_, a, b) => `${a}\n${v}\n${b}`);

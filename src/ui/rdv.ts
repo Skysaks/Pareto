@@ -1,11 +1,12 @@
-import { echapper as x, ficheClient, pageClient, type Enjeu, type FicheClient, type Termes } from "../moteur/index.ts";
+import { echapper as x, ficheClient, mots, pageClient, type Enjeu, type FicheClient, type Langue, type Termes } from "../moteur/index.ts";
 
 /**
  * Mode rendez-vous. L'application privée est retirée de la page, pas masquée :
  * rien de confidentiel ne reste dans le document pendant qu'on montre l'écran.
  */
-export function ouvrirRdv(titre: string, enjeux: Enjeu[], offres: Termes[], fin: (choix: number | null) => void): void {
-  const f: FicheClient = ficheClient(titre, enjeux, offres);
+export function ouvrirRdv(titre: string, enjeux: Enjeu[], offres: Termes[], langue: Langue, fin: (choix: number | null) => void): void {
+  const f: FicheClient = ficheClient(titre, enjeux, offres, langue);
+  const m = mots(langue);
   const prive = [...document.body.childNodes];
   const titrePage = document.title;
   const haut = scrollY;
@@ -13,8 +14,8 @@ export function ouvrirRdv(titre: string, enjeux: Enjeu[], offres: Termes[], fin:
 
   const r = document.createElement("div");
   r.id = "rdv";
-  r.innerHTML = `<header><h1>${x(f.titre)}</h1><p>${f.offres.length > 1 ? "Plusieurs formules possibles. Laquelle vous convient le mieux ?" : "Notre proposition."}</p></header>
-  <main>${f.offres.map((o, i) => `<button data-k="${i}" aria-pressed="false"><h2>Formule ${o.lettre}</h2><span>${x(o.accroche)}</span>${o.lignes.map((l) => `<div><i>${x(l.libelle)}</i><b>${x(l.valeur)}</b></div>`).join("")}</button>`).join("")}</main>
+  r.innerHTML = `<header><h1>${x(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p></header>
+  <main>${f.offres.map((o, i) => `<button data-k="${i}" aria-pressed="false"><h2>${m.formule} ${o.lettre}</h2><span>${x(o.accroche)}</span>${o.lignes.map((l) => `<div><i>${x(l.libelle)}</i><b>${x(l.valeur)}</b></div>`).join("")}</button>`).join("")}</main>
   <footer><button id="quitter">Maintenir pour fermer</button></footer>`;
   r.querySelector("main")!.addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLElement>("[data-k]");
@@ -48,8 +49,9 @@ export function ouvrirRdv(titre: string, enjeux: Enjeu[], offres: Termes[], fin:
   void document.documentElement.requestFullscreen?.().catch(() => {});
 }
 
-export const fichierClient = (titre: string, enjeux: Enjeu[], offres: Termes[]) => pageClient(ficheClient(titre, enjeux, offres));
-export function texteClient(titre: string, enjeux: Enjeu[], offres: Termes[]): string {
-  const f = ficheClient(titre, enjeux, offres);
-  return [f.titre, ...f.offres.map((o) => [`Formule ${o.lettre} (${o.accroche})`, ...o.lignes.map((l) => `- ${l.libelle} : ${l.valeur}`)].join("\n"))].join("\n\n");
+export const fichierClient = (titre: string, enjeux: Enjeu[], offres: Termes[], langue: Langue) => pageClient(ficheClient(titre, enjeux, offres, langue));
+export function texteClient(titre: string, enjeux: Enjeu[], offres: Termes[], langue: Langue): string {
+  const f = ficheClient(titre, enjeux, offres, langue);
+  const s = langue === "en" ? ":" : " :";
+  return [f.titre, ...f.offres.map((o) => [`${mots(langue).formule} ${o.lettre} (${o.accroche})`, ...o.lignes.map((l) => `- ${l.libelle}${s} ${l.valeur}`)].join("\n"))].join("\n\n");
 }

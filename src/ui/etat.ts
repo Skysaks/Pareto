@@ -1,12 +1,17 @@
 import { EXEMPLES } from "../exemples.ts";
 import { MOI, defaut, versNego, type Projet, type Tour } from "../projet.ts";
 import * as M from "../moteur/index.ts";
+import { ecrireDossier, lireDossier, SCHEMA, type Dossier } from "../dossier.ts";
+import { questions, type Preparation } from "../fiche.ts";
 
 const CLE = "pareto/v1";
+const CLE_DOSSIERS = "pareto/dossiers";
+const MAX_DOSSIERS = 40;
 const HISTORIQUE = 60;
 
-export type Onglet = "offres" | "enjeux" | "autre" | "preuves";
+export type Onglet = "offres" | "enjeux" | "autre" | "plan" | "preuves";
 export interface Etat {
+  /** Exemple ouvert, ou identifiant du dossier de la personne. */
   exemple: string;
   projet: Projet;
   /** Les trois offres affichées, dans un ordre neutre. */
@@ -50,7 +55,44 @@ function memoriser(): void {
   if (derniere) { passe.push(derniere); if (passe.length > HISTORIQUE) passe.shift(); }
   derniere = p;
   try { localStorage.setItem(CLE, p); } catch { /* stockage refusé : l'outil marche sans */ }
+  ranger();
 }
+
+// --- Dossiers : tout ce qui n'est pas un exemple se garde tout seul, dans ce navigateur. ---
+interface Fiche { id: string; titre: string; date: string; dossier: string }
+export function dossiers(): Fiche[] {
+  try {
+    const l = JSON.parse(localStorage.getItem(CLE_DOSSIERS) ?? "[]") as Fiche[];
+    return Array.isArray(l) ? l.filter((d) => typeof d?.id === "string" && typeof d.titre === "string" && typeof d.dossier === "string") : [];
+  } catch { return []; }
+}
+const poser = (l: Fiche[]) => { try { localStorage.setItem(CLE_DOSSIERS, JSON.stringify(l.slice(0, MAX_DOSSIERS))); } catch { /* stockage refusé ou plein */ } };
+export const estDossier = () => /^d-/.test(etat.exemple);
+const nouveauDossier = () => `d-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+function ranger(): void {
+  if (!estDossier() || !etat.projet.enjeux.length) return;
+  const reste = dossiers().filter((d) => d.id !== etat.exemple);
+  poser([{ id: etat.exemple, titre: etat.projet.titre, date: new Date().toISOString(), dossier: dossier() }, ...reste]);
+}
+export const dossier = () => ecrireDossier({ projet: etat.projet, lot: etat.lot, reaction: etat.reaction });
+export function ouvrirDossier(d: Dossier, id = nouveauDossier()): void {
+  appliquer({ exemple: id, ...d });
+  if (!etat.lot.length) calculer();
+  memoriser();
+  prevenir();
+}
+export function reprendreDossier(id: string): void {
+  const d = dossiers().find((q) => q.id === id);
+  if (d) ouvrirDossier(lireDossier(JSON.parse(d.dossier)), id);
+}
+export function supprimerDossier(id: string): void {
+  poser(dossiers().filter((d) => d.id !== id));
+  if (etat.exemple === id) charger("saas"); else prevenir();
+}
+export const estFichierDossier = (v: unknown) => typeof v === "object" && v !== null && (v as { schema?: unknown }).schema === SCHEMA;
+/** Un exemple modifié devient un dossier à soi. */
+export function garder(): void { etat.exemple = nouveauDossier(); derniere = ""; memoriser(); prevenir(); }
+
 function appliquer(p: Photo): void {
   Object.assign(etat, p, { ajuste: null });
   calculer({ garderLot: true });
@@ -131,13 +173,14 @@ export function modifier(f: (p: Projet) => void, { direct = false, garderLot = f
 export const terminerGeste = () => { cancelAnimationFrame(attente); calculer(); memoriser(); prevenir(); };
 
 export function charger(k: string, projet?: Projet): void {
-  etat.exemple = k;
-  modifier((p) => Object.assign(p, structuredClone(projet ?? EXEMPLES[k]?.projet ?? VIERGE)));
+  etat.exemple = projet || !EXEMPLES[k] ? nouveauDossier() : k;
+  etat.projet = structuredClone(projet ?? EXEMPLES[k]?.projet ?? VIERGE); // remplacé, pas fusionné : rien ne reste du précédent
+  modifier(() => {});
 }
 export const VIERGE: Projet = { titre: "Ma négociation", devise: "EUR", role: "vendeur", enjeux: [], reserve: 35, cible: 64, ecart: 4, contreparties: [], tours: [] };
 
 /** Un changement d'enjeux rend les réactions passées inutilisables. */
-export const restructurer = (f: (p: Projet) => void) => modifier((p) => { f(p); p.tours = []; delete p.croire; });
+export const restructurer = (f: (p: Projet) => void) => modifier((p) => { f(p); p.tours = []; delete p.croire; delete p.planB; });
 
 export function reagir(r: Etat["reaction"]): void { etat.reaction = r; memoriser(); prevenir(); }
 
@@ -194,4 +237,54 @@ export function valeurs(t: M.Termes): { moi: number; autre: number; bas: number;
 export function mandat(): string {
   const c = calcul!.croyance;
   return JSON.stringify(versNego(etat.projet, { estimation: { poids: c.moyenne, reserve: c.limite.milieu }, niveaux: calcul!.espace.niveaux }), null, 2) + "\n";
+}
+
+// --- Préparation ---
+/** Accord le plus équilibré parmi ceux qui valent juste la réserve : il la rend concrète. */
+export function plancher(): M.Termes | null {
+  const { espace: e } = calcul!;
+  const r = etat.projet.reserve;
+  let mieux = -1;
+  let note = Infinity;
+  for (let k = 0; k < e.nb; k++) {
+    if (e.x[k] < r || e.x[k] > r + 2) continue;
+    let s = 0;
+    for (let i = 0; i < e.n; i++) s += (e.uMoi[i][e.idx[k * e.n + i]] - r) ** 2;
+    if (s < note) { note = s; mieux = k; }
+  }
+  return mieux < 0 ? null : M.termesDe(e, mieux);
+}
+/** Mon plan B, ramené sur les valeurs envisagées. Null tant qu'il n'est pas renseigné. */
+export function planB(): { termes: M.Termes; valeur: number } | null {
+  const { espace: e } = calcul!;
+  const t = etat.projet.planB;
+  if (!t || e.enjeux.some((j, i) => !e.niveaux[i].includes(t[j.id]))) return null;
+  return { termes: t, valeur: M.valeurTotale(e.enjeux, e.nego.positions[MOI], t) };
+}
+export const paliers = () => M.paliers(calcul!.espace, calcul!.y, etat.projet.cible, etat.projet.reserve);
+/** Ripostes à sa demande : au niveau visé si possible, sinon au-dessus de la réserve. */
+export function ripostes(d: M.Termes): { seuil: number; liste: M.Riposte[] } {
+  const { espace: e, y } = calcul!;
+  const p = etat.projet;
+  for (const seuil of [p.cible - p.ecart / 2, (p.cible + p.reserve) / 2, p.reserve]) {
+    const liste = M.ripostes(e, d, y, seuil);
+    if (liste.some((r) => r.demandes.length < 3)) return { seuil, liste: liste.filter((r) => r.demandes.length < 3) };
+  }
+  return { seuil: p.reserve, liste: M.ripostes(e, d, y, p.reserve) };
+}
+export function preparation(): Preparation {
+  const { espace: e, croyance: c } = calcul!;
+  const p = etat.projet;
+  const total = p.enjeux.reduce((s, q) => s + q.priorite, 0) || 1;
+  return {
+    titre: p.titre, role: p.role, enjeux: e.enjeux, reserve: p.reserve, cible: p.cible, plancher: plancher(), planB: planB(), contreparties: p.contreparties,
+    lignes: e.enjeux.map((j, i) => {
+      const u = e.uMoi[i];
+      const v = (q: number) => M.ecrire(j, e.niveaux[i][u.indexOf(q)]);
+      return { vise: v(Math.max(...u)), limite: v(Math.min(...u)), poids: (100 * p.enjeux[i].priorite) / total };
+    }),
+    offres: etat.lot.map((t) => ({ termes: t, moi: valeurs(t).moi })), paliers: paliers(), bareme: M.bareme(e),
+    questions: questions(e.enjeux, c.haut.map((h, i) => h - c.bas[i]), p.tours.length > 0),
+    lui: p.tours.length ? e.enjeux.map((j, i) => ({ libelle: j.libelle, milieu: 100 * c.moyenne[i], bas: 100 * c.bas[i], haut: 100 * c.haut[i] })).sort((a, b) => b.milieu - a.milieu) : [],
+  };
 }
