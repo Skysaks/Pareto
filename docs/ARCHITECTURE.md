@@ -84,6 +84,7 @@ Une page qui intègre PARETO peut fournir `globalThis.paretoHote.enregistrer(nom
 | `tests/format.test.ts` | clés exactes de nego/1, aller-retour, plafond de MANDAT, fichiers hostiles |
 | `tests/client.test.ts` | non-fuite à l'octet près, échappement, empreinte du programme, lecture des réponses |
 | `tests/resultats.test.ts` | les chiffres des README et de `RESULTATS.md` viennent de `resultats.json` |
+| `tests/e2e/anglais.*` | chaque écran en anglais, retour exact au français, fichiers et nombres anglais |
 | `tests/build.test.mjs` | `dist/` à jour, autonome, complet, sans donnée personnelle |
 | `tests/e2e/app.spec.mjs` | ouverture hors ligne, largeur, parcours décrits dans `build.config.json`, bureau et mobile |
 | `tests/e2e/parcours.spec.ts` | mode rendez-vous, fichiers, gestes, cas limites |
@@ -110,9 +111,19 @@ PARETO, MANDAT et DÉBRIEF en ligne partagent le site `skysaks.github.io`, donc 
 
 `scripts/site.mjs` rend la version en ligne installable : manifeste, icônes, et un cache qui ne sert que hors ligne.
 
+## Deux langues
+
+Le français est la langue des sources. `ui/langue.ts`, identique dans les quatre dépôts, traduit ce qui s'affiche à partir de `src/langues/en.json` : un observateur remplace les textes et les attributs lus par une synthèse vocale au moment où la page change. Le reste du code n'en sait rien.
+
+- **Des clés à trous.** « {} cédés, dont {} sans rien en retour. » couvre tous les montants ; les trous sont traduits à leur tour, les nombres passent au format anglais.
+- **Rien d'oublié.** `scripts/textes.mjs` relève chaque texte visible des sources. `npm run verify` échoue s'il manque une traduction, ou s'il y en a une de trop. Les tests ouvrent ensuite chaque écran en anglais et y cherchent du français.
+- **Une adresse par langue.** `?lang=en` ou `?lang=fr` ; sinon le dernier choix, sinon la langue du navigateur.
+
+Les modèles, les exemples et leurs options changent de langue avec l'écran ; ce que la personne a écrit, jamais. La page du client a sa propre langue, choisie à part.
+
 ## Affichage et accessibilité
 
-`ui/ecran.js`, `ui/affichage.ts`, `styles/20-affichage.css` et `tests/e2e/a11y.mjs` sont identiques dans PARETO, MANDAT et DÉBRIEF.
+`ui/ecran.js`, `ui/affichage.ts`, `styles/20-affichage.css` et `tests/e2e/a11y.mjs` sont identiques dans PARETO, MANDAT, DÉBRIEF et RECETTE.
 
 - **Tailles en `rem`.** Le réglage de la page et celui du navigateur agissent donc sur tout, dessins compris (`echelleTexte`).
 - **Des classes à la place des requêtes de largeur.** Une `@media (max-width)` ignore la taille du texte : à 145 %, un écran de 1 280 px n'en vaut plus que 880. `ecran.js` pose sur `<html>` les classes `e340` à `e1180` en divisant la largeur par l'échelle du texte. Il s'exécute dans l'en-tête, après les styles, pour éviter un premier affichage faux.

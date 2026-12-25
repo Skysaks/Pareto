@@ -47,6 +47,7 @@ export function ecrire(e: Pick<Enjeu, "type" | "unite">, v: Valeur, langue: Lang
   if (e.type === "choix") return String(v);
   const n = Number(v).toLocaleString(langue === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: 2 });
   if (!e.unite) return n;
+  if (langue === "en" && (e.unite === "%" || SYMBOLES.test(e.unite))) return e.unite === "%" ? `${n}%` : `${e.unite[0]}${n}${e.unite.slice(1)}`;
   return e.unite === "%" || SYMBOLES.test(e.unite) ? `${n}\u202f${e.unite}` : `${n}\u00a0${e.unite}`;
 }
 

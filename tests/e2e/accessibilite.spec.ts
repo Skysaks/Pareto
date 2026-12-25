@@ -2,11 +2,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { controlerPages, parcourirAuClavier } from "./a11y.mjs";
+import { controlerAnglais } from "./anglais.mjs";
 
 const ACCUEIL = new URL("../../dist/pareto.html", import.meta.url).href, EXEMPLE = `${ACCUEIL}#exemple`;
 const onglet = (v: string) => (p: Page) => p.click(`#onglet-${v}`);
 
-controlerPages({
+const ETATS: Parameters<typeof controlerPages>[0] = {
   "accueil": { url: ACCUEIL },
   "enjeux d'un modèle": { url: ACCUEIL, faire: async (p: Page) => { await p.click("[data-v=achat]"); await p.click(".enjeu details summary"); await p.click("#planb summary"); await p.click("[data-a=planb-creer]"); } },
   "offres": { url: EXEMPLE },
@@ -21,7 +22,7 @@ controlerPages({
   "page à envoyer": { url: EXEMPLE, faire: (p: Page) => p.click("#panneau [data-a=fiche]") },
   "réponse collée": { url: EXEMPLE, faire: async (p: Page) => { await p.click("#coller-reponse summary"); await p.click("[data-a=prefere][data-k='1']"); } },
   "recherche": { url: EXEMPLE, faire: (p: Page) => p.keyboard.press("ControlOrMeta+k") },
-  "page du client": { url: EXEMPLE, faire: async (p: Page) => {
+  "page du client": { sansAnglais: true, url: EXEMPLE, faire: async (p: Page) => {
     await p.click("#panneau [data-a=fiche]");
     await p.fill("#envoi-courriel", "moi@example.com"); await p.fill("#envoi-de", "Camille"); await p.fill("#envoi-mot", "Comme convenu."); await p.fill("#envoi-jusquau", "2099-01-31");
     const [d] = await Promise.all([p.waitForEvent("download"), p.click("[data-a=creer-page]")]);
@@ -30,7 +31,9 @@ controlerPages({
   } },
   "affichage et aide": { url: EXEMPLE, faire: (p: Page) => p.click("[data-aide]") },
   "définition": { url: EXEMPLE, faire: (p: Page) => p.click("#panneau .mot") },
-});
+};
+controlerPages(ETATS);
+controlerAnglais(ETATS);
 
 test("au clavier seul : partir d'un métier, régler un enjeu, noter une réaction", async ({ page }) => {
   await page.goto(ACCUEIL);

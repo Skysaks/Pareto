@@ -2,13 +2,24 @@
 
 [![CI](https://github.com/Skysaks/Pareto/actions/workflows/ci.yml/badge.svg)](https://github.com/Skysaks/Pareto/actions/workflows/ci.yml)
 
-> Version française : [README.md](README.md). The interface is in French; the page and text handed to the client can be in English.
+> Version française : [README.md](README.md). Interface in English and French: the page follows your browser, and the **FR / EN** button switches at any time.
 
-**Open the tool**: [skysaks.github.io/Pareto](https://skysaks.github.io/Pareto/) · standalone file: [`dist/pareto.html`](dist/pareto.html), download and open, offline, no account or install.
+**Open the tool**: [skysaks.github.io/Pareto](https://skysaks.github.io/Pareto/?lang=en) · standalone file: [`dist/pareto.html`](dist/pareto.html), download and open, offline, no account or install.
 
-**[User guide](docs/GUIDE.md)** (French) · [Method and validation](docs/METHOD.en.md) · [Changelog](CHANGELOG.md) and [accessibility](docs/ACCESSIBILITE.md) (French)
+**[User guide](docs/GUIDE.en.md)** · [Method and validation](docs/METHOD.en.md) · [Changelog](CHANGELOG.md) and [accessibility](docs/ACCESSIBILITE.md) (French)
 
-![PARETO on desktop: the deal map, three offers and their estimated value](docs/captures/index-bureau.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/captures/index-bureau-en.png">
+  <img src="docs/captures/demo-en.webp" alt="PARETO in action: a job picked, three offers, the client's reaction, their estimated priorities, the concession plan" width="100%">
+</picture>
+
+<!-- suite -->
+Four tools that follow each other, and each work on their own:
+
+| Prepare | Negotiate | Analyse | Accept |
+|:--:|:--:|:--:|:--:|
+| **PARETO**<br>three offers worth the same to you | [MANDAT](https://github.com/Skysaks/Mandat/blob/main/README.en.md)<br>without exceeding what was authorised | [DÉBRIEF](https://github.com/Skysaks/Debrief/blob/main/README.en.md)<br>what was conceded, with quotes | [RECETTE](https://github.com/Skysaks/Recette/blob/main/README.en.md)<br>the AI agent before trusting it with the exchange |
+<!-- /suite -->
 
 > © 2026 Florian Iglesias — All rights reserved. Public for portfolio purposes only: no licence is granted. See [LICENSE](LICENSE).
 
@@ -28,15 +39,15 @@ Eight starting points by job: supplier purchase, client renewal, freelance work,
 
 | Comparing offers received | The concession plan |
 |---|---|
-| ![Three fictional offers ranked, with the move that would change the order](docs/captures/comparer.png) | ![Concession plan, from 64 down to 37 points, and what each move is worth](docs/captures/plan.png) |
+| ![Three fictional offers ranked, with the move that would change the order](docs/captures/comparer-en.png) | ![Concession plan, from 64 down to 37 points, and what each move is worth](docs/captures/plan-en.png) |
 
 ## Start in five minutes
 
-1. **Open [PARETO](https://skysaks.github.io/Pareto/)** and pick what you are negotiating.
-2. **Replace the amounts** ("Enjeux"): what you aim for, the worst you accept, what matters.
-3. **Describe your plan B** ("Mon plan B"): what you have if you do not sign. The tool derives your reserve from it.
-4. **Show the three offers** ("Montrer au client"), or send the page, in French or English. Note which one they prefer.
-5. **Propose the next set** ("Proposer la suite"): same value for you, better fitted to them.
+1. **Open [PARETO](https://skysaks.github.io/Pareto/?lang=en)** and pick what you are negotiating.
+2. **Replace the amounts**: what you aim for, the worst you accept, what matters.
+3. **Describe your plan B**: what you have if you do not sign. The tool derives your reserve from it.
+4. **Show the three offers**, or send the page, in French or English. Note which one they prefer.
+5. **Propose the next set**: same value for you, better fitted to them.
 
 On a phone, "Add to Home Screen" installs the tool: it then opens without a network.
 
@@ -54,7 +65,7 @@ On a phone, "Add to Home Screen" installs the tool: it then opens without a netw
 - **Files kept in the browser**, saved to reopen or share internally, issue table for spreadsheets.
 - **Export to [MANDAT](https://github.com/Skysaks/Mandat)**, which negotiates within these bounds, and to **[DÉBRIEF](https://github.com/Skysaks/Debrief)**, which compares the signed deal with what was possible.
 
-![The client page: three options, the preferred one selected, points to discuss](docs/captures/page-client.png)
+![The client page: three options, the preferred one selected, points to discuss](docs/captures/page-client-en.png)
 
 ## What its estimates are worth
 

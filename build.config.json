@@ -2,7 +2,7 @@
   "name": "PARETO",
   "repo": "Skysaks/Pareto",
   "lang": "fr",
-  "budgetKo": 450,
+  "budgetKo": 560,
   "pages": [
     {
       "src": "src/index.html",
@@ -113,7 +113,7 @@
                 "click": "#panneau [data-a=fiche]"
               },
               {
-                "eval": "for(const [k,v] of [['de','Camille Roux'],['courriel','camille@example.com'],['jusquau','2027-01-31'],['mot','Comme convenu au téléphone, voici trois façons de travailler ensemble.']])document.querySelector('#envoi-'+k).value=v"
+                "eval": "for(const [k,v] of [['de','Camille Roux'],['courriel','camille@example.com'],['jusquau','2027-01-31'],['mot',document.documentElement.lang==='en'?'As agreed on the phone, here are three ways to work together.':'Comme convenu au téléphone, voici trois façons de travailler ensemble.']])document.querySelector('#envoi-'+k).value=v"
               },
               {
                 "click": "[data-a=creer-page]"
@@ -220,5 +220,116 @@
     "tagline": "Trois offres qui se valent pour vous. La réaction de l'autre dit ce qui compte pour lui.",
     "background": "#0b0b0c",
     "accent": "#4b8bff"
+  },
+  "langues": {
+    "sources": [
+      "src"
+    ],
+    "ignorer": [
+      "src/moteur/client.ts"
+    ],
+    "libres": [
+      "% du prix",
+      "Accueil",
+      "Acheteur",
+      "Au hasard",
+      "Cas favorable : il réagit comme le modèle le suppose.",
+      "Cas où l'hypothèse naïve est déjà presque juste.",
+      "Contrepartie",
+      "Estimation",
+      "Hésitant",
+      "Il désigne toujours l'offre au meilleur prix pour lui, quelles que soient ses vraies priorités.",
+      "Il joue sans faille de fausses priorités, l'ordre inverse des vraies, y compris dans ses demandes.",
+      "Menteur constant",
+      "Offres reçues",
+      "Sa satisfaction ne progresse pas régulièrement, contrairement à ce que suppose le modèle.",
+      "Satisfaction irrégulière",
+      "Ses réactions ne disent rien.",
+      "Sincère, priorités presque égales",
+      "Sincère, priorités variées",
+      "Sincère, une priorité dominante",
+      "Sur un enjeu, il veut la même chose que vous alors que vous avez indiqué l'inverse.",
+      "Tout sur le prix",
+      "Un enjeu mal compris",
+      "Un ou deux enjeux pèsent presque tout.",
+      "Une réaction sur trois au hasard, choix flous le reste du temps.",
+      "Valeur",
+      "Vendeur",
+      "ans",
+      "compte",
+      "contreparties",
+      "cycles",
+      "emplacements",
+      "heures",
+      "jour",
+      "jours",
+      "jours/sem.",
+      "jours/semaine",
+      "mieux",
+      "mois",
+      "postes",
+      "semaines",
+      "{} %",
+      "{} an",
+      "{} ans",
+      "{} cycles",
+      "{} emplacements",
+      "{} h",
+      "{} h/semaine",
+      "{} heures",
+      "{} jour",
+      "{} jours",
+      "{} jours/sem.",
+      "{} jours/semaine",
+      "{} mois",
+      "{} mois de loyer",
+      "{} postes",
+      "{} semaine",
+      "{} semaines",
+      "{} sur 10, {}",
+      "{} unités",
+      "{} à {}",
+      "{} € / an",
+      "{} € / jour",
+      "{} € / mois",
+      "{} €/an",
+      "{} €/jour",
+      "{} €/mois",
+      "{}, puis {}",
+      "€ / an",
+      "€ / jour",
+      "€ / mois",
+      "€/an",
+      "€/jour"
+    ]
+  },
+  "demo": {
+    "page": "pareto.html",
+    "etapes": [
+      {
+        "clic": "[data-v=achat]",
+        "pause": 1200
+      },
+      {
+        "clic": "#onglet-offres",
+        "pause": 1800
+      },
+      {
+        "clic": "[data-a=prefere][data-k='1']",
+        "pause": 900
+      },
+      {
+        "clic": "[data-a=suite]",
+        "pause": 1700
+      },
+      {
+        "clic": "#onglet-autre",
+        "pause": 1900
+      },
+      {
+        "clic": "#onglet-plan",
+        "pause": 2200
+      }
+    ]
   }
 }

@@ -60,7 +60,7 @@ export function lireDossier(v: unknown): Dossier {
     contreparties: liste(p.contreparties, 40).flatMap((c): Contrepartie[] => { if (!objet(c)) return []; const [si, alors] = [conditions(c.si), conditions(c.alors)]; return si && alors ? [{ si, alors }] : []; }),
     tours: liste(p.tours, 60).filter(objet).flatMap((t): Tour[] => { const offres = lots(t.offres); return offres.length ? [{ offres, ...reaction(t, offres.length) }] : []; }),
     ...(p.croire === "choix" || p.croire === "demandes" ? { croire: p.croire } : {}),
-    ...(planB ? { planB } : {}), ...(p.langue === "en" ? { langue: "en" as const } : {}),
+    ...(planB ? { planB } : {}), ...(p.langue === "en" || p.langue === "fr" ? { langue: p.langue as "en" | "fr" } : {}),
   };
   const recues = liste(p.recues, 8).filter(objet).map((o) => ({ nom: texte(o.nom, 60, "Offre"), valeurs: Object.fromEntries([...ids].map((k) => [k, objet(o.valeurs) && Object.hasOwn(o.valeurs, k) && valeur(o.valeurs[k]) ? (o.valeurs[k] as Valeur) : null])) }));
   if (recues.length) projet.recues = recues;

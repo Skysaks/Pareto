@@ -1,3 +1,4 @@
+import { ecrireChamp, langue } from "./langue.ts";
 import resultats from "../../simulation/resultats.json" with { type: "json" };
 import * as C from "../comparatif.ts";
 import * as M from "../moteur/index.ts";
@@ -76,7 +77,7 @@ export function offres(): string {
   <div class="reglage"><label for="cible">Valeur visée pour vous</label><output>${nb(p.cible)} sur 100</output>${curseur("cible", "cible", p.reserve, 95, p.cible, "Valeur visée pour vous")}</div>
   <div class="reglage"><label for="ecart">Écart toléré entre les trois</label><output>${nb(p.ecart)} points</output>${curseur("ecart", "ecart", 1, 12, p.ecart, "Écart toléré entre les trois offres")}</div>
   <section class="remise" aria-label="Négocier par écrit"><h3>Négocier par écrit</h3><p class="note">Vous collez chaque message reçu, le copilote écrit la réponse sans jamais dépasser ces limites.</p><div class="fichiers"><button data-a="copilote">Continuer dans le copilote</button><button data-a="onglet" data-v="comparer">Comparer des offres reçues</button></div></section>
-  <section class="remise" aria-label="Documents pour le client"><h3>À remettre au client</h3>${segment("langue", 0, p.langue ?? "fr", [["fr", "En français"], ["en", "En anglais"]], "Langue des documents")}<div class="fichiers"><button data-a="fiche">Page à envoyer</button><button data-a="copier">Copier le texte</button></div></section>`;
+  <section class="remise" aria-label="Documents pour le client"><h3>À remettre au client</h3>${segment("langue", 0, p.langue ?? langue(), [["fr", "En français"], ["en", "En anglais"]], "Langue des documents")}<div class="fichiers"><button data-a="fiche">Page à envoyer</button><button data-a="copier">Copier le texte</button></div></section>`;
 }
 
 /** Sa contre-offre : un curseur par enjeu, sur les valeurs que j'accepte d'envisager. */
@@ -175,7 +176,7 @@ export function comparer(): string {
   <div class="defile"><table class="recues"><thead><tr><th scope="col">Enjeu</th>${offres.map((o, k) => `<th scope="col"><input id="rn-${k}" data-a="recue-nom" data-k="${k}" value="${x(o.nom)}" aria-label="Nom de l'offre ${k + 1}" maxlength="60"></th>`).join("")}</tr></thead>
   <tbody>${e.enjeux.map((j, i) => `<tr><th scope="row">${x(j.libelle)}${j.unite ? `<small>${x(j.unite)}</small>` : ""}</th>${offres.map((o, k) => {
     const v = o.valeurs[j.id], hors = notes[k].hors.includes(j.id) ? ' aria-invalid="true"' : "", nom = `aria-label="${x(j.libelle)}, ${x(o.nom)}"`;
-    return `<td>${j.type === "choix" ? `<select id="r-${k}-${i}" data-a="recue" data-k="${k}" data-i="${i}" ${nom}${hors}><option value="">Non précisé</option>${toutesOptions(i).map((q) => `<option value="${x(q)}"${q === v ? " selected" : ""}>${x(q)}</option>`).join("")}</select>` : `<input id="r-${k}-${i}" data-a="recue" data-k="${k}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="?" value="${typeof v === "number" ? nb(v, 4) : ""}" ${nom}${hors}>`}</td>`;
+    return `<td>${j.type === "choix" ? `<select id="r-${k}-${i}" data-a="recue" data-k="${k}" data-i="${i}" ${nom}${hors}><option value="">Non précisé</option>${toutesOptions(i).map((q) => `<option value="${x(q)}"${q === v ? " selected" : ""}>${x(q)}</option>`).join("")}</select>` : `<input id="r-${k}-${i}" data-a="recue" data-k="${k}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="?" value="${typeof v === "number" ? ecrireChamp(Number(v.toFixed(4))) : ""}" ${nom}${hors}>`}</td>`;
   }).join("")}</tr>`).join("")}</tbody>
   <tfoot><tr><td></td>${offres.map((o, k) => `<td><button class="lien rouge" data-a="recue-oter" data-k="${k}" aria-label="Retirer ${x(o.nom)}">Retirer</button></td>`).join("")}</tr></tfoot></table></div>
   <div class="fichiers">${offres.length < C.MAX_OFFRES ? `<button data-a="recue-ajouter">Ajouter une offre</button>` : ""}<button data-a="comparatif">Fiche de décision</button><button data-a="comparatif-csv">Tableau Excel</button></div>
@@ -200,7 +201,7 @@ export const MODELES: Record<string, Partial<EnjeuSaisi>> = {
   "Durée": { unite: "mois", ideal: 36, limite: 12, pas: 6 }, "Paiement": { unite: "jours", ideal: 15, limite: 60, pas: 15 }, "Enjeu libre": { unite: "", ideal: 10, limite: 0, pas: 1 },
 };
 const saisie = (id: string, champ: string, i: number, val: string | number, nom: string, num = true) =>
-  `<input id="${id}" data-a="champ" data-c="${champ}" data-i="${i}" value="${x(typeof val === "number" ? (Number.isFinite(val) ? String(val).replace(".", ",") : "") : val)}" aria-label="${x(nom)}" ${num ? 'inputmode="decimal"' : 'maxlength="60"'} autocomplete="off">`;
+  `<input id="${id}" data-a="champ" data-c="${champ}" data-i="${i}" value="${x(typeof val === "string" ? val : ecrireChamp(val))}" aria-label="${x(nom)}" ${num ? 'inputmode="decimal"' : 'maxlength="60"'} autocomplete="off">`;
 const segment = (action: string, i: number, val: string, choix: [string, string][], nom = "") =>
   `<div class="segment" role="group" aria-label="${x(nom)}">${choix.map(([v, n]) => `<button data-a="${action}" data-i="${i}" data-v="${v}" aria-pressed="${v === val}">${n}</button>`).join("")}</div>`;
 

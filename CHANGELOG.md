@@ -2,6 +2,20 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions datées.
 
+## [1.6.0] — 2026-12-25
+
+### Ajouté
+
+- **Interface complète en anglais** : écrans, messages, aide, fichiers produits et format des nombres. Elle suit la langue du navigateur ; bouton **FR / EN** en haut, ou dans **Aa** sur téléphone.
+- La page du client suit la langue de l'écran tant qu'aucune n'est choisie.
+- [Guide d'utilisation en anglais](docs/GUIDE.en.md), captures et démonstration filmée dans les deux langues.
+- Dans **Aa**, « Les quatre outils » : un lien vers chacun.
+- Formulaires de signalement et de suggestion, en français et en anglais.
+
+### Corrigé
+
+- Vider un champ, continuer, puis annuler ne casse plus la page.
+
 ## [1.5.0] — 2026-12-25
 
 ### Ajouté

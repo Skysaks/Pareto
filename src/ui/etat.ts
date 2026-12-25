@@ -3,6 +3,8 @@ import { MOI, defaut, versNego, type Projet, type Tour } from "../projet.ts";
 import * as M from "../moteur/index.ts";
 import { ecrireDossier, lireDossier, SCHEMA, type Dossier } from "../dossier.ts";
 import { questions, type Preparation } from "../fiche.ts";
+import { MODELES_METIER } from "../modeles.ts";
+import { changerContenu, langue, type Langue } from "./langue.ts";
 
 const CLE = "pareto/v1";
 const CLE_DOSSIERS = "pareto/dossiers";
@@ -94,6 +96,8 @@ export const estFichierDossier = (v: unknown) => typeof v === "object" && v !== 
 export function garder(): void { etat.exemple = nouveauDossier(); derniere = ""; memoriser(); prevenir(); }
 
 function appliquer(p: Photo): void {
+  // JSON ne connaît pas « pas de nombre » : un champ vidé revient en nul.
+  for (const e of p.projet.enjeux) { e.ideal ??= NaN; e.limite ??= NaN; }
   Object.assign(etat, p, { ajuste: null });
   calculer({ garderLot: true });
 }
@@ -116,7 +120,7 @@ export function restaurer(): boolean {
 }
 function photoNeuve(p: Photo): string {
   const x = EXEMPLES[p.exemple];
-  return x && JSON.stringify(x.projet) === JSON.stringify(p.projet) && !Object.keys(p.reaction).length ? photo() : "";
+  return x && JSON.stringify(x.projet) === JSON.stringify(vers("fr", p.projet)) && !Object.keys(p.reaction).length ? photo() : "";
 }
 
 // --- Calcul ---
@@ -180,10 +184,26 @@ export const terminerGeste = () => { cancelAnimationFrame(attente); calculer(); 
 
 export function charger(k: string, projet?: Projet): void {
   etat.exemple = projet || !EXEMPLES[k] ? nouveauDossier() : k;
-  etat.projet = structuredClone(projet ?? EXEMPLES[k]?.projet ?? VIERGE); // remplacé, pas fusionné : rien ne reste du précédent
+  etat.projet = vers(langue(), structuredClone(projet ?? EXEMPLES[k]?.projet ?? VIERGE)); // remplacé, pas fusionné : rien ne reste du précédent
   modifier(() => {});
 }
 export const VIERGE: Projet = { titre: "Ma négociation", devise: "EUR", role: "vendeur", enjeux: [], reserve: 35, cible: 64, ecart: 4, contreparties: [], tours: [] };
+
+/** Les mots des exemples et des modèles suivent la langue de l'écran ; ceux de la personne restent tels qu'elle les a écrits. */
+const textesFournis = new Set<string>(["Nouvel enjeu", "Option préférée", "Option de repli", "Offre fictive A", "Offre fictive B", "Offre fictive C", "Prix", "Délai", "Volume", "Durée", "Paiement", "Enjeu libre", "semaines", "unités", "mois", "jours"]);
+for (const p of [VIERGE, ...[...Object.values(EXEMPLES), ...Object.values(MODELES_METIER)].map((m) => m.projet)]) { textesFournis.add(p.titre); for (const e of p.enjeux) { textesFournis.add(e.libelle); if (e.unite) textesFournis.add(e.unite); for (const o of e.options) textesFournis.add(o.nom); } }
+const vers = <T>(l: Langue, v: T): T => changerContenu(v, l, textesFournis, ["id", "type", "role", "courbe", "autreVeut" as string, "exemple", "langue", "devise"]);
+/** Un contenu proposé par l'outil, dans la langue de l'écran. */
+export const fournir = <T>(v: T): T => vers(langue(), v);
+/** L'écran vient de changer de langue : le dossier ouvert suit, sans compter comme une modification. */
+export function changerLangue(): void {
+  const l = langue(), { projet, lot, reaction } = etat;
+  Object.assign(etat, vers(l, { projet, lot, reaction }));
+  passe.splice(0, passe.length, ...passe.map((p) => JSON.stringify(vers(l, JSON.parse(p)))));
+  calculer({ garderLot: true });
+  derniere = photo();
+  prevenir();
+}
 
 /** Un changement d'enjeux rend les réactions passées inutilisables. */
 export const restructurer = (f: (p: Projet) => void) => modifier((p) => { f(p); p.tours = []; delete p.croire; delete p.planB; });

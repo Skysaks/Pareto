@@ -14,8 +14,8 @@ export function ouvrirRdv(titre: string, enjeux: Enjeu[], offres: Termes[], lang
 
   const r = document.createElement("div");
   r.id = "rdv";
-  r.innerHTML = `<header><h1>${x(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p></header>
-  <main>${f.offres.map((o, i) => `<button data-k="${i}" aria-pressed="false"><h2>${m.formule} ${o.lettre}</h2><span>${x(o.accroche)}</span>${o.lignes.map((l) => `<div><i>${x(l.libelle)}</i><b>${x(l.valeur)}</b></div>`).join("")}</button>`).join("")}</main>
+  r.innerHTML = `<header lang="${langue}"><h1>${x(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p></header>
+  <main lang="${langue}">${f.offres.map((o, i) => `<button data-k="${i}" aria-pressed="false"><h2>${m.formule} ${o.lettre}</h2><span>${x(o.accroche)}</span>${o.lignes.map((l) => `<div><i>${x(l.libelle)}</i><b>${x(l.valeur)}</b></div>`).join("")}</button>`).join("")}</main>
   <footer><button id="quitter">Maintenir pour fermer</button><button id="confirmer" hidden>Fermer cet écran</button></footer>`;
   r.querySelector("main")!.addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLElement>("[data-k]");

@@ -406,3 +406,18 @@ test("en ligne : le copilote reçoit le mandat et l'offre choisie, DÉBRIEF renv
   await expect(page.locator("#panneau h2").first()).toContainText("Ce que vous négociez");
   await expect(page.locator("#panneau input[data-a=titre]")).toHaveValue("Orvane");
 });
+
+test("un champ vidé, puis annuler deux fois : la page tient", async ({ page }) => {
+  const erreurs: string[] = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto(PAGE);
+  await page.click("#onglet-enjeux");
+  const c = page.locator("[data-c=ideal]").first();
+  await c.fill(""); await c.press("Enter");
+  await page.locator("[data-c=libelle]").first().fill("Loyer"); await page.keyboard.press("Enter");
+  await page.click("#annuler");
+  await expect(page.locator("[data-c=ideal]").first()).toHaveValue("");
+  await page.click("#annuler");
+  await expect(page.locator("[data-c=ideal]").first()).not.toHaveValue("");
+  expect(erreurs).toEqual([]);
+});

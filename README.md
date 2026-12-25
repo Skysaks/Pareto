@@ -2,13 +2,24 @@
 
 [![CI](https://github.com/Skysaks/Pareto/actions/workflows/ci.yml/badge.svg)](https://github.com/Skysaks/Pareto/actions/workflows/ci.yml)
 
-> **EN** — Prepare a multi-issue negotiation: your walk-away point, three offers of equal value to you, a concession plan, and an estimate of the other side's priorities from their reactions. Pure computation, no AI. Full English version: [README.en.md](README.en.md).
+> **EN** — Prepare a multi-issue negotiation: your walk-away point, three offers of equal value to you, a concession plan, and an estimate of the other side's priorities from their reactions. Pure computation, no AI. Interface in English too. Full English version: [README.en.md](README.en.md).
 
 **Ouvrir l'outil** : [skysaks.github.io/Pareto](https://skysaks.github.io/Pareto/) · fichier autonome : [`dist/pareto.html`](dist/pareto.html), à télécharger et ouvrir, hors ligne, sans compte ni installation.
 
 **[Guide d'utilisation](docs/GUIDE.md)** · [Méthode et validation](docs/METHODE.md) · [Accessibilité](docs/ACCESSIBILITE.md) · [Journal des modifications](CHANGELOG.md)
 
-![PARETO sur ordinateur : la carte des accords, trois offres et leur valeur estimée](docs/captures/index-bureau.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/captures/index-bureau.png">
+  <img src="docs/captures/demo.webp" alt="Film de PARETO : un métier choisi, trois offres, la réaction du client, ses priorités estimées, le plan de concessions" width="100%">
+</picture>
+
+<!-- suite -->
+Quatre outils qui se suivent, et marchent chacun seuls :
+
+| Préparer | Négocier | Analyser | Recetter |
+|:--:|:--:|:--:|:--:|
+| **PARETO**<br>trois offres qui se valent pour vous | [MANDAT](https://github.com/Skysaks/Mandat)<br>sans dépasser ce qui a été autorisé | [DÉBRIEF](https://github.com/Skysaks/Debrief)<br>ce qui a été cédé, preuves citées | [RECETTE](https://github.com/Skysaks/Recette)<br>l'agent IA avant de lui confier l'échange |
+<!-- /suite -->
 
 > © 2026 Florian Iglesias — Tous droits réservés. Dépôt public à titre de portfolio uniquement : aucune licence n'est concédée. Voir [LICENSE](LICENSE).
 

@@ -36,4 +36,5 @@ function attributs(v: Element, n: Element): void {
   }
 }
 
-export const nb = (v: number, d = 0) => v.toLocaleString("fr-FR", { maximumFractionDigits: d });
+/** Un champ laissé vide n'a pas de nombre : on le dit au lieu de casser la page. */
+export const nb = (v: number, d = 0) => !Number.isFinite(v) ? "?" : v.toLocaleString("fr-FR", { maximumFractionDigits: d });

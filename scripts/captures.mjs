@@ -10,14 +10,19 @@ const out = join(ROOT, 'docs', 'captures');
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 
-async function shoot(entry, { width, height, scale, mobile, file, steps = [] }) {
+/** Chaque vue existe en français (« nom.png ») et en anglais (« nom-en.png »), pour chacun des deux README. */
+async function shoot(entry, vue) {
+  await prendre(entry, { ...vue, file: vue.file.replace(/\.png$/, '-en.png') }, 'en');
+  return prendre(entry, vue, 'fr');
+}
+async function prendre(entry, { width, height, scale, mobile, file, steps = [] }, langue) {
   const ctx = await browser.newContext({
     viewport: { width, height }, deviceScaleFactor: scale, isMobile: mobile, hasTouch: mobile,
-    colorScheme: config.captures?.colorScheme ?? 'light', locale: 'fr-FR', timezoneId: 'Europe/Paris',
+    colorScheme: config.captures?.colorScheme ?? 'light', locale: langue === 'en' ? 'en-GB' : 'fr-FR', timezoneId: 'Europe/Paris',
   });
   const page = await ctx.newPage();
   await page.route(/^https?:\/\//, (r) => r.abort());
-  await page.goto(pathToFileURL(join(ROOT, entry.out)).href + (entry.captures?.query ?? ''));
+  await page.goto(pathToFileURL(join(ROOT, entry.out)).href + `?lang=${langue}` + (entry.captures?.query ?? ''));
   await page.waitForTimeout(entry.captures?.wait ?? 1500);
   for (const s of steps) {
     if (s.repeat) {

@@ -1,6 +1,6 @@
 {
   "name": "pareto-offres",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "PARETO — trois offres qui se valent pour vous, différentes pour l'autre. Négociation à plusieurs enjeux, calcul pur, aucune IA.",
   "license": "UNLICENSED",
@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "simuler": "node simulation/simuler.ts",
     "publier": "node simulation/publier.ts",
-    "captures": "node scripts/captures.mjs"
+    "captures": "node scripts/captures.mjs",
+    "demo": "node scripts/demo.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

@@ -265,6 +265,9 @@ html[data-calme=oui] :is(*, *::before, *::after) { animation: none !important; t
 
 .bouton-aide { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 22px; background: none; color: inherit; font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; cursor: pointer; }
 .bouton-aide i { font-style: normal; font-size: .75em; }
+.bouton-langue { flex: none; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 22px; background: none; color: inherit; font: inherit; font-size: .9375rem; font-weight: 600; cursor: pointer; }
+html.e620 .bouton-langue { display: none; }
+#aide-affichage .bouton-chercher + .bouton-chercher { margin-top: -12px; }
 .mot { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 3px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; position: relative; }
 @media (pointer: coarse) { .mot::after { content: ""; position: absolute; inset: -11px -6px; } button.lien { min-height: 44px !important; } }
 
@@ -286,6 +289,10 @@ html[data-calme=oui] :is(*, *::before, *::after) { animation: none !important; t
 .reglages input:focus-visible + span { outline: 3px solid var(--a-encre); outline-offset: 3px; }
 .aide-etapes { margin: 0; padding-left: 1.3em; list-style: decimal; display: grid; gap: 8px; } .aide-etapes li::marker { font-weight: 600; }
 .aide-mots { margin: 0; display: grid; } .aide-mots div { border-top: 1px solid var(--a-trait); padding: 10px 0; } .aide-mots dt { font-weight: 600; } .aide-mots dd { margin: 2px 0 0; color: var(--a-doux); }
+.aide-suite { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.aide-suite a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 44px; padding: 10px 16px; border: 1.5px solid var(--a-trait); border-radius: 14px; color: inherit; text-decoration: none; }
+.aide-suite b { min-width: 5.2em; letter-spacing: .02em; } .aide-suite a[aria-current] { border-color: var(--a-encre); }
+@media (hover: hover) and (pointer: fine) { .aide-suite a:hover { background: var(--a-plan); } }
 
 #definition { position: fixed; inset: auto auto calc(20px + env(safe-area-inset-bottom, 0px)) 50%; translate: -50% 0; margin: 0; border: 0; width: min(460px, calc(100vw - 32px)); padding: 12px 14px 18px 20px; border-radius: 20px; background: var(--a-encre); color: var(--a-fond); box-shadow: 0 12px 40px rgb(0 0 0 / .32); }
 #definition b { font-size: 1.125rem; } #definition p { margin: 0; padding-right: 6px; } #definition p:focus { outline: none; }
@@ -353,6 +360,7 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
       <button id="annuler" data-a="annuler" aria-label="Annuler la dernière modification"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 010 11h-3"/></svg></button>
       <button class="bouton-chercher" data-palette aria-haspopup="dialog">Chercher <kbd></kbd></button>
       <button id="ouvrir-menu" data-a="menu" aria-haspopup="dialog">Menu</button>
+      <button class="bouton-langue" type="button" data-langue></button>
       <button class="bouton-aide" data-aide aria-label="Affichage et aide" aria-haspopup="dialog">A<i>a</i></button>
       <input type="file" id="fichier" data-a="fichier" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden>
     </div>
@@ -494,7 +502,7 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
       }),
       ...p.croire === "choix" || p.croire === "demandes" ? { croire: p.croire } : {},
       ...planB2 ? { planB: planB2 } : {},
-      ...p.langue === "en" ? { langue: "en" } : {}
+      ...p.langue === "en" || p.langue === "fr" ? { langue: p.langue } : {}
     };
     const recues = liste(p.recues, 8).filter(objet).map((o) => ({ nom: texte(o.nom, 60, "Offre"), valeurs: Object.fromEntries([...ids].map((k2) => [k2, objet(o.valeurs) && Object.hasOwn(o.valeurs, k2) && valeur(o.valeurs[k2]) ? o.valeurs[k2] : null])) }));
     if (recues.length) projet.recues = recues;
@@ -581,9 +589,9 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
   function eclaircir(l, pas) {
     let dernier = -Infinity;
     return l.filter((v, k2) => {
-      const garde = k2 === l.length - 1 || v - dernier >= pas - 1e-9;
-      if (garde) dernier = v;
-      return garde;
+      const garde2 = k2 === l.length - 1 || v - dernier >= pas - 1e-9;
+      if (garde2) dernier = v;
+      return garde2;
     });
   }
   function bornes(e, p) {
@@ -634,12 +642,12 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
     const termes = {};
     let nb3 = 0;
     for (let k2 = 0; k2 < total; k2++) {
-      let garde = true;
+      let garde2 = true;
       if (nego.contreparties.length) {
         for (let i = 0; i < n; i++) termes[enjeux2[i].id] = niveaux[i][c[i]];
-        garde = contrepartiesRespectees(nego.contreparties, termes);
+        garde2 = contrepartiesRespectees(nego.contreparties, termes);
       }
-      if (garde) {
+      if (garde2) {
         let s = 0;
         for (let i = 0; i < n; i++) {
           idx[nb3 * n + i] = c[i];
@@ -682,19 +690,19 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
   // src/moteur/frontiere.ts
   var EPS = 1e-9;
   function frontiere(x3, y, ordre) {
-    const garde = [];
+    const garde2 = [];
     let record = -Infinity;
     for (let i = 0; i < ordre.length; ) {
       let j = i;
       let haut = -Infinity;
       while (j < ordre.length && x3[ordre[i]] - x3[ordre[j]] <= EPS) haut = Math.max(haut, y[ordre[j++]]);
       if (haut > record + EPS) {
-        for (let k2 = i; k2 < j; k2++) if (y[ordre[k2]] >= haut - EPS) garde.push(ordre[k2]);
+        for (let k2 = i; k2 < j; k2++) if (y[ordre[k2]] >= haut - EPS) garde2.push(ordre[k2]);
         record = haut;
       }
       i = j;
     }
-    return garde.reverse();
+    return garde2.reverse();
   }
   function bandeFrontiere(e, tirages2, pas = 2, couverture = 0.8) {
     const xs = [];
@@ -965,18 +973,18 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
       moyens[b] = somme / S;
     }
     const ref = meilleur.reduce((a, b) => a + b, 0) / S;
-    const chercher = (tolerance, minis) => {
+    const chercher2 = (tolerance, minis) => {
       let cand = [];
       for (let b = 0; b < B; b++) if (manques[b] <= tolerance) cand.push({ b, moyen: moyens[b] });
       cand.sort((p, q) => p.moyen - q.moyen || p.b - q.b);
       if (cand.length > 120) {
-        const garde = new Set(cand.slice(0, 60).map((k2) => k2.b));
+        const garde2 = new Set(cand.slice(0, 60).map((k2) => k2.b));
         for (let s = 0; s < S; s++) {
           let f = -1;
           for (const k2 of cand) if (f < 0 || u[k2.b * S + s] > u[f * S + s]) f = k2.b;
-          garde.add(f);
+          garde2.add(f);
         }
-        cand = cand.filter((k2) => garde.has(k2.b));
+        cand = cand.filter((k2) => garde2.has(k2.b));
       }
       const C = cand.length;
       const ex = new Float64Array(C * S);
@@ -1062,12 +1070,12 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
       return null;
     };
     if (e.n >= 2) for (const t of TOLERANCES) {
-      const l = chercher(t, [2]);
+      const l = chercher2(t, [2]);
       if (l) return l;
     }
     let premier = 0;
     for (let b = 1; b < B; b++) if (moyens[b] < moyens[premier]) premier = b;
-    return chercher(TOLERANCE, [1]) ?? { offres: [bande[premier]], ecart: 0, manque: "variete" };
+    return chercher2(TOLERANCE, [1]) ?? { offres: [bande[premier]], ecart: 0, manque: "variete" };
   }
 
   // src/moteur/plan.ts
@@ -1085,8 +1093,8 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
     return Number((Math.max(1, Math.round(plage / 6 / pas)) * pas).toPrecision(10));
   }
   function bareme(e) {
-    const nombres = e.enjeux.map((_, i) => i).filter((i) => e.enjeux[i].type === "nombre" && poids(e, i) > 0 && e.niveaux[i].length > 1);
-    const ref = nombres.sort((a, b) => poids(e, b) - poids(e, a))[0] ?? -1;
+    const nombres2 = e.enjeux.map((_, i) => i).filter((i) => e.enjeux[i].type === "nombre" && poids(e, i) > 0 && e.niveaux[i].length > 1);
+    const ref = nombres2.sort((a, b) => poids(e, b) - poids(e, a))[0] ?? -1;
     const pente = (i) => {
       const l = e.niveaux[i];
       return 100 * poids(e, i) / (l[l.length - 1] - l[0]);
@@ -1366,10 +1374,11 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
   };
   var mots = (l) => MOTS[l];
   var SYMBOLES = /^[€$£]/;
-  function ecrire(e, v, langue2 = "fr") {
+  function ecrire(e, v, langue3 = "fr") {
     if (e.type === "choix") return String(v);
-    const n = Number(v).toLocaleString(langue2 === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: 2 });
+    const n = Number(v).toLocaleString(langue3 === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: 2 });
     if (!e.unite) return n;
+    if (langue3 === "en" && (e.unite === "%" || SYMBOLES.test(e.unite))) return e.unite === "%" ? `${n}%` : `${e.unite[0]}${n}${e.unite.slice(1)}`;
     return e.unite === "%" || SYMBOLES.test(e.unite) ? `${n} ${e.unite}` : `${n} ${e.unite}`;
   }
   function ordreNeutre(enjeux2, offres2) {
@@ -1382,8 +1391,8 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
       return a - b;
     });
   }
-  function accroches(enjeux2, offres2, langue2 = "fr") {
-    const m = MOTS[langue2];
+  function accroches(enjeux2, offres2, langue3 = "fr") {
+    const m = MOTS[langue3];
     const pris = /* @__PURE__ */ new Set();
     return offres2.map((o, k2) => {
       let mieux = { mot: m.egal, id: "", ecart: 0 };
@@ -1395,7 +1404,7 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
         if (e.type === "choix") {
           if (!autres.includes(o[e.id])) {
             ecart = 0.55;
-            mot = `${e.libelle}${langue2 === "en" ? ":" : " :"} ${o[e.id]}`;
+            mot = `${e.libelle}${langue3 === "en" ? ":" : " :"} ${o[e.id]}`;
           }
         } else {
           const v = Number(o[e.id]);
@@ -1421,17 +1430,17 @@ html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 
     for (const c of JSON.stringify(offres2.map((o) => enjeux2.map((e) => [e.id, o[e.id]])))) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0;
     return [0, 5, 10, 15].map((d) => SIGNES[h >>> d & 31]).join("");
   }
-  function ficheClient(titre, enjeux2, offres2, langue2 = "fr", envoi) {
-    const noms = accroches(enjeux2, offres2, langue2);
+  function ficheClient(titre, enjeux2, offres2, langue3 = "fr", envoi) {
+    const noms = accroches(enjeux2, offres2, langue3);
     return {
       reference: reference(enjeux2, offres2),
       ...envoi ? { envoi } : {},
-      langue: langue2,
+      langue: langue3,
       titre,
       offres: offres2.map((o, i) => ({
         lettre: String.fromCharCode(65 + i),
         accroche: noms[i],
-        lignes: enjeux2.map((e) => ({ libelle: e.libelle, valeur: ecrire(e, o[e.id], langue2) }))
+        lignes: enjeux2.map((e) => ({ libelle: e.libelle, valeur: ecrire(e, o[e.id], langue3) }))
       }))
     };
   }
@@ -2010,6 +2019,286 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     }
   }
 
+  // src/ui/langue.ts
+  var CLE2 = "langue/1";
+  var racine = document.documentElement;
+  var ATTRIBUTS = ["aria-label", "aria-description", "aria-valuetext", "label", "placeholder", "title", "alt", "data-t"];
+  var HORS = "[translate=no], script, style, textarea, [contenteditable]";
+  var net = (s) => s.replace(/[\s\u00a0\u202f]+/g, " ").replace(/’/g, "'").trim();
+  var MOIS = { janvier: "January", "février": "February", mars: "March", avril: "April", mai: "May", juin: "June", juillet: "July", "août": "August", septembre: "September", octobre: "October", novembre: "November", "décembre": "December", "janv.": "Jan", "févr.": "Feb", "avr.": "Apr", "juil.": "Jul", "sept.": "Sep", "oct.": "Oct", "nov.": "Nov", "déc.": "Dec" };
+  function nombres(s) {
+    return s.replace(/(\d)[\s\u00a0\u202f](?=\d{3}(?!\d))/g, "$1").replace(/(\d),(?=\d)/g, "$1.").replaceAll("", ",").replace(/(\d)[\s\u00a0\u202f]+%/g, "$1%").replace(/(−|-)?(\d[\d,.]*)[\s\u00a0\u202f]+(k|M)?€/g, "$1€$2$3").replace(/(\d{1,2})(?:er)?[\s\u00a0]+(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|janv\.|févr\.|avr\.|juil\.|sept\.|oct\.|nov\.|déc\.)/g, (_, j, m) => `${j} ${MOIS[m]}`).replace(/«[\s\u00a0\u202f]*/g, "“").replace(/[\s\u00a0\u202f]*»/g, "”").replace(/[\s\u00a0\u202f]+([:;?!])/g, "$1");
+  }
+  var actuelle = "fr";
+  var exact = /* @__PURE__ */ new Map();
+  var souple = /* @__PURE__ */ new Map();
+  var motifs = [];
+  var memoire = /* @__PURE__ */ new Map();
+  var echapper2 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function charger(dico) {
+    exact = /* @__PURE__ */ new Map();
+    souple = /* @__PURE__ */ new Map();
+    motifs = [];
+    memoire.clear();
+    const ajouter = (fr, en) => {
+      if (!fr.includes("{}")) {
+        if (!exact.has(fr)) {
+          exact.set(fr, en);
+          souple.set(fr.toLowerCase(), en);
+        }
+        return;
+      }
+      const morceaux = fr.split("{}");
+      motifs.push({ re: new RegExp(`^${morceaux.map(echapper2).reduce((a, b, i) => `${a}${i === 1 && (/\{1\||€\{|^\{1\} [\w ]+$/.test(en) || /^\{\} (?:(?:sur|à) \{\}|%|points?)/.test(fr)) ? "([−+-]?\\d[\\d .,]*)" : "(.*?)"}${b}`)}$`, "su"), en, temoin: morceaux.reduce((a, b) => b.length > a.length ? b : a), poids: morceaux.join("").length - morceaux.length + (morceaux[0] ? 6 : 0) });
+    };
+    for (const [cle, valeur] of Object.entries(dico)) {
+      if (!valeur) {
+        if (!cle.includes("{")) exact.set(cle, cle);
+        continue;
+      }
+      const fr = cle.replace(/\{[a-z]+\}/g, "{}"), en = valeur.replace(/\{[a-z]+\}/g, "{}");
+      if (!fr.includes("{}")) {
+        exact.set(fr, en);
+        souple.set(fr.toLowerCase(), en);
+        continue;
+      }
+      ajouter(fr, en);
+    }
+    const phrases = (t) => t.split(/(?<=[.!?…»”])\s+/u), trous = (t) => t.split("{}").length;
+    for (const [cle, valeur] of Object.entries(dico)) {
+      if (!valeur) continue;
+      const fr = cle.replace(/\{[a-z]+\}/g, "{}"), en = valeur.replace(/\{[a-z]+\}/g, "{}");
+      const a = phrases(fr), b = phrases(en);
+      if (/\{/.test(fr)) {
+        if (a.length > 1 && a.length === b.length && !/\{\w/.test(fr + en) && a.every((p, i) => trous(p) === trous(b[i]))) a.forEach((p, i) => {
+          if (p.replaceAll("{}", "").length > 8 && !(p in dico)) ajouter(p, b[i]);
+        });
+        continue;
+      }
+      if (a.length > 1 && a.length === b.length) a.forEach((p, i) => {
+        if (!exact.has(p)) {
+          exact.set(p, b[i]);
+          souple.set(p.toLowerCase(), b[i]);
+        }
+      });
+    }
+    motifs.sort((a, b) => b.poids - a.poids);
+  }
+  function remplir(en, trous, fond) {
+    let n = 0;
+    const val = (i) => {
+      const v = trous[i] ?? "", t = v.trim();
+      return t ? v.replace(t, () => chercher(t, fond + 1) ?? nombres(t)) : v;
+    };
+    return en.replace(/\{(\d*)(?:\|([^|}]*)\|([^}]*))?\}/g, (_, i, un, plusieurs) => {
+      const k2 = i ? Number(i) - 1 : n++;
+      return un === void 0 ? val(k2) : /^[−-]?(?:0|1)(?:[.,]\d+)?$/.test((trous[k2] ?? "").trim()) && !/^0$/.test((trous[k2] ?? "").trim()) ? un : plusieurs;
+    });
+  }
+  function chercher(s, fond = 0) {
+    const cle = net(s);
+    if (!cle || !/\p{L}/u.test(cle)) return null;
+    const deja = memoire.get(cle);
+    if (deja !== void 0) return deja;
+    const rendre2 = (v) => {
+      if (v === null && fond) return null;
+      if (memoire.size > 8e3) memoire.clear();
+      memoire.set(cle, v);
+      return v;
+    };
+    const e = exact.get(cle);
+    if (e !== void 0) return rendre2(e);
+    const bas = souple.get(cle.toLowerCase());
+    if (bas !== void 0) {
+      const c = cle.charAt(0);
+      return rendre2((c === c.toLowerCase() ? bas.charAt(0).toLowerCase() : bas.charAt(0).toUpperCase()) + bas.slice(1));
+    }
+    const autre2 = cle.endsWith(".") ? cle.slice(0, -1) : `${cle}.`, point = exact.get(autre2);
+    if (point !== void 0) return rendre2(cle.endsWith(".") ? `${point}.` : point.replace(/\.$/, ""));
+    if (fond > 7) return null;
+    const cite = /^«\s*([^«»]*?)\s*»$/u.exec(cle);
+    if (cite) {
+      const dedans = chercher(cite[1], fond + 1);
+      return rendre2(dedans === null ? null : `“${dedans}”`);
+    }
+    const l = cle.split(/(?<=[.!?…»])\s+(?=\p{Lu}|\d|«)/u);
+    if (l.length > 1) {
+      const t = l.map((x3) => chercher(x3, fond + 1));
+      if (t.every((x3) => x3 !== null && !FRANCAIS.test(x3))) return rendre2(t.join(" "));
+    }
+    const avecNombre = (x3) => {
+      const m = /^(.+?)( \(\d+\))$/u.exec(x3), v = m && (exact.get(m[1]) ?? souple.get(m[1].toLowerCase()));
+      return v ? v + m[2] : null;
+    };
+    const elements = cle.replace(/\.$/, "").split(/,\s+/);
+    if (elements.length > 1) {
+      const t = elements.map((x3) => /\p{L}/u.test(x3) ? avecNombre(x3) ?? exact.get(x3) ?? souple.get(x3.toLowerCase()) ?? (/^\p{L}+ [\p{Lu}\d]+$/u.test(x3) ? chercher(x3, fond + 1) : null) : nombres(x3));
+      if (t.every((x3) => x3 !== null)) return rendre2(t.map((x3, i) => (/^\p{Lu}/u.test(elements[i]) ? x3.charAt(0).toUpperCase() : x3.charAt(0).toLowerCase()) + x3.slice(1)).join(", ") + (cle.endsWith(".") ? "." : ""));
+    }
+    for (const m of motifs) {
+      if (!cle.includes(m.temoin.trim())) continue;
+      const r = m.re.exec(cle), sans = !r && cle.endsWith(".") ? m.re.exec(cle.slice(0, -1)) : null;
+      if (r ?? sans) return rendre2(remplir(m.en, (r ?? sans).slice(1), fond) + (sans ? "." : ""));
+    }
+    for (const coupe of [/(?<=[.!?…»])\s+/u, /\s*[,;]\s+(?:et\s+|ou\s+)?/u, /\s+[·|]\s+/u, /\s+[→×=]\s+/u, /\s+(?:et|ou)\s+/u, /\s*:\s+/u, /\s*\(|\)\s*/u]) {
+      const l2 = cle.split(coupe);
+      if (l2.length < 2) continue;
+      const t = l2.map((x3) => chercher(x3, fond + 1));
+      const lies = cle.match(new RegExp(coupe.source, "gu"));
+      if ((t.some((x3) => x3 !== null) || lies.some((x3) => /\b(?:et|ou)\b/.test(x3))) && l2.every((x3, i) => t[i] !== null || !FRANCAIS.test(x3))) {
+        let i = 0;
+        return rendre2(l2.map((x3, k2) => (t[k2] ?? nombres(x3)) + (k2 < l2.length - 1 ? lies[i++].replace(/\bet\b/, "and").replace(/\bou\b/, "or").replace(/\s+:/, ":") : "")).join(""));
+      }
+    }
+    if (cle.length < 90 && fond < 8) for (let i = cle.lastIndexOf(" "); i > 0; i = cle.lastIndexOf(" ", i - 1)) {
+      const g = cle.slice(0, i), d = cle.slice(i + 1), eg = exact.get(g) ?? souple.get(g.toLowerCase());
+      if (eg === void 0) continue;
+      const ed = /\p{L}/u.test(d) ? chercher(d, Math.max(fond + 1, 5)) : nombres(d);
+      if (ed !== null) return rendre2(`${g.charAt(0) === g.charAt(0).toLowerCase() ? eg.charAt(0).toLowerCase() + eg.slice(1) : eg.charAt(0).toUpperCase() + eg.slice(1)} ${ed}`);
+    }
+    return rendre2(null);
+  }
+  var FRANCAIS = /(?:^|[^\p{L}])(?:le|la|les|des|du|une|un|est|sont|pour|avec|sans|dans|sur|votre|vos|vous|ce|cette|qui|que|pas|par|au|aux|ou|son|sa|ses|et|en)(?![\p{L}])|(?<!\p{L})[lLdDnNsScCjJ]['’]\p{L}/u;
+  function traduire(s) {
+    const t = s.trim();
+    if (!t || actuelle === "fr") return s;
+    const en = chercher(t) ?? (FRANCAIS.test(t) ? t : nombres(t));
+    return (/^[:;?!]/.test(en) ? s.trimStart() : s).replace(t, () => en).replace(/“\s+$/, "“").replace(/^\s+”/, "”");
+  }
+  var garde = null;
+  var langue = () => actuelle;
+  var origine = /* @__PURE__ */ new WeakMap();
+  var attributs = /* @__PURE__ */ new WeakMap();
+  var exclu = (e) => !e || !!e.closest(HORS) || e.closest("[lang]") !== racine && e.closest("[lang]") !== null;
+  function unTexte(n) {
+    const v = n.nodeValue ?? "", o = origine.get(n);
+    if (!/[\p{L}\d«»]/u.test(v) || o?.en === v || exclu(n.parentElement)) return;
+    const en = traduire(v);
+    origine.set(n, { fr: v, en });
+    if (en !== v) n.nodeValue = en;
+  }
+  function unAttribut(e, a) {
+    const v = e.getAttribute(a);
+    if (!v || attributs.get(e)?.[a]?.en === v || e.closest("[lang]") !== racine && e.closest("[lang]") || e.closest("[translate=no]")) return;
+    const en = traduire(v), m = attributs.get(e) ?? {};
+    m[a] = { fr: v, en };
+    attributs.set(e, m);
+    if (en !== v) e.setAttribute(a, en);
+  }
+  function parcourir(r) {
+    if (r.nodeType === 3) return unTexte(r);
+    if (r.nodeType !== 1) return;
+    const w = document.createTreeWalker(r, 5);
+    for (let n = r; n; n = w.nextNode()) if (n.nodeType === 3) unTexte(n);
+    else for (const a of ATTRIBUTS) if (n.hasAttribute(a)) unAttribut(n, a);
+  }
+  function revenir(r) {
+    const w = document.createTreeWalker(r, 5);
+    for (let n = r; n; n = w.nextNode()) {
+      if (n.nodeType === 3) {
+        const o = origine.get(n);
+        if (o && o.en === n.nodeValue) n.nodeValue = o.fr;
+        origine.delete(n);
+      } else {
+        for (const [a, o] of Object.entries(attributs.get(n) ?? {})) if (n.getAttribute(a) === o.en) n.setAttribute(a, o.fr);
+        attributs.delete(n);
+      }
+    }
+  }
+  function parler(l) {
+    if (l === actuelle) return;
+    actuelle = l;
+    racine.lang = l;
+    if (l === "en") {
+      parcourir(racine);
+      garde = new MutationObserver((lot) => {
+        for (const m of lot) if (m.type === "childList") m.addedNodes.forEach(parcourir);
+        else if (m.type === "characterData") unTexte(m.target);
+        else unAttribut(m.target, m.attributeName);
+      });
+      garde.observe(racine, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ATTRIBUTS });
+    } else {
+      garde?.disconnect();
+      garde = null;
+      revenir(racine);
+    }
+    preparerBoutons();
+    dispatchEvent(new Event("langue"));
+    dispatchEvent(new Event("resize"));
+  }
+  var preparerBoutons = () => document.querySelectorAll("[data-langue]").forEach(preparer);
+  function preparer(b) {
+    const l = actuelle === "fr" ? "en" : "fr", long = l === "en" ? "English version" : "Version française";
+    b.lang = l;
+    if (b.dataset["langue"] === "long") {
+      b.textContent = long;
+      return;
+    }
+    b.textContent = l.toUpperCase();
+    b.setAttribute("aria-label", `${l.toUpperCase()}, ${long}`);
+  }
+  function traduireDocument(html) {
+    if (actuelle === "fr") return html;
+    const d = new DOMParser().parseFromString(html, "text/html");
+    if (d.documentElement.lang === "en" || d.documentElement.translate === false) return html;
+    const w = d.createTreeWalker(d.documentElement, 5);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const e = n.nodeType === 3 ? n.parentElement : n, l = e.closest("[lang]");
+      if (e.closest(HORS) || l && l !== d.documentElement) continue;
+      if (n.nodeType === 3) n.nodeValue = traduire(n.nodeValue ?? "");
+      else for (const a of ATTRIBUTS) if (e.hasAttribute(a)) e.setAttribute(a, traduire(e.getAttribute(a)));
+    }
+    d.documentElement.lang = "en";
+    return `<!doctype html>
+${d.documentElement.outerHTML}
+`;
+  }
+  function traduireTableau(csv) {
+    if (actuelle === "fr") return csv;
+    const cellule = (brut) => {
+      const cite = brut.startsWith('"'), v = cite ? brut.slice(1, -1).replaceAll('""', '"') : brut;
+      const t = /^-?\d+,\d+$/.test(v) ? v.replace(",", ".") : v && !/^'/.test(v) ? traduire(v) : v;
+      return /[,"\n]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t;
+    };
+    return csv.replace(/("(?:[^"]|"")*"|[^;"\r\n\ufeff]+)|;/g, (m) => m === ";" ? "," : cellule(m));
+  }
+  var traduireNom = (nom) => actuelle === "fr" ? nom : nom.replace(/(-|^)(confidentiel(?:le)?|journal|rappel|preparation|comparatif|enjeux|dossier|compte-rendu|suivi|releve|grille|consigne|mandat|proces-verbal|cahier|resultats|cas)(?=[-.])/g, (_, t, m) => t + { journal: "log", rappel: "reminder", confidentiel: "confidential", confidentielle: "confidential", preparation: "preparation", comparatif: "comparison", enjeux: "issues", dossier: "file", "compte-rendu": "report", suivi: "progress", releve: "record", grille: "grid", consigne: "instructions", mandat: "mandate", "proces-verbal": "acceptance-report", cahier: "test-plan", resultats: "results", cas: "cases" }[m]);
+  var ecrireChamp = (v) => Number.isFinite(v) ? actuelle === "fr" ? String(v).replace(".", ",") : String(v) : "";
+  function lireChamp(s) {
+    const t = s.replace(/[\s\u00a0\u202f]/g, "");
+    return t === "" ? NaN : Number(actuelle === "fr" ? t.replace(",", ".") : t.replace(/,(?=\d{3}(?!\d))/g, "").replace(",", "."));
+  }
+  function changerContenu(v, vers2, textes, sauf = []) {
+    const table = /* @__PURE__ */ new Map();
+    for (const fr of textes) {
+      const en = chercher(fr);
+      if (en && en !== fr) {
+        if (vers2 === "en") table.set(fr, en);
+        else table.set(en, fr);
+      }
+    }
+    const aller2 = (x3) => typeof x3 === "string" ? table.get(x3) ?? x3 : Array.isArray(x3) ? x3.map(aller2) : x3 && typeof x3 === "object" ? Object.fromEntries(Object.entries(x3).map(([k2, y]) => [k2, sauf.includes(k2) ? y : aller2(y)])) : x3;
+    return aller2(v);
+  }
+  function installerLangue(dico) {
+    charger(dico);
+    let choix2 = new URLSearchParams(location.search).get("lang");
+    try {
+      choix2 ??= localStorage.getItem(CLE2);
+    } catch {
+    }
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("[data-langue]")) return;
+      parler(actuelle === "fr" ? "en" : "fr");
+      try {
+        localStorage.setItem(CLE2, actuelle);
+      } catch {
+      }
+    });
+    preparerBoutons();
+    if (choix2 === "en" || choix2 !== "fr" && !(navigator.languages ?? [navigator.language]).some((l) => /^fr\b/i.test(l))) parler("en");
+  }
+
   // src/ui/affichage.ts
   var REGLAGES = [
     ["taille", "Taille du texte", [["", "Normale"], ["grande", "Grande"], ["tres-grande", "Très grande"]]],
@@ -2018,24 +2307,30 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     ["theme", "Couleurs", [["", "Comme l'appareil"], ["light", "Claires"], ["dark", "Sombres"]]],
     ["calme", "Animations", [["", "Comme l'appareil"], ["oui", "Aucune"]]]
   ];
-  var CLE2 = "affichage/1";
+  var SUITE = [
+    ["PARETO", "Pareto", "Préparer : trois offres qui se valent pour vous"],
+    ["MANDAT", "Mandat", "Négocier : un agent IA tenu par votre mandat"],
+    ["DÉBRIEF", "Debrief", "Analyser : ce que la transcription prouve"],
+    ["RECETTE", "Recette", "Recetter : éprouver un agent IA avant de le livrer"]
+  ];
+  var CLE3 = "affichage/1";
   var x2 = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  var racine = document.documentElement;
+  var racine2 = document.documentElement;
   function lire2() {
-    return Object.fromEntries(REGLAGES.map(([k2]) => [k2, racine.dataset[k2] ?? ""]));
+    return Object.fromEntries(REGLAGES.map(([k2]) => [k2, racine2.dataset[k2] ?? ""]));
   }
   function regler(k2, v) {
-    if (v) racine.dataset[k2] = v;
-    else delete racine.dataset[k2];
+    if (v) racine2.dataset[k2] = v;
+    else delete racine2.dataset[k2];
     try {
-      localStorage.setItem(CLE2, JSON.stringify(lire2()));
+      localStorage.setItem(CLE3, JSON.stringify(lire2()));
     } catch {
     }
     dispatchEvent(new Event("affichage"));
     dispatchEvent(new Event("resize"));
   }
-  var calme = () => racine.dataset["calme"] === "oui" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var echelleTexte = () => parseFloat(getComputedStyle(racine).fontSize) / 16;
+  var calme = () => racine2.dataset["calme"] === "oui" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var echelleTexte = () => parseFloat(getComputedStyle(racine2).fontSize) / 16;
   function installerAide(a) {
     const d = document.createElement("dialog");
     d.id = "aide-affichage";
@@ -2043,11 +2338,14 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     d.innerHTML = `<div class="aide-tete"><h2 id="aide-titre" tabindex="-1">Affichage et aide</h2><button type="button" data-fermer-aide>Fermer</button></div>
     <div class="aide-corps">
     <button type="button" class="bouton-chercher" data-palette>Chercher une action</button>
+    <button type="button" class="bouton-chercher" data-langue="long"></button>
     <form class="reglages">${REGLAGES.map(([k2, nom, l]) => `<fieldset><legend>${nom}</legend><div>${l.map(([v, t]) => `<label><input type="radio" name="${k2}" value="${v}"><span>${t}</span></label>`).join("")}</div></fieldset>`).join("")}</form>
     <h3>Comment ça marche</h3><ol class="aide-etapes">${a.etapes.map(([t, s]) => `<li><b>${x2(t)}.</b> ${x2(s)}</li>`).join("")}</ol>
     <h3>Les mots utiles</h3><dl class="aide-mots">${Object.entries(a.mots).map(([t, s]) => `<div><dt>${x2(t.charAt(0).toUpperCase() + t.slice(1))}</dt><dd>${x2(s)}</dd></div>`).join("")}</dl>
-    ${a.clavier?.length ? `<h3>Au clavier</h3><dl class="aide-mots">${a.clavier.map(([t, s]) => `<div><dt>${x2(t)}</dt><dd>${x2(s)}</dd></div>`).join("")}</dl>` : ""}</div>`;
+    ${a.clavier?.length ? `<h3>Au clavier</h3><dl class="aide-mots">${a.clavier.map(([t, s]) => `<div><dt>${x2(t)}</dt><dd>${x2(s)}</dd></div>`).join("")}</dl>` : ""}
+    <h3>Les quatre outils</h3><ul class="aide-suite">${SUITE.map(([nom, page, role]) => `<li><a href="https://skysaks.github.io/${page}/" rel="noopener"${document.title.toUpperCase().includes(nom) ? ' aria-current="page"' : ""}><b translate="no">${nom}</b> ${role}</a></li>`).join("")}</ul></div>`;
     document.body.append(d);
+    preparerBoutons();
     const f = d.querySelector("form");
     f.addEventListener("change", (e) => {
       const i = e.target;
@@ -2065,11 +2363,11 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     p.setAttribute("role", "dialog");
     p.setAttribute("aria-labelledby", "definition-mot");
     document.body.append(p);
-    let origine = null;
+    let origine2 = null;
     p.addEventListener("toggle", (e) => {
       if (e.newState === "closed") {
-        const o = origine;
-        origine = null;
+        const o = origine2;
+        origine2 = null;
         if (o?.isConnected && p.contains(document.activeElement)) o.focus();
       }
     });
@@ -2081,7 +2379,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       else if (b) {
         const m = b.dataset["mot"];
         p.innerHTML = `<div><b id="definition-mot">${x2(m.charAt(0).toUpperCase() + m.slice(1))}</b><button type="button" data-fermer-mot>Fermer</button></div><p tabindex="-1">${x2(a.mots[m] ?? "")}</p>`;
-        origine = b;
+        origine2 = b;
         p.showPopover();
         p.querySelector("p").focus();
       }
@@ -2105,13 +2403,13 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       else if (v.nodeType === Node.TEXT_NODE) {
         if (v.nodeValue !== n.nodeValue) v.nodeValue = n.nodeValue;
       } else if (v instanceof Element && n instanceof Element) {
-        attributs(v, n);
+        attributs2(v, n);
         fusion(v, n);
       }
     });
     for (const v of vieux.slice(neufs.length)) a.removeChild(v);
   }
-  function attributs(v, n) {
+  function attributs2(v, n) {
     for (const { name } of [...v.attributes]) if (!n.hasAttribute(name) && !(name === "open" && v instanceof HTMLDetailsElement)) v.removeAttribute(name);
     for (const { name, value } of [...n.attributes]) if (v.getAttribute(name) !== value) v.setAttribute(name, value);
     if (v instanceof HTMLInputElement && v !== document.activeElement) {
@@ -2125,7 +2423,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       });
     }
   }
-  var nb2 = (v, d = 0) => v.toLocaleString("fr-FR", { maximumFractionDigits: d });
+  var nb2 = (v, d = 0) => !Number.isFinite(v) ? "?" : v.toLocaleString("fr-FR", { maximumFractionDigits: d });
 
   // src/ui/etat.ts
   var etat_exports = {};
@@ -2137,12 +2435,14 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     base: () => base,
     blocage: () => blocage,
     calcul: () => calcul,
-    charger: () => charger,
+    changerLangue: () => changerLangue,
+    charger: () => charger2,
     dossier: () => dossier,
     dossiers: () => dossiers,
     estDossier: () => estDossier,
     estFichierDossier: () => estFichierDossier,
     etat: () => etat,
+    fournir: () => fournir,
     garder: () => garder,
     lireReponse: () => lireReponse2,
     mandat: () => mandat,
@@ -2250,7 +2550,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
   };
 
   // src/ui/etat.ts
-  var CLE3 = "pareto/v1";
+  var CLE4 = "pareto/v1";
   var CLE_DOSSIERS = "pareto/dossiers";
   var MAX_DOSSIERS = 40;
   var HISTORIQUE = 60;
@@ -2273,7 +2573,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     }
     derniere = p;
     try {
-      localStorage.setItem(CLE3, p);
+      localStorage.setItem(CLE4, p);
     } catch {
     }
     ranger();
@@ -2312,7 +2612,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
   }
   function supprimerDossier(id) {
     poser(dossiers().filter((d) => d.id !== id));
-    if (etat.exemple === id) charger("saas");
+    if (etat.exemple === id) charger2("saas");
     else prevenir();
   }
   var estFichierDossier = (v) => typeof v === "object" && v !== null && v.schema === SCHEMA;
@@ -2323,6 +2623,10 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     prevenir();
   }
   function appliquer(p) {
+    for (const e of p.projet.enjeux) {
+      e.ideal ??= NaN;
+      e.limite ??= NaN;
+    }
     Object.assign(etat, p, { ajuste: null });
     calculer({ garderLot: true });
   }
@@ -2331,7 +2635,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     if (!p) return;
     derniere = p;
     try {
-      localStorage.setItem(CLE3, p);
+      localStorage.setItem(CLE4, p);
     } catch {
     }
     appliquer(JSON.parse(p));
@@ -2339,7 +2643,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
   }
   function restaurer() {
     try {
-      const p = JSON.parse(localStorage.getItem(CLE3) ?? "null");
+      const p = JSON.parse(localStorage.getItem(CLE4) ?? "null");
       if (p?.projet?.enjeux && Array.isArray(p.lot)) {
         appliquer(p);
         derniere = photo();
@@ -2347,12 +2651,12 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       }
     } catch {
     }
-    charger("saas");
+    charger2("saas");
     return false;
   }
   function photoNeuve(p) {
     const x3 = EXEMPLES[p.exemple];
-    return x3 && JSON.stringify(x3.projet) === JSON.stringify(p.projet) && !Object.keys(p.reaction).length ? photo() : "";
+    return x3 && JSON.stringify(x3.projet) === JSON.stringify(vers("fr", p.projet)) && !Object.keys(p.reaction).length ? photo() : "";
   }
   var cleEspace = "";
   var espace2 = null;
@@ -2420,13 +2724,32 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     memoriser();
     prevenir();
   };
-  function charger(k2, projet) {
+  function charger2(k2, projet) {
     etat.exemple = projet || !EXEMPLES[k2] ? nouveauDossier() : k2;
-    etat.projet = structuredClone(projet ?? EXEMPLES[k2]?.projet ?? VIERGE);
+    etat.projet = vers(langue(), structuredClone(projet ?? EXEMPLES[k2]?.projet ?? VIERGE));
     modifier(() => {
     });
   }
   var VIERGE = { titre: "Ma négociation", devise: "EUR", role: "vendeur", enjeux: [], reserve: 35, cible: 64, ecart: 4, contreparties: [], tours: [] };
+  var textesFournis = /* @__PURE__ */ new Set(["Nouvel enjeu", "Option préférée", "Option de repli", "Offre fictive A", "Offre fictive B", "Offre fictive C", "Prix", "Délai", "Volume", "Durée", "Paiement", "Enjeu libre", "semaines", "unités", "mois", "jours"]);
+  for (const p of [VIERGE, ...[...Object.values(EXEMPLES), ...Object.values(MODELES_METIER)].map((m) => m.projet)]) {
+    textesFournis.add(p.titre);
+    for (const e of p.enjeux) {
+      textesFournis.add(e.libelle);
+      if (e.unite) textesFournis.add(e.unite);
+      for (const o of e.options) textesFournis.add(o.nom);
+    }
+  }
+  var vers = (l, v) => changerContenu(v, l, textesFournis, ["id", "type", "role", "courbe", "autreVeut", "exemple", "langue", "devise"]);
+  var fournir = (v) => vers(langue(), v);
+  function changerLangue() {
+    const l = langue(), { projet, lot, reaction } = etat;
+    Object.assign(etat, vers(l, { projet, lot, reaction }));
+    passe.splice(0, passe.length, ...passe.map((p) => JSON.stringify(vers(l, JSON.parse(p)))));
+    calculer({ garderLot: true });
+    derniere = photo();
+    prevenir();
+  }
   var restructurer = (f) => modifier((p) => {
     f(p);
     p.tours = [];
@@ -6328,7 +6651,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
   <div class="reglage"><label for="cible">Valeur visée pour vous</label><output>${nb2(p.cible)} sur 100</output>${curseur("cible", "cible", p.reserve, 95, p.cible, "Valeur visée pour vous")}</div>
   <div class="reglage"><label for="ecart">Écart toléré entre les trois</label><output>${nb2(p.ecart)} points</output>${curseur("ecart", "ecart", 1, 12, p.ecart, "Écart toléré entre les trois offres")}</div>
   <section class="remise" aria-label="Négocier par écrit"><h3>Négocier par écrit</h3><p class="note">Vous collez chaque message reçu, le copilote écrit la réponse sans jamais dépasser ces limites.</p><div class="fichiers"><button data-a="copilote">Continuer dans le copilote</button><button data-a="onglet" data-v="comparer">Comparer des offres reçues</button></div></section>
-  <section class="remise" aria-label="Documents pour le client"><h3>À remettre au client</h3>${segment("langue", 0, p.langue ?? "fr", [["fr", "En français"], ["en", "En anglais"]], "Langue des documents")}<div class="fichiers"><button data-a="fiche">Page à envoyer</button><button data-a="copier">Copier le texte</button></div></section>`;
+  <section class="remise" aria-label="Documents pour le client"><h3>À remettre au client</h3>${segment("langue", 0, p.langue ?? langue(), [["fr", "En français"], ["en", "En anglais"]], "Langue des documents")}<div class="fichiers"><button data-a="fiche">Page à envoyer</button><button data-a="copier">Copier le texte</button></div></section>`;
   }
   function demande(d) {
     const { espace: e } = calcul;
@@ -6422,7 +6745,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
   <div class="defile"><table class="recues"><thead><tr><th scope="col">Enjeu</th>${offres2.map((o, k2) => `<th scope="col"><input id="rn-${k2}" data-a="recue-nom" data-k="${k2}" value="${echapper(o.nom)}" aria-label="Nom de l'offre ${k2 + 1}" maxlength="60"></th>`).join("")}</tr></thead>
   <tbody>${e.enjeux.map((j, i) => `<tr><th scope="row">${echapper(j.libelle)}${j.unite ? `<small>${echapper(j.unite)}</small>` : ""}</th>${offres2.map((o, k2) => {
       const v = o.valeurs[j.id], hors = notes[k2].hors.includes(j.id) ? ' aria-invalid="true"' : "", nom = `aria-label="${echapper(j.libelle)}, ${echapper(o.nom)}"`;
-      return `<td>${j.type === "choix" ? `<select id="r-${k2}-${i}" data-a="recue" data-k="${k2}" data-i="${i}" ${nom}${hors}><option value="">Non précisé</option>${toutesOptions(i).map((q) => `<option value="${echapper(q)}"${q === v ? " selected" : ""}>${echapper(q)}</option>`).join("")}</select>` : `<input id="r-${k2}-${i}" data-a="recue" data-k="${k2}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="?" value="${typeof v === "number" ? nb2(v, 4) : ""}" ${nom}${hors}>`}</td>`;
+      return `<td>${j.type === "choix" ? `<select id="r-${k2}-${i}" data-a="recue" data-k="${k2}" data-i="${i}" ${nom}${hors}><option value="">Non précisé</option>${toutesOptions(i).map((q) => `<option value="${echapper(q)}"${q === v ? " selected" : ""}>${echapper(q)}</option>`).join("")}</select>` : `<input id="r-${k2}-${i}" data-a="recue" data-k="${k2}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="?" value="${typeof v === "number" ? ecrireChamp(Number(v.toFixed(4))) : ""}" ${nom}${hors}>`}</td>`;
     }).join("")}</tr>`).join("")}</tbody>
   <tfoot><tr><td></td>${offres2.map((o, k2) => `<td><button class="lien rouge" data-a="recue-oter" data-k="${k2}" aria-label="Retirer ${echapper(o.nom)}">Retirer</button></td>`).join("")}</tr></tfoot></table></div>
   <div class="fichiers">${offres2.length < MAX_OFFRES ? `<button data-a="recue-ajouter">Ajouter une offre</button>` : ""}<button data-a="comparatif">Fiche de décision</button><button data-a="comparatif-csv">Tableau Excel</button></div>
@@ -6448,7 +6771,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     "Paiement": { unite: "jours", ideal: 15, limite: 60, pas: 15 },
     "Enjeu libre": { unite: "", ideal: 10, limite: 0, pas: 1 }
   };
-  var saisie = (id, champ, i, val, nom, num2 = true) => `<input id="${id}" data-a="champ" data-c="${champ}" data-i="${i}" value="${echapper(typeof val === "number" ? Number.isFinite(val) ? String(val).replace(".", ",") : "" : val)}" aria-label="${echapper(nom)}" ${num2 ? 'inputmode="decimal"' : 'maxlength="60"'} autocomplete="off">`;
+  var saisie = (id, champ, i, val, nom, num2 = true) => `<input id="${id}" data-a="champ" data-c="${champ}" data-i="${i}" value="${echapper(typeof val === "string" ? val : ecrireChamp(val))}" aria-label="${echapper(nom)}" ${num2 ? 'inputmode="decimal"' : 'maxlength="60"'} autocomplete="off">`;
   var segment = (action, i, val, choix2, nom = "") => `<div class="segment" role="group" aria-label="${echapper(nom)}">${choix2.map(([v, n]) => `<button data-a="${action}" data-i="${i}" data-v="${v}" aria-pressed="${v === val}">${n}</button>`).join("")}</div>`;
   var choixSegment = (nom, action, i, val, choix2, classe = "") => `<div class="champ ${classe}"><span aria-hidden="true">${nom}</span>${segment(action, i, val, choix2, nom)}</div>`;
   function depart() {
@@ -6538,9 +6861,9 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     const n = p.tours.length;
     const k2 = c.moyenne.indexOf(Math.max(...c.moyenne));
     const max = Math.max(...c.haut);
-    const net = n > 0 && c.bas[k2] > 1 / e.n;
+    const net2 = n > 0 && c.bas[k2] > 1 / e.n;
     return `
-  <h2>${n === 0 ? "Vous ne savez encore rien de ses priorités" : net ? `Il semble tenir surtout à : ${echapper(e.enjeux[k2].libelle.toLowerCase())}` : "Aucune priorité ne se détache encore"}</h2>
+  <h2>${n === 0 ? "Vous ne savez encore rien de ses priorités" : net2 ? `Il semble tenir surtout à : ${echapper(e.enjeux[k2].libelle.toLowerCase())}` : "Aucune priorité ne se détache encore"}</h2>
   <p class="note">${n === 0 ? "Point de départ : chaque enjeu compte autant. Indiquez l'offre qu'il préfère, celle qu'il écarte ou sa contre-offre : l'estimation se resserre." : `Estimation après ${n} ${n > 1 ? "réactions" : "réaction"}. La barre couvre 80 % des hypothèses plausibles.`}</p>
   <div class="poids" role="table" aria-label="Priorités estimées de l'autre">${e.enjeux.map((j, i) => `<div role="row"><span role="cell">${echapper(j.libelle)}</span><div class="piste" aria-hidden="true"><i class="naif" style="left:${100 / e.n / max}%"></i><i class="barre" style="left:${100 * c.bas[i] / max}%;width:${100 * (c.haut[i] - c.bas[i]) / max}%"></i><i class="point" style="left:${100 * c.moyenne[i] / max}%"></i></div><b role="cell">${nb2(100 * c.moyenne[i])} %<small>${nb2(100 * c.bas[i])} à ${nb2(100 * c.haut[i])}</small></b></div>`).join("")}</div>
   <p class="note">Trait gris : priorités égales, l'hypothèse sans information.</p>
@@ -6658,6 +6981,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
         li.id = `palette-${k2}`;
         li.setAttribute("role", "option");
         nom.textContent = c.nom;
+        nom.translate = !c.telQuel;
         li.append(nom);
         if (c.groupe || c.note) {
           const s = document.createElement("small");
@@ -6679,13 +7003,14 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       d.close();
       c.faire();
     };
+    const nommer = (l2) => langue() === "fr" ? l2 : l2.map((c) => ({ ...c, nom: c.telQuel ? c.nom : traduire(c.nom), mots: `${c.nom} ${c.mots ?? ""} ${traduire(c.mots ?? "")}`, ...c.groupe ? { groupe: traduire(c.groupe) } : {}, ...c.note ? { note: traduire(c.note) } : {} }));
     const ouvrir2 = () => {
       if (!d.isConnected) return;
       if (d.open) {
         d.close();
         return;
       }
-      toutes = commandes();
+      toutes = nommer(commandes());
       z.value = "";
       rendre2();
       d.showModal();
@@ -6718,18 +7043,764 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     });
   }
 
+  // src/langues/en.json
+  var en_default = {
+    "Tableau vide. Première ligne : les noms. Ensuite, une ligne par enjeu.": "Empty table. First row: the names. Then one row per issue.",
+    "Offre {}": "Offer {}",
+    "Il manque les noms des offrants, sur la première ligne.": "The bidders' names are missing from the first row.",
+    NFD: "",
+    "Aucune ligne ne correspond à vos enjeux : {}.": "No row matches your issues: {}.",
+    "non précisé": "not specified",
+    "Note au plus bas": "Lowest score",
+    "Note au plus haut": "Highest score",
+    "Première, en % des variantes d'importance": "First, in % of the importance variants",
+    "Limites dépassées": "Limits exceeded",
+    "hors limite": "over the limit",
+    "{} % des cas": "{}% of cases",
+    écartée: "ruled out",
+    "Comparatif : {}": "Comparison: {}",
+    "{}, {}. Document interne.": "{}, {}. Internal document.",
+    Critère: "Criterion",
+    Poids: "Weight",
+    Visé: "Target",
+    Limite: "Limit",
+    "Note sur 100": "Score out of 100",
+    "Première dans": "First in",
+    "Comment lire ces notes": "How to read these scores",
+    "Chaque critère va de 0 (la limite) à 100 (l'objectif), puis compte selon son poids. Dépasser l'objectif ne rapporte rien de plus. Une valeur non précisée donne une fourchette.": "Each criterion runs from 0 (the limit) to 100 (the target), then counts according to its weight. Going beyond the target earns nothing more. An unspecified value gives a range.",
+    "« Première dans » : le classement refait sur {} variantes, où l'importance de chaque critère varie d'environ un tiers. Sous 70 %, l'écart ne suffit pas pour trancher sur la note seule.": "“First in”: the ranking redone over {} variants, where the importance of each criterion shifts by about a third. Below 70%, the gap is not enough to decide on the score alone.",
+    "Dossier PARETO illisible : {}.": "Unreadable PARETO file: {}.",
+    "format inconnu": "unknown format",
+    "enjeu {}": "issue {}",
+    "deux enjeux portent le même identifiant": "two issues share the same identifier",
+    "Ma négociation": "My negotiation",
+    EUR: "",
+    Offre: "Offer",
+    SaaS: "SaaS",
+    "Abonnement logiciel, équipe commerciale": "Software subscription, sales team",
+    "Prix par licence": "Price per licence",
+    "€/mois": "€/month",
+    Licences: "Licences",
+    Engagement: "Commitment",
+    Paiement: "Payment",
+    "Annuel d'avance": "Yearly in advance",
+    Trimestriel: "Quarterly",
+    Mensuel: "Monthly",
+    "Mise en service": "Go-live",
+    Recrutement: "Hiring",
+    "Proposition d'embauche, responsable commercial": "Job offer, sales manager",
+    "Salaire brut annuel": "Gross annual salary",
+    "Variable annuel": "Annual bonus",
+    Télétravail: "Remote work",
+    "Délai d'arrivée": "Time to start",
+    "Congés supplémentaires": "Extra leave",
+    Prestation: "Services",
+    "Refonte de site, mission au forfait": "Website redesign, fixed-price project",
+    Forfait: "Fixed fee",
+    "Délai de livraison": "Delivery time",
+    Acompte: "Deposit",
+    "Cycles de corrections": "Rounds of revisions",
+    "Droits d'usage": "Usage rights",
+    "Licence 2 ans": "2-year licence",
+    "Licence 5 ans": "5-year licence",
+    "Cession complète": "Full transfer",
+    "{} d'au moins {}": "{} of at least {}",
+    "{} d'au plus {}": "{} of at most {}",
+    "Si nous convenons de ceci : {}, alors je peux accepter ceci : {}.": "If we agree on this: {}, then I can accept this: {}.",
+    "{} : {} plutôt que {}": "{}: {} rather than {}",
+    "Entre {} et {}, qu'est-ce qui pèse le plus pour vous ?": "Between {} and {}, which matters most to you?",
+    "S'il fallait bouger sur un seul point, {} serait-il le plus simple de votre côté ?": "If you could move on only one point, would {} be the easiest on your side?",
+    "Qui d'autre doit valider, et sur quels critères ?": "Who else has to approve, and on what criteria?",
+    "Que se passe-t-il pour vous si rien n'est signé ce mois-ci ?": "What happens on your side if nothing is signed this month?",
+    "Qu'est-ce qui vous a fait écarter les autres formules ?": "What made you rule out the other options?",
+    "Vous vendez": "You are selling",
+    "Vous achetez": "You are buying",
+    "Le pire que vous signeriez, par exemple :": "The worst you would sign, for example:",
+    "Il vaut plus que votre réserve : relevez-la.": "It is worth more than your reserve: raise the reserve.",
+    "Sans accord ici, vous avez : {}.{}": "Without a deal here, you have: {}.{}",
+    "Plan B non renseigné.": "No plan B entered.",
+    "Écrivez ce que vous ferez sans accord": "Write down what you will do without a deal",
+    ": c'est ce qui fixe votre vraie limite.": ": that is what sets your real limit.",
+    ABC: "",
+    "Vos offres d'ouverture": "Your opening offers",
+    "Pour vous": "For you",
+    "Ne dites jamais qu'elles se valent pour vous.": "Never say that they are worth the same to you.",
+    "Ouverture : {}": "Opening: {}",
+    "Dernier palier.": "Last step.",
+    "Rien ne le compense dans vos limites : refusez, ou cédez en connaissance de cause.": "Nothing makes up for it within your limits: refuse, or concede knowingly.",
+    "S'il demande, demandez": "If they ask, ask for",
+    "S'il demande": "If they ask for",
+    "Demandez en échange": "Ask for in return",
+    "Soit, en {}": "That is, in {}",
+    "Si {}, alors {}.": "If {}, then {}.",
+    "Vos règles": "Your rules",
+    "Ce qui semble compter pour lui": "What seems to matter to them",
+    "Estimation tirée de ses réactions, à vérifier en lui posant la question.": "Estimate drawn from their reactions. Check it by asking them.",
+    "Préparation confidentielle : {}": "Confidential preparation: {}",
+    "Confidentiel, à garder pour vous": "Confidential, for your eyes only",
+    "{}. Préparé le {}. Valeurs de 0 (toutes vos limites) à 100 (tous vos objectifs).": "{}. Prepared on {}. Values from 0 (all your limits) to 100 (all your targets).",
+    "Vous partez sous": "You walk away below",
+    "Vous visez": "You aim for",
+    "Votre plan B vaut": "Your plan B is worth",
+    "Ce que vous négociez": "What you are negotiating",
+    Enjeu: "Issue",
+    Objectif: "Target",
+    "Si vous devez céder, dans cet ordre": "If you have to concede, in this order",
+    "Chaque palier se paie : demandez quelque chose en échange avant de l'annoncer.": "Every step has a price: ask for something in return before announcing it.",
+    "Ce que vaut chaque geste, pour vous": "What each move is worth to you",
+    Geste: "Move",
+    Points: "Points",
+    "À lui demander": "To ask them",
+    Notes: "Notes",
+    "PARETO, revenir à l'accueil": "PARETO, back to the home page",
+    "Annuler la dernière modification": "Undo the last change",
+    "Affichage et aide": "Display and help",
+    "Carte des accords": "Map of agreements",
+    Présentation: "View",
+    "Meilleurs accords, en tableau": "Best agreements, as a table",
+    Étapes: "Steps",
+    "PARETO — trois offres qui se valent pour vous, différentes pour l'autre": "PARETO — three offers worth the same to you, different for the other side",
+    "Aller au contenu": "Skip to content",
+    PARETO: "",
+    Chercher: "Search",
+    Menu: "Menu",
+    "Voir la carte des accords": "See the map of agreements",
+    Carte: "Map",
+    Tableau: "Table",
+    "Montrer les incertitudes": "Show uncertainty",
+    "Lire la carte": "Reading the map",
+    Enjeux: "Issues",
+    Offres: "Offers",
+    "L'autre": "Other side",
+    Plan: "Plan",
+    Fiabilité: "Reliability",
+    Fermer: "Close",
+    "Nouvelle négociation": "New negotiation",
+    "Comparer des offres reçues": "Compare offers received",
+    "De plusieurs fournisseurs, employeurs ou acheteurs": "From several suppliers, employers or buyers",
+    "Ouvrir et enregistrer": "Open and save",
+    "Ouvrir un fichier": "Open a file",
+    "Dossier, tableau CSV ou nego/1": "PARETO file, CSV table or nego/1",
+    "Enregistrer le dossier": "Save the file",
+    "Complet, à rouvrir ou à partager en interne": "Complete, to reopen or share internally",
+    "Tableau des enjeux": "Table of issues",
+    "CSV pour Excel ou Google Sheets": "CSV for Excel or Google Sheets",
+    "Exporter pour MANDAT ou DÉBRIEF": "Export to MANDAT or DÉBRIEF",
+    "Format commun nego/1": "Shared format nego/1",
+    "Ces fichiers contiennent votre limite : ne les envoyez pas au client. Vos dossiers restent dans ce navigateur.": "These files contain your limit: do not send them to the client. Your files stay in this browser.",
+    "© Florian Iglesias – All rights reserved": "",
+    "Page du client": "Client page",
+    "Il voit les formules, choisit, et vous répond par e-mail. La page n'envoie rien d'elle-même et ne vous dit pas s'il l'a ouverte. Tout est facultatif.": "They see the options, choose, and reply by e-mail. The page sends nothing by itself and does not tell you whether they opened it. Everything is optional.",
+    "Votre nom": "Your name",
+    "Votre e-mail": "Your e-mail",
+    "Valable jusqu'au": "Valid until",
+    "Un mot pour lui": "A word for them",
+    "Créer la page": "Create the page",
+    "PARETO calcule tout dans votre navigateur : JavaScript est nécessaire.": "PARETO computes everything in your browser: JavaScript is required.",
+    "Achat fournisseur": "Purchasing from a supplier",
+    "Prix, volume, paiement, délai, garantie": "Price, volume, payment, lead time, warranty",
+    "Contrat d'approvisionnement": "Supply contract",
+    "Prix unitaire": "Unit price",
+    "€/unité": "€/unit",
+    "Volume garanti": "Guaranteed volume",
+    "unités/an": "units/year",
+    "Délai de paiement": "Payment terms",
+    Garantie: "Warranty",
+    "Renouvellement client": "Client renewal",
+    "Hausse de prix contre durée et services": "Price increase against length and services",
+    "Renouvellement de contrat": "Contract renewal",
+    "Hausse de prix": "Price increase",
+    "Nouvel engagement": "New commitment",
+    "Postes supplémentaires": "Additional seats",
+    Support: "Support",
+    Standard: "Standard",
+    Prioritaire: "Priority",
+    Dédié: "Dedicated",
+    "Référence publique": "Public reference",
+    "Étude de cas": "Case study",
+    Logo: "Logo",
+    Aucune: "None",
+    "Mission freelance": "Freelance assignment",
+    "TJM, durée, télétravail, paiement": "Day rate, length, remote work, payment",
+    "Mission de conseil": "Consulting assignment",
+    "Tarif journalier": "Daily rate",
+    "Durée de la mission": "Assignment length",
+    "Présence sur site": "On-site presence",
+    "Préavis de fin": "Notice period",
+    "Négocier son salaire": "Negotiating your salary",
+    "Côté candidat ou salarié": "Candidate or employee side",
+    "Proposition d'embauche": "Job offer",
+    "Révision du salaire": "Salary review",
+    "Contrat de joueur": "Player contract",
+    "Côté agent, face au club": "Agent's side, facing the club",
+    "Contrat professionnel, joueur fictif": "Professional contract, fictional player",
+    "Salaire mensuel brut": "Gross monthly salary",
+    "Durée du contrat": "Contract length",
+    "Prime à la signature": "Signing bonus",
+    "Clause libératoire": "Release clause",
+    "Prime par but ou passe": "Bonus per goal or assist",
+    "Bail commercial": "Commercial lease",
+    "Côté locataire": "Tenant's side",
+    "Bail d'un local commercial": "Lease of commercial premises",
+    "Loyer mensuel HT": "Monthly rent excl. tax",
+    "Franchise de loyer": "Rent-free period",
+    "Dépôt de garantie": "Security deposit",
+    "mois de loyer": "months of rent",
+    "Travaux pris en charge": "Works paid for",
+    "Durée ferme": "Fixed term",
+    "Partenariat, sponsoring": "Partnership, sponsorship",
+    "Côté club, média ou événement": "Club, media or event side",
+    "Partenariat annuel": "Annual partnership",
+    "Contribution annuelle": "Annual contribution",
+    Durée: "Length",
+    "Emplacements réservés": "Reserved placements",
+    "Contenus dédiés": "Dedicated content",
+    "par mois": "per month",
+    Exclusivité: "Exclusivity",
+    "Sur le secteur": "In the sector",
+    Totale: "Full",
+    "Vente immobilière": "Property sale",
+    "Côté vendeur": "Seller's side",
+    "Vente d'un appartement": "Sale of an apartment",
+    "Prix de vente": "Sale price",
+    "Signature définitive": "Completion date",
+    "Mobilier laissé": "Furniture left in",
+    Aucun: "None",
+    Cuisine: "Kitchen",
+    "Cuisine et dressing": "Kitchen and wardrobes",
+    "Condition de prêt": "Loan condition",
+    "Sans condition": "Unconditional",
+    "Accord de principe fourni": "Agreement in principle provided",
+    "Condition classique": "Standard condition",
+    "Il faut deux parties et leurs positions.": "Two parties and their positions are required.",
+    "Ajoutez au moins un enjeu.": "Add at least one issue.",
+    "Limites impossibles pour « {} ».": "Impossible limits for “{}”.",
+    "Trop d'enjeux ou d'options pour être tous comparés. Retirez-en.": "Too many issues or options to compare them all. Remove some.",
+    "Vos contreparties se contredisent : aucun accord ne les respecte.": "Your trade-offs contradict each other: no agreement respects them.",
+    "Une offre ne peut pas être à la fois préférée et écartée.": "An offer cannot be both preferred and ruled out.",
+    "Le fichier n'est pas un objet JSON.": "The file is not a JSON object.",
+    "Schéma attendu « nego/1 », reçu « {} ».": "Expected schema “nego/1”, received “{}”.",
+    "devise : texte attendu.": "devise: text expected.",
+    "{} : liste attendue.": "{}: list expected.",
+    "{} : trop d'éléments.": "{}: too many items.",
+    "{} : objets attendus.": "{}: objects expected.",
+    "positions : objet attendu.": "positions: object expected.",
+    "parties : deux parties attendues.": "parties: two parties expected.",
+    "parties : identifiant manquant ou interdit.": "parties: missing or forbidden identifier.",
+    "partie « {} » : rôle vendeur ou acheteur attendu.": "party “{}”: seller or buyer role expected.",
+    "parties : identifiants en double.": "parties: duplicate identifiers.",
+    "enjeux : au moins un enjeu attendu.": "enjeux: at least one issue expected.",
+    "enjeux : identifiants en double.": "enjeux: duplicate identifiers.",
+    "enjeux : id, libelle et unite doivent être du texte.": "enjeux: id, libelle and unite must be text.",
+    "enjeu « {} » : type nombre ou choix attendu.": "issue “{}”: type nombre or choix expected.",
+    "enjeu « {} » : domaine illisible.": "issue “{}”: unreadable domain.",
+    "enjeu « {} » : domaine croissant attendu, [min, max] ou liste de valeurs.": "issue “{}”: increasing domain expected, [min, max] or a list of values.",
+    "enjeu « {} » : liste d'options distinctes attendue.": "issue “{}”: list of distinct options expected.",
+    "positions : aucune position lisible.": "positions: no readable position.",
+    "positions : « {} » illisible.": "positions: “{}” cannot be read.",
+    "position « {} »": "position “{}”",
+    "{} : source declare ou estime attendue.": "{}: source declare or estime expected.",
+    "{} : réserve de 0 à 100 attendue.": "{}: reserve from 0 to 100 expected.",
+    "{} : poids, utilites et limites attendus.": "{}: poids, utilites and limites expected.",
+    "{} : la somme des poids doit valoir 1.": "{}: the weights must add up to 1.",
+    "{} : utilités de « {} » illisibles (paires [valeur, 0 à 100]).": "{}: utilities of “{}” cannot be read (pairs [value, 0 to 100]).",
+    "{} : une utilité de « {} » vise une option inconnue.": "{}: a utility of “{}” refers to an unknown option.",
+    "{} : limites de « {} » illisibles.": "{}: limits of “{}” cannot be read.",
+    "contreparties : bloc « {} » illisible.": "contreparties: block “{}” cannot be read.",
+    "coups : un coup est illisible.": "coups: a move cannot be read.",
+    "Ce fichier n'est pas du JSON valide.": "This file is not valid JSON.",
+    "Option inconnue pour « {} » : {}": "Unknown option for “{}”: {}",
+    "Valeur illisible pour « {} »": "Unreadable value for “{}”",
+    "/Pareto/": "",
+    "/Mandat/copilote.html": "",
+    "/Debrief/": "",
+    "Ajoutez un enjeu pour commencer.": "Add an issue to begin.",
+    "Enjeu sans nom": "Unnamed issue",
+    "{} : indiquez un idéal et une limite.": "{}: enter a target and a limit.",
+    "{} : l'idéal et la limite sont identiques, il n'y a rien à négocier.": "{}: the target and the limit are identical, there is nothing to negotiate.",
+    "{} : gardez au moins deux options acceptables.": "{}: keep at least two acceptable options.",
+    "{} : chaque option doit avoir un nom différent.": "{}: each option needs a different name.",
+    "Donnez de l'importance à au moins un enjeu.": "Give at least one issue some importance.",
+    "Négociation importée": "Imported negotiation",
+    Unité: "Unit",
+    "Je vise": "I aim for",
+    "J'accepte jusqu'à": "I accept down to",
+    "Importance (0 à 10)": "Importance (0 to 10)",
+    Arrondi: "Rounding",
+    Options: "Options",
+    "Tableau vide.": "Empty table.",
+    "Trop d'enjeux : {}, pour {} au plus.": "Too many issues: {}, for {} at most.",
+    "Enjeu {}": "Issue {}",
+    "Ligne {}, « {} » : il faut au moins deux options.": "Row {}, “{}”: at least two options are needed.",
+    "Ligne {}, « {} » : il manque un nombre dans « je vise » ou « j'accepte jusqu'à ».": "Row {}, “{}”: a number is missing in “I aim for” or “I accept down to”.",
+    "Taille du texte": "Text size",
+    Normale: "Normal",
+    Grande: "Large",
+    "Très grande": "Very large",
+    "Espacement du texte": "Text spacing",
+    Normal: "Normal",
+    Aéré: "Airy",
+    Contraste: "Contrast",
+    "Comme l'appareil": "Same as device",
+    Renforcé: "Increased",
+    Couleurs: "Colours",
+    Claires: "Light",
+    Sombres: "Dark",
+    Animations: "Animations",
+    Pareto: "",
+    "Préparer : trois offres qui se valent pour vous": "Prepare: three offers worth the same to you",
+    MANDAT: "",
+    Mandat: "",
+    "Négocier : un agent IA tenu par votre mandat": "Negotiate: an AI agent bound by your mandate",
+    DÉBRIEF: "",
+    Debrief: "",
+    "Analyser : ce que la transcription prouve": "Analyse: what the transcript proves",
+    RECETTE: "",
+    Recette: "",
+    "Recetter : éprouver un agent IA avant de le livrer": "Accept: put an AI agent to the test before delivery",
+    "Au clavier": "With the keyboard",
+    "Chercher une action": "Search for an action",
+    "Comment ça marche": "How it works",
+    "Les mots utiles": "Useful words",
+    "Les quatre outils": "The four tools",
+    "Possible si vous connaissiez ses priorités": "Possible if you knew their priorities",
+    "Si vous le connaissiez": "If you knew them",
+    "Sa limite estimée": "Their estimated limit",
+    "Sa limite, encore inconnue (hypothèse)": "Their limit, still unknown (assumption)",
+    "Sa limite (hypothèse)": "Their limit (assumption)",
+    "Valeur pour vous": "Value for you",
+    "Pour l'autre": "For them",
+    "Valeur pour l'autre, estimée": "Value for them, estimated",
+    "Réserve {}": "Reserve {}",
+    "Visé {}": "Target {}",
+    "Sous votre réserve": "Below your reserve",
+    "Un des meilleurs accords": "One of the best agreements",
+    "Il existe mieux pour vous deux": "There is something better for both of you",
+    "Pour vous {}, pour l'autre {} ({} à {})": "For you {}, for them {} ({} to {})",
+    "Nouvel enjeu": "New issue",
+    "Option préférée": "Preferred option",
+    "Option de repli": "Fallback option",
+    "Offre fictive A": "Fictional offer A",
+    "Offre fictive B": "Fictional offer B",
+    "Offre fictive C": "Fictional offer C",
+    Prix: "Price",
+    Délai: "Lead time",
+    Volume: "Volume",
+    "Enjeu libre": "Custom issue",
+    unités: "units",
+    autreVeut: "",
+    "Pas de référence dans ce message. Collez-le en entier, avec sa dernière ligne [réf. …], ou notez sa réaction à la main.": "No reference in this message. Paste all of it, with its last line [ref. …], or record their reaction by hand.",
+    "Cette réponse porte sur la série {}, déjà passée.": "This reply is about round {}, already past.",
+    "Cette réponse porte sur d'autres offres que celles affichées. Rien n'a été modifié.": "This reply is about other offers than those shown. Nothing was changed.",
+    "Réponse notée : il préfère l'offre {}.": "Reply recorded: they prefer offer {}.",
+    "Réponse notée : aucune ne lui convient.": "Reply recorded: none of them suits them.",
+    "Réponse notée.": "Reply recorded.",
+    "{} enregistré.": "{} saved.",
+    "Enregistrement indisponible ici : contenu copié.": "Saving is not available here: content copied.",
+    "Copie refusée par le navigateur.": "The browser refused to copy.",
+    "Ce fichier est illisible.": "This file cannot be read.",
+    "Masquer la carte": "Hide the map",
+    "Dossier supprimé.": "File deleted.",
+    "Ajouté à vos dossiers.": "Added to your files.",
+    "Remplacez les montants par les vôtres.": "Replace the amounts with your own.",
+    "D'accord sur vos demandes, à une condition : {}.": "I agree to your requests, on one condition: {}.",
+    "Phrase copiée.": "Sentence copied.",
+    "Ajoutez d'abord un enjeu.": "Add an issue first.",
+    "Ses choix et ses demandes se contredisent : voyez l'onglet L'autre.": "Their choices and their requests contradict each other: see the Other side tab.",
+    "Même niveau pour vous, environ {} points de mieux pour lui (estimation).": "Same level for you, about {} points better for them (estimate).",
+    "Trois nouvelles offres, au même niveau pour vous.": "Three new offers, at the same level for you.",
+    "Texte client copié.": "Client text copied.",
+    "Complétez les enjeux.": "Complete the issues.",
+    "Ouvrez ce fichier dans le copilote de MANDAT.": "Open this file in MANDAT's copilot.",
+    "Enjeu supprimé. La flèche en haut permet d'annuler.": "Issue deleted. The arrow at the top undoes it.",
+    "Option {}": "Option {}",
+    "Choisissez les deux côtés de la contrepartie.": "Choose both sides of the trade-off.",
+    "Choisissez deux enjeux différents.": "Choose two different issues.",
+    "Cette adresse semble incomplète. Corrigez-la, ou laissez le champ vide.": "This address looks incomplete. Correct it, or leave the field empty.",
+    "Fichier trop lourd pour une négociation.": "File too large for a negotiation.",
+    "Négociation ouverte.": "Negotiation opened.",
+    "Lignes sans enjeu correspondant, ignorées : {}.": "Rows without a matching issue, ignored: {}.",
+    "{} offres lues.": "{} offers read.",
+    "Aller à": "Go to",
+    "Montrer au client": "Show to the client",
+    "rendez-vous plein écran": "meeting full screen",
+    "Créer la page à envoyer au client": "Create the page to send to the client",
+    "proposition lien mail": "proposal link mail",
+    "Coller sa réponse écrite": "Paste their written reply",
+    "client retour": "client answer",
+    "Il préfère l'offre {}": "They prefer offer {}",
+    "Sa réaction": "Their reaction",
+    "Proposer la suite": "Propose the next round",
+    "série suivante": "next round",
+    "Fiche de préparation à imprimer": "Preparation sheet to print",
+    "Continuer dans le copilote": "Continue in the copilot",
+    "mandat répondre écrit": "mandate reply written",
+    "Copier le texte des offres": "Copy the text of the offers",
+    "Mes enjeux": "My issues",
+    "objectifs limites réserve": "targets limits reserve",
+    "Mes trois offres": "My three offers",
+    "Les priorités de l'autre": "Their priorities",
+    "Mon plan de concessions": "My concession plan",
+    "céder répliques barème": "concede replies scale",
+    "fichier sauvegarder": "",
+    "Mes dossiers": "My files",
+    Modèles: "Templates",
+    "Posez vos enjeux": "Set your issues",
+    "Ce que vous visez, jusqu'où vous acceptez d'aller, l'importance de chacun.": "What you aim for, how far you will go, and how much each one matters.",
+    "Montrez trois offres": "Show three offers",
+    "Elles se valent pour vous. Ne le dites jamais à l'autre.": "They are worth the same to you. Never tell the other side.",
+    "Notez sa réaction": "Record their reaction",
+    "Celle qu'il préfère, celle qu'il écarte, ce qu'il demande : l'outil en déduit ses priorités et propose la suite.": "The one they prefer, the one they rule out, what they ask for: the tool infers their priorities and suggests what comes next.",
+    "Gardez votre plan sous la main": "Keep your plan at hand",
+    "Dans quel ordre céder, et quoi demander à chaque fois.": "In what order to concede, and what to ask for each time.",
+    "La note d'un accord pour vous, de 0 (vos limites partout) à 100 (vos objectifs partout), selon l'importance que vous donnez à chaque enjeu.": "The score of an agreement for you, from 0 (your limits everywhere) to 100 (your targets everywhere), according to the importance you give each issue.",
+    "Sa note à lui, devinée. Tant qu'il n'a pas réagi, chaque enjeu est supposé compter autant pour lui. La fourchette couvre 80 % des hypothèses plausibles.": "Their score, guessed. Until they react, each issue is assumed to matter equally to them. The range covers 80% of plausible assumptions.",
+    "Votre limite. En dessous de cette note, ne pas signer vaut mieux que signer. Elle ne se montre jamais.": "Your limit. Below this score, not signing is better than signing. It is never shown.",
+    "Ce que vous exigez en échange d'une concession : « si paiement mensuel, alors engagement de 24 mois ». Aucune offre ne l'enfreindra.": "What you require in return for a concession: “if monthly payment, then a 24-month commitment”. No offer will break it.",
+    "Ce que vous ferez sans cet accord. C'est lui qui donne une réserve défendable.": "What you will do without this deal. It is what gives you a defensible reserve.",
+    "Chaque point est un accord. Plus il est à droite, mieux c'est pour vous ; plus il est haut, mieux c'est pour l'autre. La courbe réunit les meilleurs. Les pastilles A, B et C sont vos trois offres. Le bouton « Tableau » montre la même chose en chiffres.": "Each dot is an agreement. The further right, the better for you; the higher, the better for them. The curve gathers the best ones. The A, B and C markers are your three offers. The “Table” button shows the same thing in figures.",
+    "Cmd ou Ctrl + K": "Cmd or Ctrl + K",
+    "Flèches gauche et droite": "Left and right arrows",
+    "Changer d'onglet, ou régler un curseur": "Switch tabs, or move a slider",
+    "Cmd ou Ctrl + Z": "Cmd or Ctrl + Z",
+    Échap: "Esc",
+    "Fermer le menu, une définition ou l'aide": "Close the menu, a definition or the help",
+    "Vos enjeux de la dernière fois. Corrigez les objectifs et l'importance.": "Your issues from last time. Correct the targets and the importance.",
+    "Que voulez-vous faire ?": "What would you like to do?",
+    Actions: "Actions",
+    "Ctrl K": "Ctrl K",
+    "Rien ne correspond. Essayez un autre mot.": "No match. Try another word.",
+    "Compléter les enjeux": "Complete the issues",
+    "Aucun accord disponible à ce niveau": "No agreement available at this level",
+    "Votre réserve dépasse ce que vos limites permettent d'obtenir. Baissez-la, ou élargissez un enjeu.": "Your reserve is higher than your limits allow. Lower it, or widen an issue.",
+    "Avec un seul enjeu, il n'y a rien à échanger. Ajoutez-en un second.": "With a single issue, there is nothing to trade. Add a second one.",
+    "Pas assez d'accords différents à ce niveau. Élargissez l'écart toléré ou les limites d'un enjeu.": "Not enough different agreements at this level. Widen the tolerated gap or the limits of an issue.",
+    "Ces offres se ressemblent : élargissez l'écart toléré ou les limites d'un enjeu.": "These offers look alike: widen the tolerated gap or the limits of an issue.",
+    "Vos offres ne se valent plus : {} points d'écart pour vous.": "Your offers are no longer equal: {} points apart for you.",
+    Rééquilibrer: "Rebalance",
+    "L'offre {} passe sous votre réserve.": "Offer {} falls below your reserve.",
+    "L'offre {} ne respecte pas l'une de vos contreparties.": "Offer {} breaks one of your trade-offs.",
+    "Ajuster {} de l'offre {}, {}": "Adjust {} in offer {}, {}",
+    "Trois offres qui se valent pour vous": "Three offers worth the same to you",
+    "Série {}, ajustée à ses réactions": "Round {}, adjusted to their reactions",
+    "Offre {} préférée": "Offer {} preferred",
+    "Offre {} écartée": "Offer {} ruled out",
+    "Valeur précédente": "Previous value",
+    "Valeur suivante": "Next value",
+    Terminé: "Done",
+    "Touchez une valeur pour l'ajuster. Le trait bleu montre ce que vous gardez sur cet enjeu.": "Tap a value to adjust it. The blue line shows how much you keep on that issue.",
+    "Il veut parler de :": "They want to talk about:",
+    "La suite garde votre niveau. Pour concéder, visez moins :": "The next round keeps your level. To concede, aim lower:",
+    "passer de {} à {}": "move from {} to {}",
+    "Dès la deuxième série, ne lui dites jamais que vos offres se valent pour vous. S'il connaît vos bornes, il peut en déduire vos priorités.": "From the second round on, never tell them your offers are worth the same to you. If they know your bounds, they can work out your priorities.",
+    "Valeur visée pour vous": "Value you aim for",
+    "Écart toléré entre les trois offres": "Tolerated gap between the three offers",
+    "En français": "In French",
+    "En anglais": "In English",
+    "Langue des documents": "Document language",
+    "Vos trois offres": "Your three offers",
+    "Négocier par écrit": "Negotiate in writing",
+    "Documents pour le client": "Documents for the client",
+    "sur 100": "out of 100",
+    estimé: "estimated",
+    "Il propose autre chose": "They propose something else",
+    "Aucune ne convient": "None of them",
+    "Le message reçu, avec sa dernière ligne [réf. …]": "The message received, with its last line [ref. …]",
+    "{} sur 100": "{} out of 100",
+    "Écart toléré entre les trois": "Tolerated gap between the three",
+    "{} points": "{} points",
+    "Vous collez chaque message reçu, le copilote écrit la réponse sans jamais dépasser ces limites.": "You paste each message received, the copilot writes the reply without ever going past these limits.",
+    "À remettre au client": "To give to the client",
+    "Page à envoyer": "Page to send",
+    "Copier le texte": "Copy the text",
+    "{} demandé": "{} requested",
+    'data-i="{}" aria-valuetext="{}"': "",
+    ", sous votre réserve ({})": ", below your reserve ({})",
+    ", autant ou plus que ce que vous visez": ", as much as or more than you aim for",
+    ", au-dessus de votre réserve": ", above your reserve",
+    ", et ne respecte pas l'une de vos contreparties": ", and breaks one of your trade-offs",
+    "Sa contre-offre": "Their counter-offer",
+    Vaut: "Worth",
+    "pour vous{}{}. S'il demande au-delà de vos limites, laissez le curseur en butée.": "for you{}{}. If they ask beyond your limits, leave the slider at its end.",
+    "Vous pouvez accepter": "You can accept",
+    ", ou demander un dernier geste sur ce qui compte peu pour lui.": ", or ask for one last move on something that matters little to them.",
+    "Aucun échange simple ne ramène sa demande au-dessus de votre réserve.": "No simple trade brings their request back above your reserve.",
+    ", sous les {} visés": ", below the {} you aim for",
+    "Vaudrait {} pour vous{}": "Would be worth {} to you{}",
+    Copier: "Copy",
+    "Accepter, à condition d'obtenir": "Accept, provided you get",
+    "Il vous reste peu de marge pour céder": "You have little room left to concede",
+    Ouverture: "Opening",
+    "Dernier palier, au plus près de votre réserve": "Last step, as close as possible to your reserve",
+    "Vous n'avez pas écrit votre plan B. Sans lui, votre réserve ({}) est une intuition.": "You have not written your plan B. Without it, your reserve ({}) is a hunch.",
+    "Le renseigner": "Enter it",
+    "Des gestes de plus en plus petits montrent que vous approchez de la limite. Chaque palier se paie : demandez quelque chose avant de l'annoncer.": "Smaller and smaller moves show that you are nearing your limit. Every step has a price: ask for something before announcing it.",
+    "En moyenne, d'après l'importance que vous avez donnée à chaque enjeu. Utile pour savoir tout de suite si un échange est bon.": "On average, given the importance you set for each issue. Useful to know at once whether a trade is good.",
+    "Elle contient votre réserve et votre plan de concessions : ne la laissez pas sur la table.": "It contains your reserve and your concession plan: do not leave it on the table.",
+    "l'offre {}, celle qu'il préfère": "offer {}, the one they prefer",
+    "votre ouverture": "your opening",
+    Demandez: "Ask for",
+    "Rien ne le compense dans vos limites": "Nothing makes up for it within your limits",
+    "Copier la phrase, {}": "Copy the sentence, {}",
+    "En partant de {}. Chaque échange vous laisse au même niveau, à un point près.": "Starting from {}. Each trade leaves you at the same level, to within one point.",
+    "Quelles offres avez-vous reçues ?": "Which offers have you received?",
+    "Que propose chacun ?": "What does each one propose?",
+    "Aucune offre ne respecte vos limites": "No offer respects your limits",
+    "{} ne respecte pas vos limites": "{} does not respect your limits",
+    "{} vaut {} sur 100 pour vous": "{} is worth {} out of 100 to you",
+    "{} est la seule à respecter vos limites": "{} is the only one to respect your limits",
+    "Trop serré pour trancher sur la note : {} ou {}": "Too close to decide on the score: {} or {}",
+    "{} arrive en tête, {} points devant {}": "{} comes first, {} points ahead of {}",
+    "Revenir à mes offres": "Back to my offers",
+    "; Atelier Nord ; Mécanor&#10;{} ; … ; …": "",
+    "Coller depuis Excel ou Google Sheets : les noms en première ligne, puis une ligne par enjeu": "Paste from Excel or Google Sheets: names in the first row, then one row per issue",
+    "Elles seront notées avec vos enjeux et vos priorités, posés avant de les lire. C'est ce qui rend le choix défendable.": "They will be scored with your issues and priorities, set before reading them. That is what makes the choice defensible.",
+    "Saisir une première offre": "Enter a first offer",
+    "Voir avec trois offres fictives": "See with three fictional offers",
+    "{} reste en tête dans": "{} stays first in",
+    "des cas si l'importance de vos critères varie d'environ un tiers.": "of cases if the importance of your criteria shifts by about a third.",
+    "Dépasse votre limite : {}.": "Exceeds your limit: {}.",
+    "Ne respecte pas l'une de vos contreparties.": "Breaks one of your trade-offs.",
+    "À lui demander d'abord : {}.": "To ask them first: {}.",
+    "Quoi lui demander encore": "What else to ask them",
+    "Un seul de ces gestes met cette offre en tête": "Any one of these moves puts this offer first",
+    "Où les autres font mieux": "Where the others do better",
+    "Négocier avec {}": "Negotiate with {}",
+    "Nom de l'offre {}": "Name of offer {}",
+    "Non précisé": "Not specified",
+    "Retirer {}": "Remove {}",
+    Retirer: "Remove",
+    "Ajouter une offre": "Add an offer",
+    "Fiche de décision": "Decision sheet",
+    "Tableau Excel": "Excel table",
+    "Remplacer par un tableau": "Replace with a table",
+    "La note mesure ce que vous avez déclaré important, rien d'autre : ni le sérieux de l'offrant, ni sa solidité. Dépasser votre objectif ne rapporte pas de points en plus.": "The score measures what you declared important, nothing else: neither the bidder's reliability nor their soundness. Going beyond your target earns no extra points.",
+    "Exemple fictif": "Fictional example",
+    "Garder cet exemple dans mes dossiers": "Keep this example in my files",
+    "Supprimer le dossier {}": "Delete the file {}",
+    "ne compte pas": "does not count",
+    "compte à peine": "hardly counts",
+    "compte un peu": "counts a little",
+    "compte beaucoup": "counts a lot",
+    "est décisif": "is decisive",
+    Reprendre: "Resume",
+    Commencer: "Start",
+    "Prix ; € ; 18 ; 23 ; 9&#10;Livraison ; jours ; 7 ; 21 ; 6": "Price ; € ; 18 ; 23 ; 9&#10;Delivery ; days ; 7 ; 21 ; 6",
+    "Que négociez-vous ?": "What are you negotiating?",
+    "Choisissez ce qui s'en approche : les enjeux sont prêts, il reste à mettre vos chiffres. Vous obtenez trois offres qui se valent pour vous, et la réaction de l'autre vous dit ce qui compte pour lui.": "Pick what comes closest: the issues are ready, you only add your figures. You get three offers worth the same to you, and the other side's reaction tells you what matters to them.",
+    "Les montants sont des exemples à remplacer, pas des prix de marché.": "The amounts are examples to replace, not market prices.",
+    "Autre chose": "Something else",
+    "Partir d'une page blanche": "Start from a blank page",
+    "Coller un tableau depuis Excel ou Google Sheets": "Paste a table from Excel or Google Sheets",
+    "Une ligne par enjeu": "One row per issue",
+    "Colonnes : enjeu, unité, je vise, j'accepte jusqu'à, importance de 0 à 10. En plus, si besoin : arrondi, options séparées par « | ».": "Columns: issue, unit, I aim for, I accept down to, importance from 0 to 10. If needed, also: rounding, options separated by “|”.",
+    "Voir d'abord un exemple terminé": "See a finished example first",
+    "Obtenir « {} » plutôt que « {} »": "Get “{}” rather than “{}”",
+    "Cet enjeu": "This issue",
+    "Passer de {} à {}{}": "Move from {} to {}{}",
+    "Nom de l'enjeu": "Issue name",
+    "Importance de {}": "Importance of {}",
+    'data-i="{}" step="0.5" aria-valuetext="{} sur 10, {}"': "",
+    "{}, valeur visée": "{}, target value",
+    "{}, limite": "{}, limit",
+    "Je vise{}": "I aim for{}",
+    "J'accepte jusqu'à{}": "I accept down to{}",
+    Refusée: "Refused",
+    Refuser: "Refuse",
+    "Je préfère cette option à la précédente": "I prefer this option to the previous one",
+    "De votre option préférée à la moins bonne.": "From your favourite option to the least good.",
+    "Ajouter une option": "Add an option",
+    "Ma satisfaction progresse": "My satisfaction grows",
+    Régulièrement: "Steadily",
+    "Surtout au début": "Mostly at the start",
+    "Surtout à la fin": "Mostly at the end",
+    "Unité{}": "Unit{}",
+    "Arrondi des offres{}": "Rounding of offers{}",
+    "L'autre préfère sans doute": "They probably prefer",
+    "L'inverse de moi": "The opposite of me",
+    "La même chose": "The same as me",
+    "Part de cet enjeu dans vos priorités": "Share of this issue in your priorities",
+    "Réglages fins": "Fine settings",
+    "Supprimer cet enjeu": "Delete this issue",
+    "Ajoutez vos enjeux": "Add your issues",
+    "Pour chaque enjeu : ce que vous visez, jusqu'où vous acceptez d'aller, et son importance pour vous.": "For each issue: what you aim for, how far you will go, and how much it matters to you.",
+    "Au moins deux : c'est en échangeant l'un contre l'autre qu'on trouve de meilleurs accords.": "At least two: better agreements come from trading one against the other.",
+    "Votre rôle": "Your role",
+    "Je vends": "I am selling",
+    "J'achète": "I am buying",
+    "Réserve : en dessous, vous préférez partir": "Reserve: below this, you would rather walk away",
+    "Quand préférez-vous partir ?": "When would you rather walk away?",
+    "C'est votre": "This is your",
+    réserve: "reserve",
+    ": en dessous, pas d'accord.": ": below it, no deal.",
+    "Voir mes trois offres": "See my three offers",
+    "Sujet, visible par le client": "Subject, visible to the client",
+    "{}Liste d'options": "{}List of options",
+    "Aucun accord n'atteint ce niveau.": "No agreement reaches this level.",
+    "À ce niveau, vous signeriez encore ceci, mais rien de moins bon :": "At this level, you would still sign this, but nothing worse:",
+    ", plus que votre réserve : à {}, vous signeriez moins bien que ce que vous avez déjà.": ", more than your reserve: at {}, you would sign something worse than what you already have.",
+    ". Votre réserve est plus haute : vous préféreriez ce plan B à un accord qui vaut pourtant mieux.": ". Your reserve is higher: you would choose this plan B over an agreement that is actually worth more.",
+    ", comme votre réserve.": ", the same as your reserve.",
+    "Régler la réserve à {}": "Set the reserve to {}",
+    "Il vaut": "It is worth",
+    "sur 100{}": "out of 100{}",
+    "Retirer le plan B": "Remove plan B",
+    "Un concurrent, un autre client, garder la situation actuelle : décrivez-le avec les mêmes enjeux, l'outil en déduit votre réserve.": "A competitor, another client, keeping things as they are: describe it with the same issues, and the tool derives your reserve.",
+    "Décrire mon plan B": "Describe my plan B",
+    "Mon plan B : ce que j'ai sans cet accord": "My plan B: what I have without this deal",
+    "Aucune offre ne pourra accorder l'un sans obtenir l'autre.": "No offer can grant one without getting the other.",
+    Vos: "Your",
+    "Ajouter une contrepartie": "Add a trade-off",
+    "Si j'accorde": "If I grant",
+    Choisir: "Choose",
+    "Alors j'obtiens": "Then I get",
+    Ajouter: "Add",
+    "Vous ne savez encore rien de ses priorités": "You know nothing about their priorities yet",
+    "Il semble tenir surtout à : {}": "They seem to care most about: {}",
+    "Aucune priorité ne se détache encore": "No priority stands out yet",
+    "Point de départ : chaque enjeu compte autant. Indiquez l'offre qu'il préfère, celle qu'il écarte ou sa contre-offre : l'estimation se resserre.": "Starting point: every issue counts equally. Enter the offer they prefer, the one they rule out or their counter-offer: the estimate narrows.",
+    réactions: "reactions",
+    réaction: "reaction",
+    "Estimation après {} {}. La barre couvre 80 % des hypothèses plausibles.": "Estimate after {} {}. The bar covers 80% of plausible assumptions.",
+    "Ses réactions ne s'expliquent pas mieux que le hasard. Fiez-vous peu à cette estimation et posez-lui la question.": "Their reactions are explained no better than by chance. Do not rely on this estimate much, and ask them.",
+    "Ses réactions vont dans le même sens. Cela n'exclut pas qu'il joue un rôle.": "Their reactions point the same way. That does not rule out that they are playing a role.",
+    "Ses réactions sont compatibles entre elles, sans plus.": "Their reactions are compatible with each other, no more.",
+    "Il refuserait sans doute sous {} sur 100 (de {} à {}).": "They would probably refuse below {} out of 100 (from {} to {}).",
+    "Inconnue. La zone orange de la carte est une hypothèse large, tant qu'il n'a pas répondu « aucune ne convient ».": "Unknown. The orange area on the map is a broad assumption until they answer “none suits me”.",
+    "préfère {}": "prefers {}",
+    "écarte {}": "rules out {}",
+    "aucune ne convient": "none suits them",
+    "veut parler de {}": "wants to talk about {}",
+    "demande {}": "asks for {}",
+    "Série {} : {}": "Round {}: {}",
+    "Ses réactions": "Their reactions",
+    "Priorités estimées de l'autre": "Their estimated priorities",
+    "Trait gris : priorités égales, l'hypothèse sans information.": "Grey line: equal priorities, the assumption with no information.",
+    "Sa limite": "Their limit",
+    "Dans les deux cas, {} arrive en tête, mais le reste diverge.": "In both cases, {} comes first, but the rest differs.",
+    "Ses choix mettent en avant : {}. Ses demandes : {}.": "Their choices point to: {}. Their requests: {}.",
+    Tout: "Everything",
+    "Ses choix": "Their choices",
+    "Ses demandes": "Their requests",
+    "Ce que l'estimation retient": "What the estimate uses",
+    "Ce qu'il choisit et ce qu'il demande ne racontent pas la même histoire.": "What they choose and what they ask for do not tell the same story.",
+    "{} Il peut bluffer, hésiter, ou votre lecture d'un enjeu est à l'envers. Posez-lui la question avant de vous y fier.": "{} They may be bluffing, hesitating, or you may be reading an issue the wrong way round. Ask them before relying on it.",
+    équivalent: "equivalent",
+    "moins bien": "worse",
+    "{} réactions : {}": "{} reactions: {}",
+    "{} : erreur {} après 5 réactions, contre {} pour l'hypothèse naïve": "{}: error {} after 5 reactions, against {} for the naive assumption",
+    "contre {}, {}": "against {}, {}",
+    "Il répond sincèrement": "They answer sincerely",
+    "Le modèle se trompe sur lui": "The model is wrong about them",
+    "Il hésite ou trompe": "They hesitate or mislead",
+    "Utile face à quelqu'un de sincère, nuisible face à un menteur": "Useful with someone sincere, harmful with a liar",
+    "Simulations, pas de vraies négociations : {} négociations fictives par profil.": "Simulations, not real negotiations: {} fictional negotiations per profile.",
+    "Avec un interlocuteur sincère, l'erreur sur ses priorités passe de {} points (hypothèse naïve) à {} après une réaction, {} après deux, {} après trois et {} après cinq. À valeur égale pour vous, l'accord proposé vaut alors {} points de plus pour lui, sur {} possibles.": "With a sincere counterpart, the error on their priorities goes from {} points (naive assumption) to {} after one reaction, {} after two, {} after three and {} after five. At equal value for you, the proposed agreement is then worth {} more points to them, out of {} possible.",
+    "Si tout compte presque autant pour lui, l'outil n'apporte presque rien : erreur de {} après deux réactions et {} après cinq, contre {} pour l'hypothèse naïve.": "If everything matters almost equally to them, the tool adds almost nothing: error of {} after two reactions and {} after five, against {} for the naive assumption.",
+    "S'il joue de fausses priorités avec constance, l'outil le croit : erreur de {} points, pire que de ne rien estimer. S'il ment pareil dans ses demandes, rien ne le détecte.": "If they consistently act out false priorities, the tool believes them: error of {} points, worse than estimating nothing. If they lie the same way in their requests, nothing detects it.",
+    "Noter ses contre-offres aide : après deux tours, l'erreur passe de {} à {} avec quelqu'un de sincère. S'il ne ment que dans ses choix, la contradiction est signalée dans {} % des cas après cinq tours, contre {} % de fausses alertes.": "Recording their counter-offers helps: after two rounds, the error goes from {} to {} with someone sincere. If they lie only in their choices, the contradiction is flagged in {}% of cases after five rounds, against {}% of false alarms.",
+    "PARETO, de 0 à 5 réactions": "PARETO, from 0 to 5 reactions",
+    "Priorités égales. Erreur moyenne par enjeu, en points sur 100 : plus bas, mieux c'est.": "Equal priorities. Average error per issue, in points out of 100: lower is better.",
+    "Ce que vos offres disent de vous": "What your offers say about you",
+    "Des offres équivalentes trahissent vos priorités à qui sait qu'elles le sont. Dans le pire cas simulé (il connaît aussi vos bornes), il trouve votre priorité n° 1 dans {} % des cas après une série, {} % après deux. L'écran client ne dit donc jamais que les offres se valent.": "Equivalent offers give away your priorities to anyone who knows they are equivalent. In the worst simulated case (they also know your bounds), they find your top priority in {}% of cases after one round, {}% after two. That is why the client screen never says the offers are worth the same.",
+    "Ce que l'outil suppose": "What the tool assumes",
+    "Chaque enjeu compte séparément : pas d'effet croisé, sauf vos contreparties.": "Each issue counts separately: no cross effect, except your trade-offs.",
+    "L'autre voit chaque enjeu à l'inverse de vous, sauf si vous indiquez le contraire.": "They see each issue the opposite way from you, unless you say otherwise.",
+    "Sa satisfaction progresse régulièrement entre vos deux bornes.": "Their satisfaction grows steadily between your two bounds.",
+    "La frontière dépend de ses priorités estimées : elle bouge à chaque réaction.": "The frontier depends on their estimated priorities: it moves with each reaction.",
+    "accords respectent votre limite. La courbe réunit les": "agreements respect your limit. The curve gathers the",
+    "meilleurs : partout ailleurs, l'un de vous peut gagner sans que l'autre y perde.": "best: everywhere else, one of you can gain without the other losing.",
+    "Meilleur {}": "Best {}",
+    Accord: "Agreement",
+    "Pour l'autre, estimé": "For them, estimated",
+    "Maintenir pour fermer": "Hold to close",
+    "Fermer cet écran": "Close this screen",
+    "{} mois": "{1} {1|month|months}",
+    "{} an": "{1} {1|year|years}",
+    "{} ans": "{1} {1|year|years}",
+    "{} jour": "{1} day",
+    "{} jours": "{1} {1|day|days}",
+    "{} jours/semaine": "{} days/week",
+    "jours/semaine": "days/week",
+    "{} semaine": "{1} week",
+    "{} semaines": "{1} {1|week|weeks}",
+    mois: "months",
+    jours: "days",
+    jour: "day",
+    semaines: "weeks",
+    ans: "years",
+    "{} %": "{}%",
+    "% du prix": "% of the price",
+    "€/an": "€/year",
+    "{} €/an": "€{}/year",
+    "{} €/mois": "€{}/month",
+    "€/jour": "€/day",
+    "{} €/jour": "€{}/day",
+    "{} h": "{}h",
+    heures: "hours",
+    "{} heures": "{} hours",
+    "{}, puis {}": "{}, then {}",
+    Vendeur: "Seller",
+    Acheteur: "Buyer",
+    "{} postes": "{1} {1|seat|seats}",
+    "{} € / an": "€{} / year",
+    "{} € / mois": "€{} / month",
+    "{} € / jour": "€{} / day",
+    "€ / an": "€ / year",
+    "€ / mois": "€ / month",
+    "€ / jour": "€ / day",
+    "{} à {}": "{} to {}",
+    "{} sur 10, {}": "{} out of 10, {}",
+    mieux: "better",
+    "Offres reçues": "Offers received",
+    "Sincère, priorités variées": "Sincere, varied priorities",
+    "Cas favorable : il réagit comme le modèle le suppose.": "Favourable case: they react as the model assumes.",
+    "Sincère, une priorité dominante": "Sincere, one dominant priority",
+    "Un ou deux enjeux pèsent presque tout.": "One or two issues carry almost all the weight.",
+    "Sincère, priorités presque égales": "Sincere, almost equal priorities",
+    "Cas où l'hypothèse naïve est déjà presque juste.": "Case where the naive assumption is already almost right.",
+    "Satisfaction irrégulière": "Uneven satisfaction",
+    "Sa satisfaction ne progresse pas régulièrement, contrairement à ce que suppose le modèle.": "Their satisfaction does not grow steadily, contrary to what the model assumes.",
+    "Sur un enjeu, il veut la même chose que vous alors que vous avez indiqué l'inverse.": "On one issue they want the same thing as you, although you indicated the opposite.",
+    "Une réaction sur trois au hasard, choix flous le reste du temps.": "One reaction in three at random, vague choices the rest of the time.",
+    "Tout sur le prix": "All about price",
+    "Il désigne toujours l'offre au meilleur prix pour lui, quelles que soient ses vraies priorités.": "They always pick the offer with the best price for them, whatever their real priorities.",
+    "Il joue sans faille de fausses priorités, l'ordre inverse des vraies, y compris dans ses demandes.": "They flawlessly act out false priorities, the reverse of the real ones, including in their requests.",
+    postes: "seats",
+    Valeur: "Value",
+    contreparties: "trade-offs",
+    Contrepartie: "Trade-off",
+    compte: "counts",
+    "Un enjeu mal compris": "One issue misunderstood",
+    "Ses réactions ne disent rien.": "Their reactions say nothing.",
+    "Menteur constant": "Consistent liar",
+    Hésitant: "Hesitant",
+    "Au hasard": "At random",
+    Accueil: "Home",
+    Estimation: "Estimate",
+    "jours/sem.": "days/week",
+    "{} jours/sem.": "{} days/week",
+    "{} cycles": "{1} {1|round|rounds}",
+    cycles: "rounds",
+    "{} mois de loyer": "{1} {1|month of rent|months of rent}",
+    "{} unités": "{} units",
+    "{} h/semaine": "{} h/week",
+    "{} emplacements": "{1} {1|placement|placements}",
+    emplacements: "placements"
+  };
+
   // src/ui/rdv.ts
-  function ouvrirRdv(titre, enjeux2, offres2, langue2, fin) {
-    const f = ficheClient(titre, enjeux2, offres2, langue2);
-    const m = mots(langue2);
+  function ouvrirRdv(titre, enjeux2, offres2, langue3, fin) {
+    const f = ficheClient(titre, enjeux2, offres2, langue3);
+    const m = mots(langue3);
     const prive = [...document.body.childNodes];
     const titrePage = document.title;
     const haut = scrollY;
     let choix2 = null;
     const r = document.createElement("div");
     r.id = "rdv";
-    r.innerHTML = `<header><h1>${echapper(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p></header>
-  <main>${f.offres.map((o, i) => `<button data-k="${i}" aria-pressed="false"><h2>${m.formule} ${o.lettre}</h2><span>${echapper(o.accroche)}</span>${o.lignes.map((l) => `<div><i>${echapper(l.libelle)}</i><b>${echapper(l.valeur)}</b></div>`).join("")}</button>`).join("")}</main>
+    r.innerHTML = `<header lang="${langue3}"><h1>${echapper(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p></header>
+  <main lang="${langue3}">${f.offres.map((o, i) => `<button data-k="${i}" aria-pressed="false"><h2>${m.formule} ${o.lettre}</h2><span>${echapper(o.accroche)}</span>${o.lignes.map((l) => `<div><i>${echapper(l.libelle)}</i><b>${echapper(l.valeur)}</b></div>`).join("")}</button>`).join("")}</main>
   <footer><button id="quitter">Maintenir pour fermer</button><button id="confirmer" hidden>Fermer cet écran</button></footer>`;
     r.querySelector("main").addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]");
@@ -6778,14 +7849,15 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     void document.documentElement.requestFullscreen?.().catch(() => {
     });
   }
-  var fichierClient = (titre, enjeux2, offres2, langue2, envoi) => pageClient(ficheClient(titre, enjeux2, offres2, langue2, envoi));
-  function texteClient(titre, enjeux2, offres2, langue2) {
-    const f = ficheClient(titre, enjeux2, offres2, langue2);
-    const s = langue2 === "en" ? ":" : " :";
-    return [f.titre, ...f.offres.map((o) => [`${mots(langue2).formule} ${o.lettre} (${o.accroche})`, ...o.lignes.map((l) => `- ${l.libelle}${s} ${l.valeur}`)].join("\n"))].join("\n\n");
+  var fichierClient = (titre, enjeux2, offres2, langue3, envoi) => pageClient(ficheClient(titre, enjeux2, offres2, langue3, envoi));
+  function texteClient(titre, enjeux2, offres2, langue3) {
+    const f = ficheClient(titre, enjeux2, offres2, langue3);
+    const s = langue3 === "en" ? ":" : " :";
+    return [f.titre, ...f.offres.map((o) => [`${mots(langue3).formule} ${o.lettre} (${o.accroche})`, ...o.lignes.map((l) => `- ${l.libelle}${s} ${l.valeur}`)].join("\n"))].join("\n\n");
   }
 
   // src/ui/main.ts
+  installerLangue(en_default);
   var { etat: etat2 } = etat_exports;
   var VUES = { offres, enjeux, autre, plan, preuves, comparer: comparer2, depart };
   var ONGLETS = ["enjeux", "offres", "autre", "plan", "preuves"];
@@ -6848,7 +7920,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     clearTimeout(minuteur);
     minuteur = window.setTimeout(() => t.classList.remove("on"), 6e3);
   }
-  async function enregistrer(nom, contenu, type) {
+  async function enregistrer(fichier, contenu, type) {
+    const nom = traduireNom(fichier);
     const hote = globalThis.paretoHote;
     if (hote?.enregistrer) {
       const fait = await hote.enregistrer(nom, contenu).catch(() => false);
@@ -6872,9 +7945,9 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     }
   }
   var nomFichier = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "negociation";
-  var langue = () => etat2.projet.langue ?? "fr";
-  var pourClient = () => [etat2.projet.titre, calcul.espace.enjeux, etat2.lot, langue()];
-  var num = (s) => s.trim() === "" ? NaN : Number(s.replace(/[\s\u00a0\u202f]/g, "").replace(",", "."));
+  var langue2 = () => etat2.projet.langue ?? langue();
+  var pourClient = () => [etat2.projet.titre, calcul.espace.enjeux, etat2.lot, langue2()];
+  var num = lireChamp;
   var nouvelId = () => {
     let i = 1;
     while (etat2.projet.enjeux.some((e) => e.id === `enjeu${i}`)) i++;
@@ -6891,7 +7964,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
   }
   function ouvrirTexte(texte3, nom) {
     if (!texte3.trimStart().startsWith("{")) {
-      charger("", { ...VIERGE, titre: nom, enjeux: lireTableau(texte3) });
+      charger2("", { ...VIERGE, titre: nom, enjeux: lireTableau(texte3) });
       return;
     }
     let v;
@@ -6901,7 +7974,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       throw new Error("Ce fichier est illisible.");
     }
     if (estFichierDossier(v)) ouvrirDossier(lireDossier(v));
-    else charger("", depuisNego(texte3, nom));
+    else charger2("", depuisNego(texte3, nom));
   }
   var modifierRecues = (f) => modifier((p) => {
     const l = [...p.recues ?? []];
@@ -6930,12 +8003,12 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       $("#incertitudes").setAttribute("aria-pressed", String(basculerIncertitudes()));
     },
     exemple: (d) => {
-      charger(d.v);
+      charger2(d.v);
       aller("offres");
     },
     nouveau: () => aller("depart"),
     vierge: () => {
-      charger("vierge");
+      charger2("vierge");
       aller("enjeux");
     },
     reprendre: (d) => ouvrir(() => reprendreDossier(d.v)),
@@ -6949,17 +8022,16 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       dire("Ajouté à vos dossiers.");
     },
     modele: (d) => {
-      charger("", MODELES_METIER[d.v].projet);
+      charger2("", MODELES_METIER[d.v].projet);
       aller("enjeux");
       dire("Remplacez les montants par les vôtres.");
     },
     langue: (d) => modifier((p) => {
-      if (d.v === "en") p.langue = "en";
-      else delete p.langue;
+      p.langue = d.v === "en" ? "en" : "fr";
     }, { garderLot: true }),
     riposte: (d) => {
       const r = ripostes2(etat2.reaction.demande).liste[d.i];
-      if (r) void copier(`D'accord sur vos demandes, à une condition : ${r.demandes.map(direMouvement).join(", et ")}.`, "Phrase copiée.");
+      if (r) void copier(traduire(`D'accord sur vos demandes, à une condition : ${r.demandes.map(direMouvement).join(", et ")}.`), "Phrase copiée.");
     },
     "aller-planb": () => {
       aller("enjeux");
@@ -6977,10 +8049,10 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       p.reserve = Number(d.v);
       p.cible = Math.max(p.cible, p.reserve);
     }),
-    preparation: () => void enregistrer(`${nomFichier(etat2.projet.titre)}-preparation-confidentielle.html`, pageFiche(preparation(), (/* @__PURE__ */ new Date()).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })), "text/html"),
+    preparation: () => void enregistrer(`${nomFichier(etat2.projet.titre)}-preparation-confidentielle.html`, traduireDocument(pageFiche(preparation(), (/* @__PURE__ */ new Date()).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }))), "text/html"),
     enregistrer: () => void enregistrer(`${nomFichier(etat2.projet.titre)}-confidentiel.pareto.json`, dossier(), "application/json"),
     tableur: () => {
-      if (etat2.projet.enjeux.length) void enregistrer(`${nomFichier(etat2.projet.titre)}-enjeux.csv`, ecrireTableau(etat2.projet.enjeux), "text/csv");
+      if (etat2.projet.enjeux.length) void enregistrer(`${nomFichier(etat2.projet.titre)}-enjeux.csv`, traduireTableau(ecrireTableau(etat2.projet.enjeux)), "text/csv");
       else dire("Ajoutez d'abord un enjeu.");
     },
     annuler: () => annuler(),
@@ -7022,7 +8094,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     }, { garderLot: true }),
     rdv: () => {
       const [titre, enjeux2, lot] = pourClient();
-      ouvrirRdv(titre, enjeux2, lot, langue(), (k2) => {
+      ouvrirRdv(titre, enjeux2, lot, langue2(), (k2) => {
         if (k2 != null) reagir({ ...etat2.reaction, preferee: k2, ecartee: etat2.reaction.ecartee === k2 ? void 0 : etat2.reaction.ecartee });
         prevenir();
       });
@@ -7032,7 +8104,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     "creer-page": () => creerPage(),
     replique: (d) => {
       const t = phraseReplique(d.i);
-      if (t) void copier(t, "Phrase copiée.");
+      if (t) void copier(traduire(t), "Phrase copiée.");
     },
     copier: () => void copier(texteClient(...pourClient()), "Texte client copié."),
     mandat: () => {
@@ -7049,11 +8121,11 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       }
       const o = Number.isInteger(d.k) ? etat2.projet.recues?.[d.k] : void 0, titre = o ? `${etat2.projet.titre}, ${o.nom}`.slice(0, 120) : etat2.projet.titre;
       const offre = o ? Object.fromEntries(Object.entries(o.valeurs).filter(([, v]) => v != null)) : null;
-      if (remettre("mandat", { titre, nego: JSON.parse(mandat()), offre, langue: langue() })) return;
+      if (remettre("mandat", { titre, nego: JSON.parse(mandat()), offre, langue: langue2() })) return;
       void enregistrer(`${nomFichier(titre)}-confidentiel.nego.json`, mandat(), "application/json").then(() => dire("Ouvrez ce fichier dans le copilote de MANDAT."));
     },
     "recue-ajouter": () => modifierRecues((l) => {
-      l.push({ nom: `Offre ${l.length + 1}`, valeurs: {} });
+      l.push({ nom: traduire(`Offre ${l.length + 1}`), valeurs: {} });
     }),
     "recue-oter": (d) => modifierRecues((l) => {
       l.splice(d.k, 1);
@@ -7061,15 +8133,15 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     "recues-exemple": () => modifierRecues((l) => {
       const { enjeux: enjeux2, niveaux, uMoi } = calcul.espace;
       const viser = (i, u) => niveaux[i][uMoi[i].reduce((m, v, k2) => Math.abs(v - u) < Math.abs(uMoi[i][m] - u) ? k2 : m, 0)];
-      for (const [nom, f] of [["Offre fictive A", (i) => i === 0 ? 15 : 85], ["Offre fictive B", (i) => i === 0 ? 90 : 20], ["Offre fictive C", (i) => 45 + 10 * (i % 3)]]) l.push({ nom, valeurs: Object.fromEntries(enjeux2.map((j, i) => [j.id, nom.endsWith("C") && i === enjeux2.length - 1 ? null : viser(i, f(i))])) });
+      for (const [nom, f] of [["Offre fictive A", (i) => i === 0 ? 15 : 85], ["Offre fictive B", (i) => i === 0 ? 90 : 20], ["Offre fictive C", (i) => 45 + 10 * (i % 3)]]) l.push({ nom: traduire(nom), valeurs: Object.fromEntries(enjeux2.map((j, i) => [j.id, nom.endsWith("C") && i === enjeux2.length - 1 ? null : viser(i, f(i))])) });
     }),
     comparatif: () => {
       const { espace: e } = calcul, offres2 = etat2.projet.recues, notes = comparer(e.nego, MOI, e.enjeux, offres2), p = preparation();
-      void enregistrer(`${nomFichier(etat2.projet.titre)}-comparatif-confidentiel.html`, pageComparatif({ titre: etat2.projet.titre, date: (/* @__PURE__ */ new Date()).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), verdict: verdictComparatif(notes), enjeux: e.enjeux, poids: p.lignes.map((l) => l.poids), vise: p.lignes.map((l) => l.vise), limite: p.lignes.map((l) => l.limite), offres: offres2, notes }), "text/html");
+      void enregistrer(`${nomFichier(etat2.projet.titre)}-comparatif-confidentiel.html`, traduireDocument(pageComparatif({ titre: etat2.projet.titre, date: (/* @__PURE__ */ new Date()).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), verdict: verdictComparatif(notes), enjeux: e.enjeux, poids: p.lignes.map((l) => l.poids), vise: p.lignes.map((l) => l.vise), limite: p.lignes.map((l) => l.limite), offres: offres2, notes })), "text/html");
     },
     "comparatif-csv": () => {
       const { espace: e } = calcul, offres2 = etat2.projet.recues;
-      void enregistrer(`${nomFichier(etat2.projet.titre)}-comparatif-confidentiel.csv`, comparatifCsv(e.enjeux, offres2, comparer(e.nego, MOI, e.enjeux, offres2)), "text/csv");
+      void enregistrer(`${nomFichier(etat2.projet.titre)}-comparatif-confidentiel.csv`, traduireTableau(comparatifCsv(e.enjeux, offres2, comparer(e.nego, MOI, e.enjeux, offres2))), "text/csv");
     },
     importer: () => $("#fichier").click(),
     // Enjeux
@@ -7084,7 +8156,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     }),
     ajouter: (d) => restructurer((p) => {
       const base2 = { id: nouvelId(), libelle: d.v, type: "nombre", unite: "", ideal: 0, limite: 0, pas: 1, courbe: "regulier", priorite: 5, autreVeut: "inverse", options: [] };
-      p.enjeux.push(d.v === "choix" ? { ...base2, libelle: "Nouvel enjeu", type: "choix", options: ["Option préférée", "Option de repli"].map((nom) => ({ nom, exclue: false })) } : { ...base2, ...structuredClone(MODELES[d.v]) });
+      p.enjeux.push(fournir(d.v === "choix" ? { ...base2, libelle: "Nouvel enjeu", type: "choix", options: ["Option préférée", "Option de repli"].map((nom) => ({ nom, exclue: false })) } : { ...base2, ...structuredClone(MODELES[d.v]) }));
     }),
     supprimer: (d) => {
       restructurer((p) => {
@@ -7130,12 +8202,12 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
   var envoiDe = "";
   function ouvrirEnvoi() {
     if (envoiDe !== etat2.exemple) {
-      let garde = {};
+      let garde2 = {};
       try {
-        garde = JSON.parse(localStorage.getItem(CLE_ENVOI) ?? "{}");
+        garde2 = JSON.parse(localStorage.getItem(CLE_ENVOI) ?? "{}");
       } catch {
       }
-      for (const k2 of CHAMPS) champEnvoi(k2).value = (k2 === "de" || k2 === "courriel") && typeof garde?.[k2] === "string" ? garde[k2] : "";
+      for (const k2 of CHAMPS) champEnvoi(k2).value = (k2 === "de" || k2 === "courriel") && typeof garde2?.[k2] === "string" ? garde2[k2] : "";
       envoiDe = etat2.exemple;
     }
     $("#envoi-alerte").textContent = "";
@@ -7197,7 +8269,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
         break;
       case "titre":
         modifier((p) => {
-          p.titre = e.value.trim() || "Ma négociation";
+          p.titre = e.value.trim() || traduire("Ma négociation");
         }, { garderLot: true });
         break;
       case "champ":
@@ -7238,7 +8310,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
         break;
       case "recue-nom":
         modifierRecues((l) => {
-          l[d.k] = { ...l[d.k], nom: e.value.trim() || `Offre ${d.k + 1}` };
+          l[d.k] = { ...l[d.k], nom: e.value.trim() || traduire(`Offre ${d.k + 1}`) };
         });
         break;
       case "recue":
@@ -7274,7 +8346,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       case "tableau": {
         const texte3 = e.value;
         if (texte3.trim()) ouvrir(() => {
-          charger("", { ...VIERGE, enjeux: lireTableau(texte3) });
+          charger2("", { ...VIERGE, enjeux: lireTableau(texte3) });
         });
       }
     }
@@ -7296,6 +8368,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       }
     }
   });
+  addEventListener("langue", () => changerLangue());
   installerCarte();
   var clic = (nom, a, plus = {}) => ({ nom, mots: plus.mots, groupe: plus.groupe, note: plus.note, faire: () => {
     if (scene()) CLICS[a]({ v: plus.v ?? "", i: plus.i ?? NaN, k: plus.k ?? NaN, c: "" });
@@ -7362,7 +8435,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     const recu = reprendre("pareto");
     if (recu && typeof recu.tableau === "string") try {
       const role = recu.role === "acheteur" ? "acheteur" : "vendeur";
-      charger("", { ...VIERGE, role, titre: typeof recu.titre === "string" ? recu.titre.slice(0, 90) : VIERGE.titre, enjeux: lireTableau(recu.tableau) });
+      charger2("", { ...VIERGE, role, titre: typeof recu.titre === "string" ? recu.titre.slice(0, 90) : VIERGE.titre, enjeux: lireTableau(recu.tableau) });
       etat2.onglet = "enjeux";
       dire("Vos enjeux de la dernière fois. Corrigez les objectifs et l'importance.");
     } catch (err) {

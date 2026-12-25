@@ -11,9 +11,12 @@ import { actualiserCarte, basculerIncertitudes, installerCarte } from "./carte.t
 import { $, rendre } from "./dom.ts";
 import * as E from "./etat.ts";
 import * as P from "./panneaux.ts";
+import { installerLangue, langue as langueEcran, lireChamp, traduire, traduireDocument, traduireNom, traduireTableau } from "./langue.ts";
 import { installerPalette, type Commande } from "./palette.ts";
+import anglais from "../langues/en.json" with { type: "json" };
 import { fichierClient, ouvrirRdv, texteClient } from "./rdv.ts";
 
+installerLangue(anglais);
 const { etat } = E;
 const VUES: Record<E.Onglet, () => string> = { offres: P.offres, enjeux: P.enjeux, autre: P.autre, plan: P.plan, preuves: P.preuves, comparer: P.comparer, depart: P.depart };
 const ONGLETS: E.Onglet[] = ["enjeux", "offres", "autre", "plan", "preuves"];
@@ -67,7 +70,8 @@ function dire(m: string): void {
 // --- Fichiers ---
 /** Une page hôte peut fournir sa propre façon d'enregistrer ; sinon, téléchargement classique. */
 type Hote = { /** true : enregistré ; null : la personne a renoncé ; false : impossible ici. */ enregistrer?: (nom: string, contenu: string) => Promise<boolean | null> };
-async function enregistrer(nom: string, contenu: string, type: string): Promise<void> {
+async function enregistrer(fichier: string, contenu: string, type: string): Promise<void> {
+  const nom = traduireNom(fichier);
   const hote = (globalThis as { paretoHote?: Hote }).paretoHote;
   if (hote?.enregistrer) {
     const fait = await hote.enregistrer(nom, contenu).catch(() => false);
@@ -86,11 +90,12 @@ async function copier(t: string, message: string): Promise<void> {
   try { await navigator.clipboard.writeText(t); dire(message); } catch { dire("Copie refusée par le navigateur."); }
 }
 const nomFichier = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "negociation";
-const langue = () => etat.projet.langue ?? "fr";
+/** Langue de ce que lit le client : celle choisie pour ce dossier, sinon celle de l'écran. */
+const langue = () => etat.projet.langue ?? langueEcran();
 const pourClient = () => [etat.projet.titre, E.calcul!.espace.enjeux, etat.lot, langue()] as const;
 
 // --- Actions ---
-const num = (s: string) => (s.trim() === "" ? NaN : Number(s.replace(/[\s\u00a0\u202f]/g, "").replace(",", ".")));
+const num = lireChamp;
 const nouvelId = () => { let i = 1; while (etat.projet.enjeux.some((e) => e.id === `enjeu${i}`)) i++; return `enjeu${i}`; };
 /** Retire les contreparties qui citent un enjeu ou une option disparus. */
 const nettoyer = (l: Contrepartie[], id: string) => l.filter((c) => !(id in c.si) && !(id in c.alors));
@@ -127,18 +132,18 @@ const CLICS: Record<string, (d: Donnees) => void> = {
   effacer: (d) => { E.supprimerDossier(d.v); $("#titre-menu").focus(); dire("Dossier supprimé."); },
   garder: () => { E.garder(); dire("Ajouté à vos dossiers."); },
   modele: (d) => { E.charger("", MODELES_METIER[d.v].projet); aller("enjeux"); dire("Remplacez les montants par les vôtres."); },
-  langue: (d) => E.modifier((p) => { if (d.v === "en") p.langue = "en"; else delete p.langue; }, { garderLot: true }),
+  langue: (d) => E.modifier((p) => { p.langue = d.v === "en" ? "en" : "fr"; }, { garderLot: true }),
   riposte: (d) => {
     const r = E.ripostes(etat.reaction.demande!).liste[d.i];
-    if (r) void copier(`D'accord sur vos demandes, à une condition : ${r.demandes.map(direMouvement).join(", et ")}.`, "Phrase copiée.");
+    if (r) void copier(traduire(`D'accord sur vos demandes, à une condition : ${r.demandes.map(direMouvement).join(", et ")}.`), "Phrase copiée.");
   },
   "aller-planb": () => { aller("enjeux"); const z = $<HTMLDetailsElement>("#planb"); z.open = true; z.scrollIntoView({ block: "center" }); },
   "planb-creer": () => E.modifier((p) => { p.planB = E.plancher() ?? etat.lot[0]; }, { garderLot: true }),
   "planb-oter": () => E.modifier((p) => { delete p.planB; }, { garderLot: true }),
   "planb-reserve": (d) => E.modifier((p) => { p.reserve = Number(d.v); p.cible = Math.max(p.cible, p.reserve); }),
-  preparation: () => void enregistrer(`${nomFichier(etat.projet.titre)}-preparation-confidentielle.html`, pageFiche(E.preparation(), new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })), "text/html"),
+  preparation: () => void enregistrer(`${nomFichier(etat.projet.titre)}-preparation-confidentielle.html`, traduireDocument(pageFiche(E.preparation(), new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }))), "text/html"),
   enregistrer: () => void enregistrer(`${nomFichier(etat.projet.titre)}-confidentiel.pareto.json`, E.dossier(), "application/json"),
-  tableur: () => { if (etat.projet.enjeux.length) void enregistrer(`${nomFichier(etat.projet.titre)}-enjeux.csv`, ecrireTableau(etat.projet.enjeux), "text/csv"); else dire("Ajoutez d'abord un enjeu."); },
+  tableur: () => { if (etat.projet.enjeux.length) void enregistrer(`${nomFichier(etat.projet.titre)}-enjeux.csv`, traduireTableau(ecrireTableau(etat.projet.enjeux)), "text/csv"); else dire("Ajoutez d'abord un enjeu."); },
   annuler: () => E.annuler(),
   case: (d) => { etat.ajuste = etat.ajuste?.[0] === d.k && etat.ajuste[1] === d.i ? null : [d.k, d.i]; afficher(); },
   moins: () => etat.ajuste && E.ajuster(...etat.ajuste, -1),
@@ -166,7 +171,7 @@ const CLICS: Record<string, (d: Donnees) => void> = {
   fiche: () => ouvrirEnvoi(),
   "fermer-envoi": () => $<HTMLDialogElement>("#envoi").close(),
   "creer-page": () => creerPage(),
-  replique: (d) => { const t = P.phraseReplique(d.i); if (t) void copier(t, "Phrase copiée."); },
+  replique: (d) => { const t = P.phraseReplique(d.i); if (t) void copier(traduire(t), "Phrase copiée."); },
   copier: () => void copier(texteClient(...pourClient()), "Texte client copié."),
   mandat: () => { if (!E.calcul) { dire(E.blocage ?? "Complétez les enjeux."); return; } void enregistrer(`${nomFichier(etat.projet.titre)}-confidentiel.nego.json`, E.mandat(), "application/json"); },
   copilote: (d) => {
@@ -176,19 +181,19 @@ const CLICS: Record<string, (d: Donnees) => void> = {
     if (remettre("mandat", { titre, nego: JSON.parse(E.mandat()), offre, langue: langue() })) return;
     void enregistrer(`${nomFichier(titre)}-confidentiel.nego.json`, E.mandat(), "application/json").then(() => dire("Ouvrez ce fichier dans le copilote de MANDAT."));
   },
-  "recue-ajouter": () => modifierRecues((l) => { l.push({ nom: `Offre ${l.length + 1}`, valeurs: {} }); }),
+  "recue-ajouter": () => modifierRecues((l) => { l.push({ nom: traduire(`Offre ${l.length + 1}`), valeurs: {} }); }),
   "recue-oter": (d) => modifierRecues((l) => { l.splice(d.k, 1); }),
   "recues-exemple": () => modifierRecues((l) => {
     // Trois profils lisibles : cher et sûr, bon marché et contraignant, équilibré avec un silence.
     const { enjeux, niveaux, uMoi } = E.calcul!.espace;
     const viser = (i: number, u: number) => niveaux[i][uMoi[i].reduce((m, v, k) => (Math.abs(v - u) < Math.abs(uMoi[i][m] - u) ? k : m), 0)];
-    for (const [nom, f] of [["Offre fictive A", (i: number) => (i === 0 ? 15 : 85)], ["Offre fictive B", (i: number) => (i === 0 ? 90 : 20)], ["Offre fictive C", (i: number) => 45 + 10 * (i % 3)]] as const) l.push({ nom, valeurs: Object.fromEntries(enjeux.map((j, i) => [j.id, nom.endsWith("C") && i === enjeux.length - 1 ? null : viser(i, f(i))])) });
+    for (const [nom, f] of [["Offre fictive A", (i: number) => (i === 0 ? 15 : 85)], ["Offre fictive B", (i: number) => (i === 0 ? 90 : 20)], ["Offre fictive C", (i: number) => 45 + 10 * (i % 3)]] as const) l.push({ nom: traduire(nom), valeurs: Object.fromEntries(enjeux.map((j, i) => [j.id, nom.endsWith("C") && i === enjeux.length - 1 ? null : viser(i, f(i))])) });
   }),
   comparatif: () => {
     const { espace: e } = E.calcul!, offres = etat.projet.recues!, notes = C.comparer(e.nego, MOI, e.enjeux, offres), p = E.preparation();
-    void enregistrer(`${nomFichier(etat.projet.titre)}-comparatif-confidentiel.html`, C.pageComparatif({ titre: etat.projet.titre, date: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), verdict: P.verdictComparatif(notes), enjeux: e.enjeux, poids: p.lignes.map((l) => l.poids), vise: p.lignes.map((l) => l.vise), limite: p.lignes.map((l) => l.limite), offres, notes }), "text/html");
+    void enregistrer(`${nomFichier(etat.projet.titre)}-comparatif-confidentiel.html`, traduireDocument(C.pageComparatif({ titre: etat.projet.titre, date: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), verdict: P.verdictComparatif(notes), enjeux: e.enjeux, poids: p.lignes.map((l) => l.poids), vise: p.lignes.map((l) => l.vise), limite: p.lignes.map((l) => l.limite), offres, notes })), "text/html");
   },
-  "comparatif-csv": () => { const { espace: e } = E.calcul!, offres = etat.projet.recues!; void enregistrer(`${nomFichier(etat.projet.titre)}-comparatif-confidentiel.csv`, C.comparatifCsv(e.enjeux, offres, C.comparer(e.nego, MOI, e.enjeux, offres)), "text/csv"); },
+  "comparatif-csv": () => { const { espace: e } = E.calcul!, offres = etat.projet.recues!; void enregistrer(`${nomFichier(etat.projet.titre)}-comparatif-confidentiel.csv`, traduireTableau(C.comparatifCsv(e.enjeux, offres, C.comparer(e.nego, MOI, e.enjeux, offres))), "text/csv"); },
   importer: () => $<HTMLInputElement>("#fichier").click(),
   // Enjeux
   role: (d) => E.modifier((p) => { p.role = d.v as Role; }, { garderLot: true }),
@@ -196,9 +201,9 @@ const CLICS: Record<string, (d: Donnees) => void> = {
   sens: (d) => E.modifier((p) => { p.enjeux[d.i].autreVeut = d.v as EnjeuSaisi["autreVeut"]; }),
   ajouter: (d) => E.restructurer((p) => {
     const base: EnjeuSaisi = { id: nouvelId(), libelle: d.v, type: "nombre", unite: "", ideal: 0, limite: 0, pas: 1, courbe: "regulier", priorite: 5, autreVeut: "inverse", options: [] };
-    p.enjeux.push(d.v === "choix"
+    p.enjeux.push(E.fournir(d.v === "choix"
       ? { ...base, libelle: "Nouvel enjeu", type: "choix", options: ["Option préférée", "Option de repli"].map((nom) => ({ nom, exclue: false })) }
-      : { ...base, ...structuredClone(P.MODELES[d.v]) });
+      : { ...base, ...structuredClone(P.MODELES[d.v]) }));
   }),
   supprimer: (d) => { E.restructurer((p) => { p.contreparties = nettoyer(p.contreparties, p.enjeux[d.i].id); p.enjeux.splice(d.i, 1); }); dire("Enjeu supprimé. La flèche en haut permet d'annuler."); },
   monter: (d) => E.modifier((p) => { const o = p.enjeux[d.i].options; [o[d.k - 1], o[d.k]] = [o[d.k], o[d.k - 1]]; }),
@@ -269,7 +274,7 @@ document.addEventListener("change", (ev) => {
   switch (e.dataset.a) {
     case "priorite": case "cible": case "ecart": case "reserve": E.terminerGeste(); break;
     case "demande-valeur": E.reglerDemande(d.i, Number(e.value), false); break;
-    case "titre": E.modifier((p) => { p.titre = e.value.trim() || "Ma négociation"; }, { garderLot: true }); break;
+    case "titre": E.modifier((p) => { p.titre = e.value.trim() || traduire("Ma négociation"); }, { garderLot: true }); break;
     case "champ": E.modifier((p) => {
       const q = p.enjeux[d.i];
       if (d.c !== "libelle" && d.c !== "unite") delete q.valeurs; // la liste importée ne vaut plus
@@ -287,7 +292,7 @@ document.addEventListener("change", (ev) => {
       break;
     }
     case "planb": E.modifier((p) => { p.planB = { ...p.planB, [p.enjeux[d.i].id]: E.calcul!.espace.niveaux[d.i][Number(e.value)] }; }, { garderLot: true }); break;
-    case "recue-nom": modifierRecues((l) => { l[d.k] = { ...l[d.k], nom: e.value.trim() || `Offre ${d.k + 1}` }; }); break;
+    case "recue-nom": modifierRecues((l) => { l[d.k] = { ...l[d.k], nom: e.value.trim() || traduire(`Offre ${d.k + 1}`) }; }); break;
     case "recue": modifierRecues((l) => {
       const q = etat.projet.enjeux[d.i], v = q.type === "choix" ? e.value || null : num(e.value);
       l[d.k] = { ...l[d.k], valeurs: { ...l[d.k].valeurs, [q.id]: typeof v === "number" && !Number.isFinite(v) ? null : v } };
@@ -323,6 +328,7 @@ document.addEventListener("keydown", (ev) => {
   }
 });
 
+addEventListener("langue", () => E.changerLangue());
 installerCarte();
 const clic = (nom: string, a: string, plus: Partial<Donnees & Commande> = {}): Commande => ({ nom, mots: plus.mots, groupe: plus.groupe, note: plus.note, faire: () => { if (scene()) CLICS[a]({ v: plus.v ?? "", i: plus.i ?? NaN, k: plus.k ?? NaN, c: "" }); } });
 /** Pendant un rendez-vous, l'application est hors de la page : aucune commande ne doit la rappeler. */

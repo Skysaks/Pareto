@@ -1,5 +1,7 @@
 # Guide d'utilisation
 
+English version: [GUIDE.en.md](GUIDE.en.md). L'outil existe en français et en anglais : bouton **EN** en haut, ou dans **Aa** sur téléphone.
+
 Du premier dossier au rendez-vous. Comptez vingt minutes de réflexion pour une vraie négociation : l'outil calcule vite, mais il ne peut pas décider à votre place ce qui compte.
 
 - [1. Créer le dossier](#1-créer-le-dossier)
