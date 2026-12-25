@@ -202,6 +202,12 @@ textarea{width:100%;font:inherit;font-size:1rem;color:var(--encre);background:va
 .defile{overflow-x:auto;overscroll-behavior-x:contain;margin-inline:-4px;padding:4px}.recues{border-collapse:collapse;min-width:100%}.recues th,.recues td{padding:5px 8px 5px 0;text-align:left;min-width:128px;font-weight:500;font-size:0.9375rem}.recues th[scope=row]{min-width:104px;max-width:150px;overflow-wrap:anywhere}.recues th small{display:block;color:var(--gris);font-weight:400}
 .recues input,.recues select{width:100%;min-width:0}.recues thead input{font-weight:600}.recues [aria-invalid]{border-color:var(--lui);color:var(--texte-lui);font-weight:600}
 .retour{align-self:flex-start}.classement[hidden]{display:none}.classement .puce small{display:inline;margin-left:4px}
+
+/* Répliques, et page du client */
+.repliques span{display:grid;gap:1px;overflow-wrap:anywhere}.repliques span>small{display:block}.repliques span>small:nth-of-type(2){margin-top:5px}.repliques b{font-weight:600}
+#envoi{border:0;border-radius:24px;padding:20px 22px 24px;width:min(520px,calc(100vw - 32px));max-height:92dvh;background:var(--fond);color:var(--encre);overflow-y:auto;overscroll-behavior:contain}#envoi::backdrop{background:#0008}
+#envoi form{display:grid;gap:16px}#envoi label{display:grid;gap:5px;font-size:0.9375rem;font-weight:500}#envoi .alerte:empty{display:none}
+#coller-reponse label{display:grid;gap:6px;font-size:0.9375rem;color:var(--gris)}
 /* Rendez-vous */
 #rdv{min-height:100dvh;display:flex;flex-direction:column;padding:max(clamp(22px,5vw,64px),env(safe-area-inset-top,0px)) max(clamp(18px,5vw,72px),env(safe-area-inset-right,0px)) calc(18px + var(--sab)) max(clamp(18px,5vw,72px),env(safe-area-inset-left,0px))}
 #rdv h1{font-size:clamp(1.75rem,1rem + 2.9vw,3.25rem);line-height:1.06;letter-spacing:-.03em;font-weight:600;text-wrap:balance;overflow-wrap:break-word}
@@ -297,6 +303,24 @@ html.e620 #aide-affichage { margin: auto 0 0; border-radius: 24px 24px 0 0; max-
   :focus-visible { outline: 3px solid Highlight !important; }
 }
 @media print { .bouton-aide, .passer, #definition { display: none !important; } }
+/* Chercher une action. Identique dans PARETO, MANDAT et DÉBRIEF. */
+.bouton-chercher { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; }
+.bouton-chercher kbd { font: inherit; font-size: .8125rem; color: var(--a-doux); border: 1px solid var(--a-trait); border-radius: 7px; padding: 1px 6px; }
+html.e760 .bouton-chercher { display: none; }
+#aide-affichage .bouton-chercher { display: flex; justify-content: center; width: 100%; background: var(--a-plan); border-radius: 22px; margin-bottom: 22px; }
+#palette { border: 0; padding: 0; width: min(620px, calc(100vw - 32px)); max-width: none; margin: min(14vh, 120px) auto auto; max-height: min(70dvh, 620px); border-radius: 22px; background: var(--a-fond); color: var(--a-encre); overflow: hidden; }
+#palette[open] { display: flex; flex-direction: column; } #palette::backdrop { background: rgb(0 0 0 / .4); }
+.palette-tete { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 20px; border-bottom: 1px solid var(--a-trait); }
+#palette input { flex: 1; min-width: 0; width: auto; min-height: 48px; border: 0; padding: 0; background: none; color: inherit; font: inherit; font-size: 1.1875rem; } #palette input:focus-visible { outline: none; } #palette input::placeholder { color: var(--a-doux); opacity: 1; }
+.palette-tete:focus-within { box-shadow: inset 0 -2px var(--a-encre); }
+.palette-tete button { flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--a-doux); font: inherit; font-size: 1rem; cursor: pointer; }
+#palette ul { list-style: none; margin: 0; padding: 8px; overflow-y: auto; overscroll-behavior: contain; }
+#palette li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 18px; padding: 11px 12px; min-height: 44px; border-radius: 12px; font-size: 1rem; cursor: pointer; }
+#palette li span { overflow-wrap: anywhere; } #palette li small { color: var(--a-doux); font-size: .875rem; }
+#palette [aria-selected=true] { background: var(--a-encre); color: var(--a-fond); } #palette [aria-selected=true] small { color: inherit; }
+#palette-vide:not(:empty) { padding: 4px 20px 22px; margin: 0; color: var(--a-doux); }
+html.e620 #palette { width: 100vw; margin: 0; max-height: 80dvh; border-radius: 0 0 22px 22px; }
+@media print { .bouton-chercher { display: none !important; } }
 </style>
 <script>// Après les styles, avant le premier affichage : les réglages de la personne, puis la largeur réellement disponible.
 // Une requête @media ignore la taille du texte : à texte agrandi, un écran de 1280 px n'en vaut plus que 930, et la page doit
@@ -327,6 +351,7 @@ html.e620 #aide-affichage { margin: auto 0 0; border-radius: 24px 24px 0 0; max-
     <p id="dossier"></p>
     <div class="outils">
       <button id="annuler" data-a="annuler" aria-label="Annuler la dernière modification"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 010 11h-3"/></svg></button>
+      <button class="bouton-chercher" data-palette aria-haspopup="dialog">Chercher <kbd></kbd></button>
       <button id="ouvrir-menu" data-a="menu" aria-haspopup="dialog">Menu</button>
       <button class="bouton-aide" data-aide aria-label="Affichage et aide" aria-haspopup="dialog">A<i>a</i></button>
       <input type="file" id="fichier" data-a="fichier" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden>
@@ -368,6 +393,18 @@ html.e620 #aide-affichage { margin: auto 0 0; border-radius: 24px 24px 0 0; max-
   <button data-a="mandat">Exporter pour MANDAT ou DÉBRIEF<small>Format commun nego/1</small></button>
   <p>Ces fichiers contiennent votre limite : ne les envoyez pas au client. Vos dossiers restent dans ce navigateur.</p>
   <p>© Florian Iglesias – All rights reserved</p>
+</dialog>
+<dialog id="envoi" aria-labelledby="titre-envoi">
+  <form method="dialog">
+    <div class="tete-menu"><h2 id="titre-envoi" tabindex="-1">Page du client</h2><button type="button" data-a="fermer-envoi">Fermer</button></div>
+    <p class="note">Il voit les formules, choisit, et vous répond par e-mail. La page n'envoie rien d'elle-même et ne vous dit pas s'il l'a ouverte. Tout est facultatif.</p>
+    <div class="duo"><label>Votre nom<input id="envoi-de" maxlength="80" autocomplete="name"></label>
+    <label>Votre e-mail<input id="envoi-courriel" type="email" maxlength="120" autocomplete="email" inputmode="email" spellcheck="false"></label></div>
+    <label>Valable jusqu'au<input id="envoi-jusquau" type="date"></label>
+    <label>Un mot pour lui<textarea id="envoi-mot" rows="3" maxlength="600"></textarea></label>
+    <p class="alerte" id="envoi-alerte" role="status"></p>
+    <button class="noir" type="button" data-a="creer-page">Créer la page</button>
+  </form>
 </dialog>
 <div id="toast" role="status"></div>
 <noscript>PARETO calcule tout dans votre navigateur : JavaScript est nécessaire.</noscript>
@@ -422,8 +459,8 @@ html.e620 #aide-affichage { margin: auto 0 0; border-radius: 24px 24px 0 0; max-
     const rang = (x3, n) => Number.isInteger(x3) && x3 >= 0 && x3 < n ? x3 : void 0;
     const reaction = (r, n) => {
       if (!objet(r)) return {};
-      const [a, b, d] = [rang(r.preferee, n), rang(r.ecartee, n), termes(r.demande)];
-      return { ...a !== void 0 ? { preferee: a } : {}, ...b !== void 0 && b !== a ? { ecartee: b } : {}, ...r.aucune === true ? { aucune: true } : {}, ...d ? { demande: d } : {} };
+      const [a, b, d, q] = [rang(r.preferee, n), rang(r.ecartee, n), termes(r.demande), liste(r.aDiscuter, 20).filter((x3) => typeof x3 === "string" && ids.has(x3))];
+      return { ...a !== void 0 ? { preferee: a } : {}, ...b !== void 0 && b !== a ? { ecartee: b } : {}, ...r.aucune === true ? { aucune: true } : {}, ...d ? { demande: d } : {}, ...q.length ? { aDiscuter: q } : {} };
     };
     const conditions = (c) => {
       if (!objet(c)) return null;
@@ -1137,6 +1174,19 @@ html.e620 #aide-affichage { margin: auto 0 0; border-radius: 24px 24px 0 0; max-
       return { termes, moi: e.x[k2], autre: y[k2], demandes: mouvements(e, demande2, termes) };
     });
   }
+  function repliques(e, y, base2, tolerance = 1) {
+    const x0 = e.enjeux.reduce((s, j, i) => s + poids(e, i) * e.uMoi[i][e.niveaux[i].indexOf(base2[j.id])], 0);
+    return e.enjeux.flatMap((j, i) => {
+      const u = e.uMoi[i], ici = u[e.niveaux[i].indexOf(base2[j.id])], bas = Math.min(...u);
+      const pires = u.map((v, k3) => [v, k3]).filter(([v]) => v < ici).sort((a, b) => b[0] - a[0]);
+      if (!pires.length || !(poids(e, i) > 0)) return [];
+      const [, k2] = pires.reduce((a, b) => Math.abs(b[0] - (ici - (ici - bas) / 3)) < Math.abs(a[0] - (ici - (ici - bas) / 3)) ? b : a);
+      const demande2 = { ...base2, [j.id]: e.niveaux[i][k2] };
+      const l = ripostes(e, demande2, y, x0 - tolerance, 24).filter((r2) => r2.termes[j.id] === demande2[j.id] && r2.demandes.length < 3);
+      const r = l.find((q) => q.demandes.length === 1) ?? l[0];
+      return [{ demande: mouvements(e, base2, demande2)[0], contre: r?.demandes ?? [], moi: r?.moi ?? x0 + mouvements(e, base2, demande2)[0].points }];
+    }).sort((a, b) => a.demande.points - b.demande.points);
+  }
 
   // src/moteur/nego.ts
   var objet2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -1253,8 +1303,66 @@ html.e620 #aide-affichage { margin: auto 0 0; border-radius: 24px 24px 0 0; max-
 
   // src/moteur/client.ts
   var MOTS = {
-    fr: { bas: "au minimum", haut: "au maximum", egal: "Équilibre", formule: "Formule", choix: "Plusieurs formules possibles. Laquelle vous convient le mieux ?", seule: "Notre proposition." },
-    en: { bas: "lowest", haut: "highest", egal: "Balanced", formule: "Option", choix: "Several options are possible. Which one suits you best?", seule: "Our proposal." }
+    fr: {
+      bas: "au minimum",
+      haut: "au maximum",
+      egal: "Équilibre",
+      formule: "Formule",
+      choix: "Plusieurs formules possibles. Laquelle vous convient le mieux ?",
+      seule: "Notre proposition.",
+      valable: "Valable jusqu'au",
+      passee: "Cette date est passée : demandez-nous confirmation avant de vous engager.",
+      prefere: "Celle que je préfère",
+      moins: "Celle qui me convient le moins",
+      aucune: "Aucune ne me convient",
+      repondre: "Votre réponse",
+      points: "Points à discuter",
+      mot: "Un commentaire",
+      nom: "Votre nom",
+      envoyer: "Répondre par e-mail",
+      copier: "Copier ma réponse",
+      copie: "Réponse copiée. Collez-la dans un message.",
+      relire: "Voir ma réponse avant de l'envoyer",
+      rien: "Cette page n'envoie rien toute seule. Votre réponse ne vous engage pas : elle nous dit par où continuer.",
+      vide: "Choisissez d'abord une formule, ou indiquez un point à discuter.",
+      bonjour: "Bonjour,",
+      sujet: "Au sujet de",
+      jePrefere: "Je préfère la formule",
+      jeMoins: "Celle qui me convient le moins :",
+      discuter: "À discuter :",
+      ref: "réf.",
+      imprimer: "Imprimer"
+    },
+    en: {
+      bas: "lowest",
+      haut: "highest",
+      egal: "Balanced",
+      formule: "Option",
+      choix: "Several options are possible. Which one suits you best?",
+      seule: "Our proposal.",
+      valable: "Valid until",
+      passee: "This date has passed: please check with us before committing.",
+      prefere: "The one I prefer",
+      moins: "The one that suits me least",
+      aucune: "None of them suits me",
+      repondre: "Your reply",
+      points: "Points to discuss",
+      mot: "A comment",
+      nom: "Your name",
+      envoyer: "Reply by e-mail",
+      copier: "Copy my reply",
+      copie: "Reply copied. Paste it into a message.",
+      relire: "See my reply before sending it",
+      rien: "This page sends nothing by itself. Your reply does not commit you: it tells us where to go next.",
+      vide: "Pick an option first, or tick a point to discuss.",
+      bonjour: "Hello,",
+      sujet: "About",
+      jePrefere: "I prefer option",
+      jeMoins: "The one that suits me least:",
+      discuter: "To discuss:",
+      ref: "ref.",
+      imprimer: "Print"
+    }
   };
   var mots = (l) => MOTS[l];
   var SYMBOLES = /^[€$£]/;
@@ -1307,9 +1415,17 @@ html.e620 #aide-affichage { margin: auto 0 0; border-radius: 24px 24px 0 0; max-
       return mieux.mot;
     });
   }
-  function ficheClient(titre, enjeux2, offres2, langue2 = "fr") {
+  var SIGNES = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  function reference(enjeux2, offres2) {
+    let h = 2166136261;
+    for (const c of JSON.stringify(offres2.map((o) => enjeux2.map((e) => [e.id, o[e.id]])))) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0;
+    return [0, 5, 10, 15].map((d) => SIGNES[h >>> d & 31]).join("");
+  }
+  function ficheClient(titre, enjeux2, offres2, langue2 = "fr", envoi) {
     const noms = accroches(enjeux2, offres2, langue2);
     return {
+      reference: reference(enjeux2, offres2),
+      ...envoi ? { envoi } : {},
       langue: langue2,
       titre,
       offres: offres2.map((o, i) => ({
@@ -1321,27 +1437,81 @@ html.e620 #aide-affichage { margin: auto 0 0; border-radius: 24px 24px 0 0; max-
   }
   var ECHAPPE = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var echapper = (s) => s.replace(/[&<>"']/g, (c) => ECHAPPE[c]);
+  function lireReponse(texte3) {
+    const m = /\[r[ée]f\.\s*([2-9A-Z]{4})\s+([A-C0-])(?:>([A-C]))?(?:[\s>]+\?(\d+(?:,\d+)*))?\s*\]/iu.exec(texte3);
+    if (!m) return null;
+    const rang = (l) => l && /[A-C]/i.test(l) ? l.toUpperCase().charCodeAt(0) - 65 : void 0, [p, e] = [rang(m[2]), rang(m[3])];
+    return { reference: m[1].toUpperCase(), ...p !== void 0 ? { preferee: p } : {}, ...e !== void 0 && e !== p ? { ecartee: e } : {}, ...m[2] === "0" ? { aucune: true } : {}, points: (m[4] ?? "").split(",").filter(Boolean).map((q) => Number(q) - 1) };
+  }
+  var SCRIPT_CLIENT = `(function(){
+var d=document,b=d.body.dataset,q=function(s){return d.querySelector(s)},l=function(s){return [].slice.call(d.querySelectorAll(s))};
+l("[data-js]").forEach(function(x){x.hidden=false});
+if(b.jusquau&&new Date(b.jusquau+"T23:59:59")<new Date())q("#passee").hidden=false;
+function lire(){
+var p=q("input[name=p]:checked"),m=q("input[name=m]:checked"),pts=l("input[name=d]:checked"),mot=q("#mot").value.trim(),nom=q("#nom").value.trim();
+if(m&&p&&m.value===p.value)m=null;
+if(!p&&!m&&!pts.length&&!mot)return "";
+var t=[b.bonjour,"",b.sujet+" "+q("h1").textContent+b.deux];
+if(p)t.push("- "+(p.value==="0"?b.aucune:b.prefere+" "+p.value)+".");
+if(m)t.push("- "+b.moins+" "+m.value+".");
+if(pts.length)t.push("- "+b.discuter+" "+pts.map(function(x){return x.dataset.nom}).join(", ")+".");
+if(mot)t.push("",mot);
+if(nom)t.push("",nom);
+t.push("","["+b.ref+" "+b.reference+" "+(p?p.value:"-")+(m?">"+m.value:"")+(pts.length?" ?"+pts.map(function(x){return x.value}).join(","):"")+"]");
+return t.join("\\n");
+}
+function dire(x){q("#dit").textContent=x}
+function maj(){var t=lire();q("#apercu").textContent=t||b.vide;l("section").forEach(function(s){var i=s.querySelector("input[name=p]");s.classList.toggle("choisie",!!i&&i.checked)});dire("")}
+d.addEventListener("input",maj);maj();
+d.addEventListener("click",function(e){
+var a=e.target.closest("button");if(!a)return;
+if(a.id==="imprimer"){print();return}
+var t=lire();if(!t){dire(b.vide);return}
+if(a.id==="mail"){location.href="mailto:"+encodeURIComponent(b.courriel).replace("%40","@")+"?subject="+encodeURIComponent(q("h1").textContent)+"&body="+encodeURIComponent(t.replace(/\\n/g,"\\r\\n"));return}
+var fini=function(){dire(b.copie)},secours=function(){q("details").open=true;var s=getSelection(),r=d.createRange();r.selectNodeContents(q("#apercu"));s.removeAllRanges();s.addRange(r);try{if(d.execCommand("copy"))fini()}catch(x){}};
+if(navigator.clipboard)navigator.clipboard.writeText(t).then(fini,secours);else secours();
+});
+})();`;
+  var EMPREINTE = "sha256-zJwYJIdOMbbrJFdhgUopvir8aObWFlCC8sStcuxtQKU=";
   function pageClient(f) {
-    const x3 = echapper;
-    const m = MOTS[f.langue];
+    const x3 = echapper, m = MOTS[f.langue], v = f.envoi ?? {}, plusieurs = f.offres.length > 1;
+    const date = v.jusquau && /^\d{4}-\d\d-\d\d$/.test(v.jusquau) ? (/* @__PURE__ */ new Date(`${v.jusquau}T12:00:00`)).toLocaleDateString(f.langue === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+    const d = { reference: f.reference, courriel: v.courriel ?? "", jusquau: date ? v.jusquau : "", bonjour: m.bonjour, sujet: m.sujet, deux: f.langue === "en" ? ":" : " :", prefere: m.jePrefere, moins: m.jeMoins, aucune: m.aucune, discuter: m.discuter, ref: m.ref, vide: m.vide, copie: m.copie };
+    const radio = (nom, val, texte3) => `<label data-js hidden><input type="radio" name="${nom}" value="${val}"> ${x3(texte3)}</label>`;
     return `<!doctype html>
-<html lang="${f.langue}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${f.langue}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src '${EMPREINTE}'; base-uri 'none'; form-action 'none'">
 <title>${x3(f.titre)}</title>
 <style>
-:root{color-scheme:light}*{box-sizing:border-box}
-body{margin:0;padding:clamp(24px,6vw,72px);background:#fff;color:#111;font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
-h1{margin:0 0 .3em;font-size:clamp(28px,5vw,46px);line-height:1.08;letter-spacing:-.025em;font-weight:600;overflow-wrap:anywhere}
-p{margin:0 0 2.4em;color:#5d5d62}
-main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1160px}
-section{border:1px solid #dcdce0;border-radius:20px;padding:26px;break-inside:avoid}
-h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.015em}
-h2+div{color:#5d5d62;margin:2px 0 20px;min-height:1.5em;overflow-wrap:anywhere}
-dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #ececef}
-dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
-@media print{body{padding:0}}
-</style></head><body>
-<h1>${x3(f.titre)}</h1><p>${f.offres.length > 1 ? m.choix : m.seule}</p>
-<main>${f.offres.map((o) => `<section><h2>${m.formule} ${x3(o.lettre)}</h2><div>${x3(o.accroche)}</div><dl>${o.lignes.map((l) => `<div><dt>${x3(l.libelle)}</dt><dd>${x3(l.valeur)}</dd></div>`).join("")}</dl></section>`).join("")}</main>
+:root{color-scheme:light}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:1304px;padding:clamp(24px,6vw,72px);background:#fff;color:#111;font:1.0625rem/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
+h1{margin:0 0 .3em;font-size:clamp(1.75rem,5vw,2.875rem);line-height:1.08;letter-spacing:-.025em;font-weight:600;overflow-wrap:anywhere;text-wrap:balance}
+header{margin-bottom:2.4em}p{margin:0 0 .6em;max-width:62ch}.gris{color:#4c4c52}.mot{white-space:pre-line;overflow-wrap:anywhere}#passee{font-weight:600}
+main{display:block}.formules{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+section{border:1px solid #dcdce0;border-radius:20px;padding:26px;break-inside:avoid;display:flex;flex-direction:column}section.choisie{border-color:#111;box-shadow:inset 0 0 0 1px #111}
+h2{margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-.015em}
+h2+div{color:#4c4c52;margin:2px 0 20px;min-height:1.5em;overflow-wrap:anywhere}
+dl{margin:0 0 auto}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:11px 0;border-top:1px solid #ececef}
+dt{color:#4c4c52}dd{margin:0 0 0 auto;font-weight:600;text-align:right;overflow-wrap:break-word;max-width:100%}
+label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}input[type=radio],input[type=checkbox]{width:20px;height:20px;margin:0;flex:none;accent-color:#111}section label:first-of-type{border-top:1px solid #ececef;margin-top:8px;padding-top:8px;font-weight:600}
+#reponse{max-width:640px;margin-top:44px;display:grid;gap:18px}fieldset{border:0;margin:0;padding:0}legend,.champ{font-weight:600;padding:0}.champ{display:block}.points{display:flex;flex-wrap:wrap;gap:0 22px}
+textarea,input[type=text]{display:block;width:100%;margin-top:6px;border:1px solid #85858c;border-radius:12px;background:#fff;color:#111;font:inherit;font-weight:400;padding:11px 14px;min-height:46px}
+.boutons{display:flex;flex-wrap:wrap;gap:10px}button{min-height:48px;padding:0 22px;border:1px solid #111;border-radius:24px;background:#fff;color:#111;font:inherit;font-weight:600;cursor:pointer}button.noir{background:#111;color:#fff}
+:focus-visible{outline:3px solid #0a5cff;outline-offset:3px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#apercu{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:16px;background:#f4f4f6;border-radius:12px}
+@media print{body{padding:0}#reponse,section label{display:none!important}section.choisie{border-color:#dcdce0;box-shadow:none}}
+</style></head><body${Object.entries(d).map(([k2, t]) => ` data-${k2}="${x3(t)}"`).join("")}>
+<header><h1>${x3(f.titre)}</h1><p class="gris">${plusieurs ? m.choix : m.seule}</p>${v.mot ? `<p class="mot">${x3(v.mot)}</p>` : ""}${v.de ? `<p>${x3(v.de)}</p>` : ""}${date ? `<p class="gris">${m.valable} ${date}.</p><p id="passee" hidden>${m.passee}</p>` : ""}</header>
+<main><div class="formules">${f.offres.map((o) => `<section><h2>${m.formule} ${x3(o.lettre)}</h2><div>${x3(o.accroche)}</div><dl>${o.lignes.map((l) => `<div><dt>${x3(l.libelle)}</dt><dd>${x3(l.valeur)}</dd></div>`).join("")}</dl>${plusieurs ? `${radio("p", o.lettre, m.prefere)}${radio("m", o.lettre, m.moins)}` : ""}</section>`).join("")}</div>
+<div id="reponse" data-js hidden><h2>${m.repondre}</h2>
+${plusieurs ? `<label><input type="radio" name="p" value="0"> ${m.aucune}</label>` : ""}
+<fieldset><legend>${m.points}</legend><div class="points">${(f.offres[0]?.lignes ?? []).map((l, i) => `<label><input type="checkbox" name="d" value="${i + 1}" data-nom="${x3(l.libelle)}"> ${x3(l.libelle)}</label>`).join("")}</div></fieldset>
+<label class="champ">${m.mot}<textarea id="mot" rows="3" maxlength="1200"></textarea></label>
+<label class="champ">${m.nom}<input type="text" id="nom" maxlength="80" autocomplete="name"></label>
+<div class="boutons">${v.courriel ? `<button type="button" id="mail" class="noir">${m.envoyer}</button>` : ""}<button type="button" id="copier"${v.courriel ? "" : ' class="noir"'}>${m.copier}</button><button type="button" id="imprimer">${m.imprimer}</button></div>
+<p id="dit" role="status"></p>
+<details><summary>${m.relire}</summary><pre id="apercu"></pre></details>
+<p class="gris">${m.rien}</p></div></main>
+<script>${SCRIPT_CLIENT}<\/script>
 </body></html>
 `;
   }
@@ -1358,6 +1528,8 @@ dt{color:#5d5d62}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
     }).join(" et ");
   }
   var direMouvement = (m) => `${m.enjeu.libelle.toLowerCase()} : ${ecrire({ ...m.enjeu, unite: m.enjeu.type === "nombre" ? "" : m.enjeu.unite }, m.de)} → ${ecrire(m.enjeu, m.a)}`;
+  var direTerme = (m) => `${m.enjeu.libelle.toLowerCase()} ${ecrire(m.enjeu, m.a)}`;
+  var direReplique = (r) => `Si nous convenons de ceci : ${r.contre.map(direTerme).join(" et ")}, alors je peux accepter ceci : ${direTerme(r.demande)}.`;
   var direTermes = (enjeux2, t) => enjeux2.map((j) => `${j.libelle.toLowerCase()} ${ecrire(j, t[j.id])}`).join(", ");
   var etape = (v) => v >= 100 ? 0 : v >= 10 ? 1 : 2;
   function direGeste(b, i) {
@@ -1406,6 +1578,7 @@ ${p.plancher ? `<p>Le pire que vous signeriez, par exemple : <b>${dire2(p.planch
 <section><h2>Ce que vous négociez</h2><table><tr><th>Enjeu</th><th>Objectif</th><th>Limite</th><th class="n">Poids</th></tr>${e.map((j, i) => `<tr><td>${echapper(j.libelle)}</td><td>${echapper(p.lignes[i].vise)}</td><td>${echapper(p.lignes[i].limite)}</td><td class="n">${nb(p.lignes[i].poids)} %</td></tr>`).join("")}</table></section>
 ${p.offres.length ? `<section><h2>Vos offres d'ouverture</h2><table><tr><th></th>${p.offres.map((_, k2) => `<th>Offre ${"ABC"[k2]}</th>`).join("")}</tr>${e.map((j) => `<tr><td>${echapper(j.libelle)}</td>${p.offres.map((o) => `<td>${echapper(ecrire(j, o.termes[j.id]))}</td>`).join("")}</tr>`).join("")}<tr><td><b>Pour vous</b></td>${p.offres.map((o) => `<td><b>${nb(o.moi)}</b></td>`).join("")}</tr></table><p class="gris">Ne dites jamais qu'elles se valent pour vous.</p></section>` : ""}
 <section><h2>Si vous devez céder, dans cet ordre</h2><ol>${p.paliers.map((q, i) => `<li><b>${nb(q.moi)}</b> ${i ? echapper(q.changements.map(direMouvement).join(", ")) : `Ouverture : ${dire2(q.termes)}`}${i === p.paliers.length - 1 && i ? " <b>Dernier palier.</b>" : ""}</li>`).join("")}</ol><p class="gris">Chaque palier se paie : demandez quelque chose en échange avant de l'annoncer.</p></section>
+${p.repliques.length ? `<section><h2>S'il demande, demandez</h2><table><tr><th>S'il demande</th><th>Demandez en échange</th></tr>${p.repliques.map((r) => `<tr><td>${echapper(direMouvement(r.demande))}</td><td>${r.contre.length ? `<b>${echapper(r.contre.map(direMouvement).join(", et "))}</b>` : "Rien ne le compense dans vos limites : refusez, ou cédez en connaissance de cause."}</td></tr>`).join("")}</table></section>` : ""}
 <section><h2>Ce que vaut chaque geste, pour vous</h2><table><tr><th>Geste</th><th class="n">Points</th>${p.bareme.reference ? `<th class="n">Soit, en ${echapper(p.bareme.reference.libelle.toLowerCase())}</th>` : ""}</tr>${p.bareme.gestes.map((_, i) => {
       const g = direGeste(p.bareme, i);
       return `<tr><td>${echapper(g.geste)}</td><td class="n">${g.points}</td>${p.bareme.reference ? `<td class="n">${echapper(g.equivalent)}</td>` : ""}</tr>`;
@@ -1595,13 +1768,13 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
     const max = Math.max(...n.enjeux.map((e) => pm.poids[e.id]));
     const u = (pts, v) => pts.find(([x3]) => x3 === v)?.[1] ?? 0;
     const enjeux2 = n.enjeux.map((e) => {
-      const base = { id: e.id, libelle: e.libelle, type: e.type, unite: e.unite, pas: 0, priorite: Math.round(100 * pm.poids[e.id] / max) / 10 };
+      const base2 = { id: e.id, libelle: e.libelle, type: e.type, unite: e.unite, pas: 0, priorite: Math.round(100 * pm.poids[e.id] / max) / 10 };
       if (e.type === "choix") {
         const o = e.domaine.slice().sort((a2, b) => u(pm.utilites[e.id], b) - u(pm.utilites[e.id], a2));
         const refusee = (nom) => !pm.utilites[e.id].some(([v]) => v === nom);
         const ok = o.filter((nom) => !refusee(nom));
         const pareil2 = !!pa && u(pa.utilites[e.id], ok[0]) > u(pa.utilites[e.id], ok[ok.length - 1]);
-        return { ...base, ideal: 0, limite: 0, courbe: "regulier", autreVeut: pareil2 ? "pareil" : "inverse", options: o.map((nom) => ({ nom, exclue: refusee(nom) })) };
+        return { ...base2, ideal: 0, limite: 0, courbe: "regulier", autreVeut: pareil2 ? "pareil" : "inverse", options: o.map((nom) => ({ nom, exclue: refusee(nom) })) };
       }
       const pts = pm.utilites[e.id].slice().sort((a2, b) => a2[1] - b[1]);
       const ideal = pts[pts.length - 1][0];
@@ -1612,7 +1785,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
       const mil = pts.length === 3 ? pts[1][1] : 50;
       const a = (pa?.utilites[e.id] ?? []).slice().sort((x3, y) => x3[0] - y[0]);
       const pareil = a.length > 1 && a[a.length - 1][1] > a[0][1] === ideal > limite;
-      return { ...base, ...dom.length > 2 ? { valeurs: dom } : {}, ideal, limite, courbe: mil > 60 ? "debut" : mil < 40 ? "fin" : "regulier", autreVeut: pareil ? "pareil" : "inverse", options: [] };
+      return { ...base2, ...dom.length > 2 ? { valeurs: dom } : {}, ideal, limite, courbe: mil > 60 ? "debut" : mil < 40 ? "fin" : "regulier", autreVeut: pareil ? "pareil" : "inverse", options: [] };
     });
     return {
       titre,
@@ -1669,15 +1842,15 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
       const [libelle, unite = "", vise, limite, importance, pas, options = ""] = l;
       const noms = options.split("|").map((o) => o.trim()).filter(Boolean);
       const p = lireNombre(importance);
-      const base = { id: `enjeu${i + 1}`, libelle: libelle.slice(0, 60) || `Enjeu ${i + 1}`, priorite: Number.isFinite(p) ? Math.min(10, Math.max(0, p)) : 5, courbe: "regulier", autreVeut: "inverse" };
+      const base2 = { id: `enjeu${i + 1}`, libelle: libelle.slice(0, 60) || `Enjeu ${i + 1}`, priorite: Number.isFinite(p) ? Math.min(10, Math.max(0, p)) : 5, courbe: "regulier", autreVeut: "inverse" };
       if (noms.length) {
-        if (noms.length < 2) throw new Error(`Ligne ${i + 1}, « ${base.libelle} » : il faut au moins deux options.`);
-        return { ...base, type: "choix", unite: "", ideal: 0, limite: 0, pas: 0, options: noms.map((nom) => ({ nom: nom.slice(0, 60), exclue: false })) };
+        if (noms.length < 2) throw new Error(`Ligne ${i + 1}, « ${base2.libelle} » : il faut au moins deux options.`);
+        return { ...base2, type: "choix", unite: "", ideal: 0, limite: 0, pas: 0, options: noms.map((nom) => ({ nom: nom.slice(0, 60), exclue: false })) };
       }
       const [ideal, borne] = [lireNombre(vise), lireNombre(limite)];
-      if (!Number.isFinite(ideal) || !Number.isFinite(borne)) throw new Error(`Ligne ${i + 1}, « ${base.libelle} » : il manque un nombre dans « je vise » ou « j'accepte jusqu'à ».`);
+      if (!Number.isFinite(ideal) || !Number.isFinite(borne)) throw new Error(`Ligne ${i + 1}, « ${base2.libelle} » : il manque un nombre dans « je vise » ou « j'accepte jusqu'à ».`);
       const a = lireNombre(pas);
-      return { ...base, type: "nombre", unite: unite.slice(0, 30), ideal, limite: borne, pas: Number.isFinite(a) && a > 0 ? a : 0, options: [] };
+      return { ...base2, type: "nombre", unite: unite.slice(0, 30), ideal, limite: borne, pas: Number.isFinite(a) && a > 0 ? a : 0, options: [] };
     });
   }
   var celluleCsv = (v) => {
@@ -1746,11 +1919,11 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
     if (!tete || !l.length) throw new Error("Tableau vide. Première ligne : les noms. Ensuite, une ligne par enjeu.");
     const noms = tete.slice(1, 1 + MAX_OFFRES).map((n, i) => n.slice(0, 60) || `Offre ${i + 1}`);
     if (!noms.length) throw new Error("Il manque les noms des offrants, sur la première ligne.");
-    const plat = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const plat2 = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const offres2 = noms.map((nom) => ({ nom, valeurs: {} })), ignores = [];
     for (const r of l) {
-      const cle = plat(r[0]);
-      const j = enjeux2.find((e) => plat(e.libelle) === cle) ?? enjeux2.find((e) => cle.length > 3 && (plat(e.libelle).startsWith(cle) || cle.startsWith(plat(e.libelle))));
+      const cle = plat2(r[0]);
+      const j = enjeux2.find((e) => plat2(e.libelle) === cle) ?? enjeux2.find((e) => cle.length > 3 && (plat2(e.libelle).startsWith(cle) || cle.startsWith(plat2(e.libelle))));
       if (!j) {
         ignores.push(r[0].slice(0, 40));
         continue;
@@ -1761,7 +1934,7 @@ ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui
           o.valeurs[j.id] = null;
           return;
         }
-        if (j.type === "choix") o.valeurs[j.id] = options[j.id].find((q) => plat(q) === plat(brut)) ?? null;
+        if (j.type === "choix") o.valeurs[j.id] = options[j.id].find((q) => plat2(q) === plat2(brut)) ?? null;
         else {
           const n = lireNombre(brut.replace(/[^\d.,\s\u00a0\u202f-]/g, ""));
           o.valeurs[j.id] = Number.isFinite(n) ? n : null;
@@ -1869,6 +2042,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     d.setAttribute("aria-labelledby", "aide-titre");
     d.innerHTML = `<div class="aide-tete"><h2 id="aide-titre" tabindex="-1">Affichage et aide</h2><button type="button" data-fermer-aide>Fermer</button></div>
     <div class="aide-corps">
+    <button type="button" class="bouton-chercher" data-palette>Chercher une action</button>
     <form class="reglages">${REGLAGES.map(([k2, nom, l]) => `<fieldset><legend>${nom}</legend><div>${l.map(([v, t]) => `<label><input type="radio" name="${k2}" value="${v}"><span>${t}</span></label>`).join("")}</div></fieldset>`).join("")}</form>
     <h3>Comment ça marche</h3><ol class="aide-etapes">${a.etapes.map(([t, s]) => `<li><b>${x2(t)}.</b> ${x2(s)}</li>`).join("")}</ol>
     <h3>Les mots utiles</h3><dl class="aide-mots">${Object.entries(a.mots).map(([t, s]) => `<div><dt>${x2(t.charAt(0).toUpperCase() + t.slice(1))}</dt><dd>${x2(s)}</dd></div>`).join("")}</dl>
@@ -1960,6 +2134,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     ajuster: () => ajuster,
     annuler: () => annuler,
     basculerDemande: () => basculerDemande,
+    base: () => base,
     blocage: () => blocage,
     calcul: () => calcul,
     charger: () => charger,
@@ -1969,6 +2144,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     estFichierDossier: () => estFichierDossier,
     etat: () => etat,
     garder: () => garder,
+    lireReponse: () => lireReponse2,
     mandat: () => mandat,
     modifier: () => modifier,
     ouvrirDossier: () => ouvrirDossier,
@@ -1981,6 +2157,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     reagir: () => reagir,
     regenerer: () => regenerer,
     reglerDemande: () => reglerDemande,
+    repliques: () => repliques2,
     reprendreDossier: () => reprendreDossier,
     restaurer: () => restaurer,
     restructurer: () => restructurer,
@@ -2334,6 +2511,24 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     return { termes: t, valeur: valeurTotale(e.enjeux, e.nego.positions[MOI], t) };
   }
   var paliers2 = () => paliers(calcul.espace, calcul.y, etat.projet.cible, etat.projet.reserve);
+  function base() {
+    const k2 = etat.reaction.preferee;
+    return k2 != null && etat.lot[k2] ? { termes: etat.lot[k2], lettre: "ABC"[k2] } : { termes: paliers2()[0]?.termes ?? etat.lot[0], lettre: "" };
+  }
+  var repliques2 = () => {
+    const b = base().termes;
+    return b ? repliques(calcul.espace, calcul.y, b) : [];
+  };
+  function lireReponse2(texte3) {
+    const { enjeux: enjeux2 } = calcul.espace, r = lireReponse(texte3);
+    if (!r) throw new Error("Pas de référence dans ce message. Collez-le en entier, avec sa dernière ligne [réf. …], ou notez sa réaction à la main.");
+    const ancienne = etat.projet.tours.findIndex((t) => reference(enjeux2, t.offres) === r.reference);
+    if (r.reference !== reference(enjeux2, etat.lot)) throw new Error(ancienne >= 0 ? `Cette réponse porte sur la série ${ancienne + 1}, déjà passée.` : "Cette réponse porte sur d'autres offres que celles affichées. Rien n'a été modifié.");
+    const rang = (k2) => k2 !== void 0 && k2 < etat.lot.length ? k2 : void 0, points = r.points.flatMap((i) => enjeux2[i]?.id ?? []);
+    const { demande: demande2 } = etat.reaction, [p, e] = [rang(r.preferee), rang(r.ecartee)];
+    reagir({ ...demande2 ? { demande: demande2 } : {}, ...p !== void 0 ? { preferee: p } : {}, ...e !== void 0 ? { ecartee: e } : {}, ...r.aucune ? { aucune: true } : {}, ...points.length ? { aDiscuter: points } : {} });
+    return p !== void 0 ? `Réponse notée : il préfère l'offre ${"ABC"[p]}.` : r.aucune ? "Réponse notée : aucune ne lui convient." : "Réponse notée.";
+  }
   function ripostes2(d) {
     const { espace: e, y } = calcul;
     const p = etat.projet;
@@ -2363,6 +2558,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       }),
       offres: etat.lot.map((t) => ({ termes: t, moi: valeurs(t).moi })),
       paliers: paliers2(),
+      repliques: repliques2(),
       bareme: bareme(e),
       questions: questions(e.enjeux, c.haut.map((h, i) => h - c.bas[i]), p.tours.length > 0),
       lui: p.tours.length ? e.enjeux.map((j, i) => ({ libelle: j.libelle, milieu: 100 * c.moyenne[i], bas: 100 * c.bas[i], haut: 100 * c.haut[i] })).sort((a, b) => b.milieu - a.milieu) : []
@@ -6124,6 +6320,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     <button data-a="demande" aria-expanded="${!!r.demande}" aria-pressed="${!!r.demande}">Il propose autre chose</button>
     <button data-a="aucune" aria-pressed="${!!r.aucune}">Aucune ne convient</button>
   </div>
+  ${r.aDiscuter?.length ? `<p class="note"><b>Il veut parler de :</b> ${echapper(e.enjeux.filter((j2) => r.aDiscuter.includes(j2.id)).map((j2) => j2.libelle.toLowerCase()).join(", "))}.</p>` : ""}
+  <details id="coller-reponse"><summary>Coller sa réponse écrite</summary><label>Le message reçu, avec sa dernière ligne [réf. …]<textarea id="reponse-client" data-a="reponse-client" rows="3" spellcheck="false"></textarea></label></details>
   ${r.demande ? demande(r.demande) : ""}
   ${peut && r.aucune ? `<p class="note">La suite garde votre niveau. Pour concéder, visez moins : <button class="lien" data-a="ceder" data-v="${Math.max(p.reserve, p.cible - marge)}">passer de ${nb2(p.cible)} à ${nb2(Math.max(p.reserve, p.cible - marge))}</button></p>` : ""}
   ${serie > 1 ? `<p class="alerte">Dès la deuxième série, ne lui dites jamais que vos offres se valent pour vous. S'il connaît vos bornes, il peut en déduire vos priorités.</p>` : ""}
@@ -6165,6 +6363,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
   <ol class="paliers">${l.map((p, i) => `<li><b class="moi">${nb2(p.moi)}</b><p>${i ? p.changements.map((m) => `<span>${echapper(direMouvement(m))}</span>`).join("") : `<span>Ouverture</span><small>${echapper(direTermes(e.enjeux, p.termes))}</small>`}${i && i === l.length - 1 ? "<small>Dernier palier, au plus près de votre réserve</small>" : ""}</p></li>`).join("")}</ol>
   <p class="note">Des gestes de plus en plus petits montrent que vous approchez de la limite. Chaque palier se paie : demandez quelque chose avant de l'annoncer.</p>
   ${pb ? "" : `<p class="alerte">Vous n'avez pas écrit votre plan B. Sans lui, votre réserve (${nb2(r)}) est une intuition. <button class="lien" data-a="aller-planb">Le renseigner</button></p>`}
+  ${reparties()}
   <h3>Ce que vaut chaque geste, pour vous</h3>
   <table class="bareme"><thead><tr><th scope="col">Geste</th><th scope="col">Points</th>${b.reference ? `<th scope="col">Soit, en ${echapper(b.reference.libelle.toLowerCase())}</th>` : ""}</tr></thead><tbody>${b.gestes.map((_, i) => {
       const g = direGeste(b, i);
@@ -6176,6 +6375,17 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
   <div class="actions"><button class="noir" data-a="preparation">Fiche de préparation à imprimer</button></div>
   <p class="note">Elle contient votre réserve et votre plan de concessions : ne la laissez pas sur la table.</p>`;
   }
+  function reparties() {
+    const l = repliques2(), b = base();
+    if (!l.length) return "";
+    return `<h3>S'il demande, demandez</h3>
+  <p class="note">En partant de ${b.lettre ? `l'offre ${b.lettre}, celle qu'il préfère` : "votre ouverture"}. Chaque échange vous laisse au même niveau, à un point près.</p>
+  <ul class="liste repliques">${l.map((r, i) => `<li><span><small>S'il demande</small>${echapper(direMouvement(r.demande))}<small>${r.contre.length ? "Demandez" : ""}</small>${r.contre.length ? `<b>${echapper(r.contre.map(direMouvement).join(", et "))}</b>` : `<b>Rien ne le compense dans vos limites</b>`}</span>${r.contre.length ? `<button class="lien" data-a="replique" data-i="${i}" aria-label="Copier la phrase, ${echapper(r.demande.enjeu.libelle.toLowerCase())}">Copier</button>` : ""}</li>`).join("")}</ul>`;
+  }
+  var phraseReplique = (i) => {
+    const r = repliques2()[i];
+    return r?.contre.length ? direReplique(r) : "";
+  };
   var toutesOptions = (i) => etat.projet.enjeux[i].options.map((o) => o.nom);
   var pc = (v) => `${nb2(100 * v)} %`;
   function verdictComparatif(notes) {
@@ -6338,7 +6548,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
   ${n >= 2 && !calcul.coherence?.contredit ? `<p class="${c.evidence < SEUIL_HASARD ? "alerte" : "note"}">${c.evidence < SEUIL_HASARD ? "Ses réactions ne s'expliquent pas mieux que le hasard. Fiez-vous peu à cette estimation et posez-lui la question." : c.evidence > 4 ? "Ses réactions vont dans le même sens. Cela n'exclut pas qu'il joue un rôle." : "Ses réactions sont compatibles entre elles, sans plus."}</p>` : ""}
   <h3>Sa limite</h3>
   <p class="note">${c.limite.informee ? `Il refuserait sans doute sous ${nb2(c.limite.milieu)} sur 100 (de ${nb2(c.limite.bas)} à ${nb2(c.limite.haut)}).` : "Inconnue. La zone orange de la carte est une hypothèse large, tant qu'il n'a pas répondu « aucune ne convient »."}</p>
-  ${n ? `<h3>Ses réactions</h3><ul class="liste">${p.tours.map((t, i) => `<li><span>Série ${i + 1} : ${echapper([t.preferee != null ? `préfère ${LETTRES[t.preferee]}` : "", t.ecartee != null ? `écarte ${LETTRES[t.ecartee]}` : "", t.aucune ? "aucune ne convient" : "", t.demande ? `demande ${e.enjeux.map((j) => ecrire(j, t.demande[j.id])).join(", ")}` : ""].filter(Boolean).join(", "))}</span><button class="lien" data-a="oter-serie" data-i="${i}">Retirer</button></li>`).join("")}</ul>` : ""}`;
+  ${n ? `<h3>Ses réactions</h3><ul class="liste">${p.tours.map((t, i) => `<li><span>Série ${i + 1} : ${echapper([t.preferee != null ? `préfère ${LETTRES[t.preferee]}` : "", t.ecartee != null ? `écarte ${LETTRES[t.ecartee]}` : "", t.aucune ? "aucune ne convient" : "", t.aDiscuter?.length ? `veut parler de ${e.enjeux.filter((j) => t.aDiscuter.includes(j.id)).map((j) => j.libelle.toLowerCase()).join(" et ")}` : "", t.demande ? `demande ${e.enjeux.map((j) => ecrire(j, t.demande[j.id])).join(", ")}` : ""].filter(Boolean).join(", "))}</span><button class="lien" data-a="oter-serie" data-i="${i}">Retirer</button></li>`).join("")}</ul>` : ""}`;
   }
   function contradiction() {
     const k2 = calcul.coherence;
@@ -6410,6 +6620,104 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     return `<table class="accords"><thead><tr><th scope="col">Accord</th><th scope="col">Pour vous</th><th scope="col">Pour l'autre, estimé</th>${e.enjeux.map((j) => `<th scope="col">${echapper(j.libelle)}</th>`).join("")}</tr></thead><tbody>${etat.lot.map((o, i) => ligne(`Offre ${LETTRES[i]}`, o)).join("")}${choisis.map((k2, i) => ligne(`Meilleur ${i + 1}`, termesDe(e, k2))).join("")}</tbody></table>`;
   }
 
+  // src/ui/palette.ts
+  var MAX2 = 40;
+  var plat = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  function filtrer(l, saisie2) {
+    const mots2 = plat(saisie2).split(/\s+/).filter(Boolean);
+    if (!mots2.length) return l.slice(0, MAX2);
+    return l.map((c, i) => {
+      const nom = plat(c.nom), tout = `${nom} ${plat(c.groupe ?? "")} ${plat(c.mots ?? "")}`;
+      if (!mots2.every((m) => tout.includes(m))) return null;
+      const debut = mots2.filter((m) => nom.startsWith(m)).length * 3 + mots2.filter((m) => nom.includes(` ${m}`)).length * 2 + mots2.filter((m) => nom.includes(m)).length;
+      return { c, i, debut };
+    }).filter((x3) => x3 !== null).sort((a, b) => b.debut - a.debut || a.i - b.i).slice(0, MAX2).map((x3) => x3.c);
+  }
+  function installerPalette(commandes) {
+    const mac = /Mac|iPhone|iPad/.test(navigator.userAgent), d = document.createElement("dialog");
+    d.id = "palette";
+    d.setAttribute("aria-label", "Chercher une action");
+    d.innerHTML = `<div class="palette-tete"><input id="palette-saisie" type="text" role="combobox" aria-expanded="true" aria-controls="palette-liste" aria-autocomplete="list" aria-label="Chercher une action" placeholder="Que voulez-vous faire ?" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go"><button type="button" data-fermer-palette>Fermer</button></div><ul id="palette-liste" role="listbox" aria-label="Actions"></ul><p id="palette-vide" role="status"></p>`;
+    document.body.append(d);
+    const z = d.querySelector("input"), ul = d.querySelector("ul"), vide2 = d.querySelector("p");
+    for (const k2 of document.querySelectorAll("[data-palette] kbd")) k2.textContent = mac ? "⌘K" : "Ctrl K";
+    let toutes = [], l = [], i = 0;
+    const marquer = (n, defiler = true) => {
+      i = n;
+      [...ul.querySelectorAll("[role=option]")].forEach((li, k2) => {
+        li.setAttribute("aria-selected", String(k2 === n));
+        if (k2 === n && defiler) li.scrollIntoView({ block: "nearest" });
+      });
+      if (l.length) z.setAttribute("aria-activedescendant", `palette-${n}`);
+      else z.removeAttribute("aria-activedescendant");
+    };
+    const rendre2 = () => {
+      l = filtrer(toutes, z.value);
+      ul.replaceChildren(...l.map((c, k2) => {
+        const li = document.createElement("li"), nom = document.createElement("span");
+        li.id = `palette-${k2}`;
+        li.setAttribute("role", "option");
+        nom.textContent = c.nom;
+        li.append(nom);
+        if (c.groupe || c.note) {
+          const s = document.createElement("small");
+          s.textContent = c.note ?? c.groupe;
+          li.append(s);
+        }
+        li.onclick = () => choisir(k2);
+        li.onpointermove = () => {
+          if (i !== k2) marquer(k2, false);
+        };
+        return li;
+      }));
+      vide2.textContent = l.length ? "" : "Rien ne correspond. Essayez un autre mot.";
+      marquer(0);
+    };
+    const choisir = (k2) => {
+      const c = l[k2];
+      if (!c) return;
+      d.close();
+      c.faire();
+    };
+    const ouvrir2 = () => {
+      if (!d.isConnected) return;
+      if (d.open) {
+        d.close();
+        return;
+      }
+      toutes = commandes();
+      z.value = "";
+      rendre2();
+      d.showModal();
+      z.focus();
+    };
+    z.addEventListener("input", rendre2);
+    z.addEventListener("keydown", (e) => {
+      const n = l.length;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (n) marquer((i + (e.key === "ArrowDown" ? 1 : n - 1)) % n);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        choisir(i);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+      const autre2 = document.querySelector("dialog[open]");
+      if (autre2 && autre2 !== d) return;
+      e.preventDefault();
+      ouvrir2();
+    });
+    document.addEventListener("click", (e) => {
+      const c = e.target;
+      if (c.closest("[data-palette]")) {
+        document.querySelector("#aide-affichage")?.close();
+        ouvrir2();
+      } else if (c === d || c.closest("[data-fermer-palette]")) d.close();
+    });
+  }
+
   // src/ui/rdv.ts
   function ouvrirRdv(titre, enjeux2, offres2, langue2, fin) {
     const f = ficheClient(titre, enjeux2, offres2, langue2);
@@ -6470,7 +6778,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     void document.documentElement.requestFullscreen?.().catch(() => {
     });
   }
-  var fichierClient = (titre, enjeux2, offres2, langue2) => pageClient(ficheClient(titre, enjeux2, offres2, langue2));
+  var fichierClient = (titre, enjeux2, offres2, langue2, envoi) => pageClient(ficheClient(titre, enjeux2, offres2, langue2, envoi));
   function texteClient(titre, enjeux2, offres2, langue2) {
     const f = ficheClient(titre, enjeux2, offres2, langue2);
     const s = langue2 === "en" ? ":" : " :";
@@ -6719,7 +7027,13 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
         prevenir();
       });
     },
-    fiche: () => void enregistrer(`${nomFichier(etat2.projet.titre)}-client.html`, fichierClient(...pourClient()), "text/html"),
+    fiche: () => ouvrirEnvoi(),
+    "fermer-envoi": () => $("#envoi").close(),
+    "creer-page": () => creerPage(),
+    replique: (d) => {
+      const t = phraseReplique(d.i);
+      if (t) void copier(t, "Phrase copiée.");
+    },
     copier: () => void copier(texteClient(...pourClient()), "Texte client copié."),
     mandat: () => {
       if (!calcul) {
@@ -6769,8 +7083,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       p.enjeux[d.i].autreVeut = d.v;
     }),
     ajouter: (d) => restructurer((p) => {
-      const base = { id: nouvelId(), libelle: d.v, type: "nombre", unite: "", ideal: 0, limite: 0, pas: 1, courbe: "regulier", priorite: 5, autreVeut: "inverse", options: [] };
-      p.enjeux.push(d.v === "choix" ? { ...base, libelle: "Nouvel enjeu", type: "choix", options: ["Option préférée", "Option de repli"].map((nom) => ({ nom, exclue: false })) } : { ...base, ...structuredClone(MODELES[d.v]) });
+      const base2 = { id: nouvelId(), libelle: d.v, type: "nombre", unite: "", ideal: 0, limite: 0, pas: 1, courbe: "regulier", priorite: 5, autreVeut: "inverse", options: [] };
+      p.enjeux.push(d.v === "choix" ? { ...base2, libelle: "Nouvel enjeu", type: "choix", options: ["Option préférée", "Option de repli"].map((nom) => ({ nom, exclue: false })) } : { ...base2, ...structuredClone(MODELES[d.v]) });
     }),
     supprimer: (d) => {
       restructurer((p) => {
@@ -6810,17 +7124,50 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     "oter-contrepartie": (d) => modifier((p) => p.contreparties.splice(d.i, 1)),
     "oter-serie": (d) => retirerSerie(d.i)
   };
+  var CLE_ENVOI = "pareto/expediteur";
+  var CHAMPS = ["de", "courriel", "jusquau", "mot"];
+  var champEnvoi = (k2) => $(`#envoi-${k2}`);
+  var envoiDe = "";
+  function ouvrirEnvoi() {
+    if (envoiDe !== etat2.exemple) {
+      let garde = {};
+      try {
+        garde = JSON.parse(localStorage.getItem(CLE_ENVOI) ?? "{}");
+      } catch {
+      }
+      for (const k2 of CHAMPS) champEnvoi(k2).value = (k2 === "de" || k2 === "courriel") && typeof garde?.[k2] === "string" ? garde[k2] : "";
+      envoiDe = etat2.exemple;
+    }
+    $("#envoi-alerte").textContent = "";
+    $("#envoi").showModal();
+    $("#titre-envoi").focus();
+  }
+  function creerPage() {
+    const v = Object.fromEntries(CHAMPS.map((k2) => [k2, champEnvoi(k2).value.trim()])), c = champEnvoi("courriel");
+    if (!c.validity.valid) {
+      $("#envoi-alerte").textContent = "Cette adresse semble incomplète. Corrigez-la, ou laissez le champ vide.";
+      c.focus();
+      return;
+    }
+    try {
+      localStorage.setItem(CLE_ENVOI, JSON.stringify({ de: v.de, courriel: v.courriel }));
+    } catch {
+    }
+    $("#envoi").close();
+    void enregistrer(`${nomFichier(etat2.projet.titre)}-client.html`, fichierClient(...pourClient(), Object.fromEntries(Object.entries(v).filter(([, t]) => t))), "text/html");
+  }
   var donnees = (e) => ({ v: e.dataset.v ?? "", i: Number(e.dataset.i), k: Number(e.dataset.k), c: e.dataset.c ?? "" });
   document.addEventListener("click", (ev) => {
     const e = ev.target.closest("button[data-a]");
     const m = $("#menu");
     if (m?.open && (ev.target === m || e && m.contains(e) && e.dataset.a !== "effacer")) m.close();
+    if (ev.target === $("#envoi")) $("#envoi").close();
     if (e) CLICS[e.dataset.a]?.(donnees(e));
   });
   document.addEventListener("input", (ev) => {
     const e = ev.target;
     const v = Number(e.value);
-    if ((e.dataset.a === "tableau" || e.dataset.a === "recues") && ev.inputType === "insertFromPaste") {
+    if ((e.dataset.a === "tableau" || e.dataset.a === "recues" || e.dataset.a === "reponse-client") && ev.inputType === "insertFromPaste") {
       e.blur();
       return;
     }
@@ -6914,6 +7261,16 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
         }
         break;
       }
+      case "reponse-client":
+        if (e.value.trim()) try {
+          const m = lireReponse2(e.value);
+          e.value = "";
+          $("#coller-reponse").open = false;
+          dire(m);
+        } catch (err) {
+          dire(err.message);
+        }
+        break;
       case "tableau": {
         const texte3 = e.value;
         if (texte3.trim()) ouvrir(() => {
@@ -6940,6 +7297,42 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
     }
   });
   installerCarte();
+  var clic = (nom, a, plus = {}) => ({ nom, mots: plus.mots, groupe: plus.groupe, note: plus.note, faire: () => {
+    if (scene()) CLICS[a]({ v: plus.v ?? "", i: plus.i ?? NaN, k: plus.k ?? NaN, c: "" });
+  } });
+  var scene = () => $("#panneau") !== null;
+  installerPalette(() => {
+    if (!scene()) return [];
+    const pret = !!calcul && etat2.lot.length > 0, ici = (nom, v, mots2 = "") => clic(nom, "onglet", { v, mots: mots2, groupe: "Aller à" });
+    return [
+      ...pret ? [
+        clic("Montrer au client", "rdv", { mots: "rendez-vous plein écran" }),
+        clic("Créer la page à envoyer au client", "fiche", { mots: "proposition lien mail" }),
+        { nom: "Coller sa réponse écrite", mots: "client retour", faire: () => {
+          aller("offres");
+          $("#coller-reponse").open = true;
+          $("#reponse-client").focus();
+        } },
+        ...[0, 1, 2].filter((k2) => etat2.lot[k2]).map((k2) => clic(`Il préfère l'offre ${"ABC"[k2]}`, "prefere", { k: k2, groupe: "Sa réaction" })),
+        clic("Proposer la suite", "suite", { mots: "série suivante" }),
+        clic("Fiche de préparation à imprimer", "preparation"),
+        clic("Continuer dans le copilote", "copilote", { mots: "mandat répondre écrit" }),
+        clic("Copier le texte des offres", "copier")
+      ] : [],
+      ici("Mes enjeux", "enjeux", "objectifs limites réserve"),
+      ici("Mes trois offres", "offres"),
+      ici("Les priorités de l'autre", "autre"),
+      ici("Mon plan de concessions", "plan", "céder répliques barème"),
+      ici("Fiabilité", "preuves"),
+      ici("Comparer des offres reçues", "comparer", "fournisseurs"),
+      clic("Nouvelle négociation", "nouveau"),
+      clic("Enregistrer le dossier", "enregistrer", { mots: "fichier sauvegarder" }),
+      clic("Ouvrir un fichier", "importer"),
+      clic("Annuler la dernière modification", "annuler"),
+      ...dossiers().map((q) => clic(q.titre, "reprendre", { v: q.id, groupe: "Mes dossiers" })),
+      ...Object.entries(MODELES_METIER).map(([k2, m]) => clic(m.nom, "modele", { v: k2, groupe: "Modèles", mots: m.detail }))
+    ];
+  });
   installerAide({
     etapes: [
       ["Posez vos enjeux", "Ce que vous visez, jusqu'où vous acceptez d'aller, l'importance de chacun."],
@@ -6955,7 +7348,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px
       "plan B": "Ce que vous ferez sans cet accord. C'est lui qui donne une réserve défendable.",
       carte: "Chaque point est un accord. Plus il est à droite, mieux c'est pour vous ; plus il est haut, mieux c'est pour l'autre. La courbe réunit les meilleurs. Les pastilles A, B et C sont vos trois offres. Le bouton « Tableau » montre la même chose en chiffres."
     },
-    clavier: [["Flèches gauche et droite", "Changer d'onglet, ou régler un curseur"], ["Cmd ou Ctrl + Z", "Annuler la dernière modification"], ["Échap", "Fermer le menu, une définition ou l'aide"]]
+    clavier: [["Cmd ou Ctrl + K", "Chercher une action"], ["Flèches gauche et droite", "Changer d'onglet, ou régler un curseur"], ["Cmd ou Ctrl + Z", "Annuler la dernière modification"], ["Échap", "Fermer le menu, une définition ou l'aide"]]
   });
   if (!restaurer()) etat2.onglet = "depart";
   if (location.hash === "#exemple") {

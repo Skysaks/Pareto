@@ -115,6 +115,25 @@ test("dossier : fichiers hostiles refusés", () => {
   assert.throws(() => lireDossier({ schema: SCHEMA, projet: { enjeux: [{ id: "a" }, { id: "a" }] } }), /même identifiant/);
 });
 
+test("répliques : il obtient ce qu'il demande, je ne perds pas plus d'un point, contreparties respectées", () => {
+  let avec = 0, sans = 0;
+  for (const [k, p] of tous) {
+    const e = espace(p), pos = e.nego.positions[MOI], base = M.paliers(e, egal(e), p.cible, p.reserve)[0].termes, x0 = M.valeurTotale(e.enjeux, pos, base);
+    const l = M.repliques(e, egal(e), base);
+    assert.equal(new Set(l.map((r) => r.demande.enjeu.id)).size, l.length, k);
+    for (const r of l) {
+      assert.ok(r.demande.points < 0, `${k} : ce qu'il demande me coûte`);
+      if (!r.contre.length) { sans++; assert.ok(r.moi < x0); continue; }
+      avec++;
+      const t = { ...base, [r.demande.enjeu.id]: r.demande.a, ...Object.fromEntries(r.contre.map((m) => [m.enjeu.id, m.a])) };
+      assert.ok(r.contre.length < 3 && r.contre.every((m) => m.points > 0 && m.enjeu.id !== r.demande.enjeu.id), k);
+      assert.ok(M.valeurTotale(e.enjeux, pos, t) >= x0 - 1 - 1e-6, k);
+      assert.ok(M.contrepartiesRespectees(e.nego.contreparties, t), k);
+    }
+  }
+  assert.ok(avec > 4 * Math.max(1, sans), `${avec} échanges trouvés, ${sans} sans compensation`);
+});
+
 test("fiche de préparation : complète, sans script, échappée", () => {
   const p = structuredClone(EXEMPLES.prestation.projet);
   p.titre = "<img src=x onerror=1>";
@@ -123,7 +142,7 @@ test("fiche de préparation : complète, sans script, échappée", () => {
   const t = M.termesDe(e, e.ordre[0]);
   const prep: Preparation = {
     titre: p.titre, role: p.role, enjeux: e.enjeux, lignes: e.enjeux.map(() => ({ vise: "a", limite: "b", poids: 20 })), reserve: 35, cible: 64, plancher: t, planB: { termes: t, valeur: 50 },
-    contreparties: p.contreparties, offres: [{ termes: t, moi: 64 }], paliers: M.paliers(e, egal(e), 64, 35), bareme: M.bareme(e), questions: questions(e.enjeux, [1, 2, 3, 4, 5], true), lui: [],
+    contreparties: p.contreparties, offres: [{ termes: t, moi: 64 }], paliers: M.paliers(e, egal(e), 64, 35), repliques: M.repliques(e, egal(e), t), bareme: M.bareme(e), questions: questions(e.enjeux, [1, 2, 3, 4, 5], true), lui: [],
   };
   const h = pageFiche(prep, "24 décembre 2026");
   assert.ok(!/<script|<img|<b>Forfait/.test(h));

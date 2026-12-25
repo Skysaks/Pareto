@@ -4,9 +4,9 @@ import * as M from "../moteur/index.ts";
 import { EXEMPLES } from "../exemples.ts";
 import { MODELES_METIER } from "../modeles.ts";
 import { MOI, type EnjeuSaisi } from "../projet.ts";
-import { direCondition, direGeste, direMouvement, direTermes, questions } from "../fiche.ts";
+import { direCondition, direGeste, direMouvement, direReplique, direTermes, questions } from "../fiche.ts";
 import { nb, x } from "./dom.ts";
-import { blocage, calcul, dossiers, estDossier, etat, paliers, planB, plancher, ripostes, valeurs } from "./etat.ts";
+import { base, blocage, calcul, dossiers, estDossier, etat, paliers, planB, plancher, repliques, ripostes, valeurs } from "./etat.ts";
 
 const LETTRES = "ABC";
 const curseur = (id: string, action: string, min: number, max: number, val: number, nom: string, extra = "") =>
@@ -68,6 +68,8 @@ export function offres(): string {
     <button data-a="demande" aria-expanded="${!!r.demande}" aria-pressed="${!!r.demande}">Il propose autre chose</button>
     <button data-a="aucune" aria-pressed="${!!r.aucune}">Aucune ne convient</button>
   </div>
+  ${r.aDiscuter?.length ? `<p class="note"><b>Il veut parler de :</b> ${x(e.enjeux.filter((j) => r.aDiscuter!.includes(j.id)).map((j) => j.libelle.toLowerCase()).join(", "))}.</p>` : ""}
+  <details id="coller-reponse"><summary>Coller sa réponse écrite</summary><label>Le message reçu, avec sa dernière ligne [réf. …]<textarea id="reponse-client" data-a="reponse-client" rows="3" spellcheck="false"></textarea></label></details>
   ${r.demande ? demande(r.demande) : ""}
   ${peut && r.aucune ? `<p class="note">La suite garde votre niveau. Pour concéder, visez moins : <button class="lien" data-a="ceder" data-v="${Math.max(p.reserve, p.cible - marge)}">passer de ${nb(p.cible)} à ${nb(Math.max(p.reserve, p.cible - marge))}</button></p>` : ""}
   ${serie > 1 ? `<p class="alerte">Dès la deuxième série, ne lui dites jamais que vos offres se valent pour vous. S'il connaît vos bornes, il peut en déduire vos priorités.</p>` : ""}
@@ -115,6 +117,7 @@ export function plan(): string {
   <ol class="paliers">${l.map((p, i) => `<li><b class="moi">${nb(p.moi)}</b><p>${i ? p.changements.map((m) => `<span>${x(direMouvement(m))}</span>`).join("") : `<span>Ouverture</span><small>${x(direTermes(e.enjeux, p.termes))}</small>`}${i && i === l.length - 1 ? "<small>Dernier palier, au plus près de votre réserve</small>" : ""}</p></li>`).join("")}</ol>
   <p class="note">Des gestes de plus en plus petits montrent que vous approchez de la limite. Chaque palier se paie : demandez quelque chose avant de l'annoncer.</p>
   ${pb ? "" : `<p class="alerte">Vous n'avez pas écrit votre plan B. Sans lui, votre réserve (${nb(r)}) est une intuition. <button class="lien" data-a="aller-planb">Le renseigner</button></p>`}
+  ${reparties()}
   <h3>Ce que vaut chaque geste, pour vous</h3>
   <table class="bareme"><thead><tr><th scope="col">Geste</th><th scope="col">Points</th>${b.reference ? `<th scope="col">Soit, en ${x(b.reference.libelle.toLowerCase())}</th>` : ""}</tr></thead><tbody>${b.gestes.map((_, i) => { const g = direGeste(b, i); return `<tr><th scope="row">${x(g.geste)}</th><td>${g.points}</td>${b.reference ? `<td>${g.equivalent ? x(g.equivalent) : "—"}</td>` : ""}</tr>`; }).join("")}</tbody></table>
   <p class="note">En moyenne, d'après l'importance que vous avez donnée à chaque enjeu. Utile pour savoir tout de suite si un échange est bon.</p>
@@ -123,6 +126,16 @@ export function plan(): string {
   <div class="actions"><button class="noir" data-a="preparation">Fiche de préparation à imprimer</button></div>
   <p class="note">Elle contient votre réserve et votre plan de concessions : ne la laissez pas sur la table.</p>`;
 }
+
+/** S'il demande ceci, demandez cela : prêt avant d'entrer, phrase comprise. */
+function reparties(): string {
+  const l = repliques(), b = base();
+  if (!l.length) return "";
+  return `<h3>S'il demande, demandez</h3>
+  <p class="note">En partant de ${b.lettre ? `l'offre ${b.lettre}, celle qu'il préfère` : "votre ouverture"}. Chaque échange vous laisse au même niveau, à un point près.</p>
+  <ul class="liste repliques">${l.map((r, i) => `<li><span><small>S'il demande</small>${x(direMouvement(r.demande))}<small>${r.contre.length ? "Demandez" : ""}</small>${r.contre.length ? `<b>${x(r.contre.map(direMouvement).join(", et "))}</b>` : `<b>Rien ne le compense dans vos limites</b>`}</span>${r.contre.length ? `<button class="lien" data-a="replique" data-i="${i}" aria-label="Copier la phrase, ${x(r.demande.enjeu.libelle.toLowerCase())}">Copier</button>` : ""}</li>`).join("")}</ul>`;
+}
+export const phraseReplique = (i: number) => { const r = repliques()[i]; return r?.contre.length ? direReplique(r) : ""; };
 
 // --- Offres reçues ---
 /** Toutes les options, y compris celles que j'ai exclues : une offre reçue peut les contenir. */
@@ -302,7 +315,7 @@ export function autre(): string {
   ${n >= 2 && !calcul.coherence?.contredit ? `<p class="${c.evidence < M.SEUIL_HASARD ? "alerte" : "note"}">${c.evidence < M.SEUIL_HASARD ? "Ses réactions ne s'expliquent pas mieux que le hasard. Fiez-vous peu à cette estimation et posez-lui la question." : c.evidence > 4 ? "Ses réactions vont dans le même sens. Cela n'exclut pas qu'il joue un rôle." : "Ses réactions sont compatibles entre elles, sans plus."}</p>` : ""}
   <h3>Sa limite</h3>
   <p class="note">${c.limite.informee ? `Il refuserait sans doute sous ${nb(c.limite.milieu)} sur 100 (de ${nb(c.limite.bas)} à ${nb(c.limite.haut)}).` : "Inconnue. La zone orange de la carte est une hypothèse large, tant qu'il n'a pas répondu « aucune ne convient »."}</p>
-  ${n ? `<h3>Ses réactions</h3><ul class="liste">${p.tours.map((t, i) => `<li><span>Série ${i + 1} : ${x([t.preferee != null ? `préfère ${LETTRES[t.preferee]}` : "", t.ecartee != null ? `écarte ${LETTRES[t.ecartee]}` : "", t.aucune ? "aucune ne convient" : "", t.demande ? `demande ${e.enjeux.map((j) => M.ecrire(j, t.demande![j.id])).join(", ")}` : ""].filter(Boolean).join(", "))}</span><button class="lien" data-a="oter-serie" data-i="${i}">Retirer</button></li>`).join("")}</ul>` : ""}`;
+  ${n ? `<h3>Ses réactions</h3><ul class="liste">${p.tours.map((t, i) => `<li><span>Série ${i + 1} : ${x([t.preferee != null ? `préfère ${LETTRES[t.preferee]}` : "", t.ecartee != null ? `écarte ${LETTRES[t.ecartee]}` : "", t.aucune ? "aucune ne convient" : "", t.aDiscuter?.length ? `veut parler de ${e.enjeux.filter((j) => t.aDiscuter!.includes(j.id)).map((j) => j.libelle.toLowerCase()).join(" et ")}` : "", t.demande ? `demande ${e.enjeux.map((j) => M.ecrire(j, t.demande![j.id])).join(", ")}` : ""].filter(Boolean).join(", "))}</span><button class="lien" data-a="oter-serie" data-i="${i}">Retirer</button></li>`).join("")}</ul>` : ""}`;
 }
 
 /** Ses choix disent une chose, ses demandes une autre : on montre les deux lectures et on laisse trancher. */

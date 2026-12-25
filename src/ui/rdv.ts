@@ -1,4 +1,4 @@
-import { echapper as x, ficheClient, mots, pageClient, type Enjeu, type FicheClient, type Langue, type Termes } from "../moteur/index.ts";
+import { echapper as x, ficheClient, mots, pageClient, type Enjeu, type Envoi, type FicheClient, type Langue, type Termes } from "../moteur/index.ts";
 
 /**
  * Mode rendez-vous. L'application privée est retirée de la page, pas masquée :
@@ -54,7 +54,7 @@ export function ouvrirRdv(titre: string, enjeux: Enjeu[], offres: Termes[], lang
   void document.documentElement.requestFullscreen?.().catch(() => {});
 }
 
-export const fichierClient = (titre: string, enjeux: Enjeu[], offres: Termes[], langue: Langue) => pageClient(ficheClient(titre, enjeux, offres, langue));
+export const fichierClient = (titre: string, enjeux: Enjeu[], offres: Termes[], langue: Langue, envoi?: Envoi) => pageClient(ficheClient(titre, enjeux, offres, langue, envoi));
 export function texteClient(titre: string, enjeux: Enjeu[], offres: Termes[], langue: Langue): string {
   const f = ficheClient(titre, enjeux, offres, langue);
   const s = langue === "en" ? ":" : " :";

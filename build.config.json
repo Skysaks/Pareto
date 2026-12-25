@@ -102,6 +102,38 @@
             ]
           },
           {
+            "file": "page-client.png",
+            "width": 1280,
+            "height": 1080,
+            "steps": [
+              {
+                "eval": "globalThis.paretoHote={enregistrer:async(n,c)=>{document.open();document.write(c);document.close();return true}}"
+              },
+              {
+                "click": "#panneau [data-a=fiche]"
+              },
+              {
+                "eval": "for(const [k,v] of [['de','Camille Roux'],['courriel','camille@example.com'],['jusquau','2027-01-31'],['mot','Comme convenu au téléphone, voici trois façons de travailler ensemble.']])document.querySelector('#envoi-'+k).value=v"
+              },
+              {
+                "click": "[data-a=creer-page]"
+              },
+              {
+                "click": "section:nth-child(2) input[name=p]"
+              },
+              {
+                "click": "section:nth-child(1) input[name=m]"
+              },
+              {
+                "click": "input[name=d][value='3']",
+                "wait": 400
+              },
+              {
+                "eval": "scrollTo(0,0)"
+              }
+            ]
+          },
+          {
             "file": "plan.png",
             "width": 1280,
             "height": 900,
@@ -109,6 +141,20 @@
               {
                 "click": "[data-a=onglet][data-v=plan]",
                 "wait": 600
+              }
+            ]
+          },
+          {
+            "file": "repliques.png",
+            "width": 1280,
+            "height": 900,
+            "steps": [
+              {
+                "click": "[data-a=onglet][data-v=plan]"
+              },
+              {
+                "eval": "document.querySelector('.repliques').previousElementSibling.previousElementSibling.scrollIntoView()",
+                "wait": 500
               }
             ]
           },

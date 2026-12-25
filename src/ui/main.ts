@@ -11,6 +11,7 @@ import { actualiserCarte, basculerIncertitudes, installerCarte } from "./carte.t
 import { $, rendre } from "./dom.ts";
 import * as E from "./etat.ts";
 import * as P from "./panneaux.ts";
+import { installerPalette, type Commande } from "./palette.ts";
 import { fichierClient, ouvrirRdv, texteClient } from "./rdv.ts";
 
 const { etat } = E;
@@ -162,7 +163,10 @@ const CLICS: Record<string, (d: Donnees) => void> = {
       E.prevenir();
     });
   },
-  fiche: () => void enregistrer(`${nomFichier(etat.projet.titre)}-client.html`, fichierClient(...pourClient()), "text/html"),
+  fiche: () => ouvrirEnvoi(),
+  "fermer-envoi": () => $<HTMLDialogElement>("#envoi").close(),
+  "creer-page": () => creerPage(),
+  replique: (d) => { const t = P.phraseReplique(d.i); if (t) void copier(t, "Phrase copiée."); },
   copier: () => void copier(texteClient(...pourClient()), "Texte client copié."),
   mandat: () => { if (!E.calcul) { dire(E.blocage ?? "Complétez les enjeux."); return; } void enregistrer(`${nomFichier(etat.projet.titre)}-confidentiel.nego.json`, E.mandat(), "application/json"); },
   copilote: (d) => {
@@ -212,6 +216,30 @@ const CLICS: Record<string, (d: Donnees) => void> = {
   "oter-serie": (d) => E.retirerSerie(d.i),
 };
 
+// --- La page envoyée au client ---
+const CLE_ENVOI = "pareto/expediteur", CHAMPS = ["de", "courriel", "jusquau", "mot"] as const;
+const champEnvoi = (k: string) => $<HTMLInputElement>(`#envoi-${k}`);
+let envoiDe = "";
+function ouvrirEnvoi(): void {
+  // Nom et adresse servent d'une fois sur l'autre ; la date et le mot appartiennent à cette négociation.
+  if (envoiDe !== etat.exemple) {
+    let garde: Record<string, unknown> = {};
+    try { garde = JSON.parse(localStorage.getItem(CLE_ENVOI) ?? "{}") as Record<string, unknown>; } catch { /* illisible : champs vides */ }
+    for (const k of CHAMPS) champEnvoi(k).value = (k === "de" || k === "courriel") && typeof garde?.[k] === "string" ? garde[k] : "";
+    envoiDe = etat.exemple;
+  }
+  $("#envoi-alerte").textContent = "";
+  $<HTMLDialogElement>("#envoi").showModal();
+  $("#titre-envoi").focus();
+}
+function creerPage(): void {
+  const v = Object.fromEntries(CHAMPS.map((k) => [k, champEnvoi(k).value.trim()])), c = champEnvoi("courriel");
+  if (!c.validity.valid) { $("#envoi-alerte").textContent = "Cette adresse semble incomplète. Corrigez-la, ou laissez le champ vide."; c.focus(); return; }
+  try { localStorage.setItem(CLE_ENVOI, JSON.stringify({ de: v.de, courriel: v.courriel })); } catch { /* stockage refusé */ }
+  $<HTMLDialogElement>("#envoi").close();
+  void enregistrer(`${nomFichier(etat.projet.titre)}-client.html`, fichierClient(...pourClient(), Object.fromEntries(Object.entries(v).filter(([, t]) => t))), "text/html");
+}
+
 const donnees = (e: HTMLElement): Donnees => ({ v: e.dataset.v ?? "", i: Number(e.dataset.i), k: Number(e.dataset.k), c: e.dataset.c ?? "" });
 
 document.addEventListener("click", (ev) => {
@@ -219,6 +247,7 @@ document.addEventListener("click", (ev) => {
   // Un choix dans le menu le ferme, sauf quand on range ses dossiers.
   const m = $<HTMLDialogElement>("#menu");
   if (m?.open && (ev.target === m || (e && m.contains(e) && e.dataset.a !== "effacer"))) m.close();
+  if (ev.target === $("#envoi")) $<HTMLDialogElement>("#envoi").close();
   if (e) CLICS[e.dataset.a!]?.(donnees(e));
 });
 
@@ -226,7 +255,7 @@ document.addEventListener("click", (ev) => {
 document.addEventListener("input", (ev) => {
   const e = ev.target as HTMLInputElement;
   const v = Number(e.value);
-  if ((e.dataset.a === "tableau" || e.dataset.a === "recues") && (ev as InputEvent).inputType === "insertFromPaste") { e.blur(); return; } // collé : on lit aussitôt
+  if ((e.dataset.a === "tableau" || e.dataset.a === "recues" || e.dataset.a === "reponse-client") && (ev as InputEvent).inputType === "insertFromPaste") { e.blur(); return; } // collé : on lit aussitôt
   if (e.type !== "range") return;
   e.style.setProperty("--p", `${(100 * (v - Number(e.min))) / (Number(e.max) - Number(e.min))}%`);
   if (e.dataset.a === "demande-valeur") E.reglerDemande(Number(e.dataset.i), v, true);
@@ -273,6 +302,9 @@ document.addEventListener("change", (ev) => {
       } catch (err) { dire((err as Error).message); }
       break;
     }
+    case "reponse-client":
+      if (e.value.trim()) try { const m = E.lireReponse(e.value); e.value = ""; $<HTMLDetailsElement>("#coller-reponse").open = false; dire(m); } catch (err) { dire((err as Error).message); }
+      break;
     case "tableau": {
       const texte = e.value;
       if (texte.trim()) ouvrir(() => { E.charger("", { ...E.VIERGE, enjeux: lireTableau(texte) }); });
@@ -292,6 +324,25 @@ document.addEventListener("keydown", (ev) => {
 });
 
 installerCarte();
+const clic = (nom: string, a: string, plus: Partial<Donnees & Commande> = {}): Commande => ({ nom, mots: plus.mots, groupe: plus.groupe, note: plus.note, faire: () => { if (scene()) CLICS[a]({ v: plus.v ?? "", i: plus.i ?? NaN, k: plus.k ?? NaN, c: "" }); } });
+/** Pendant un rendez-vous, l'application est hors de la page : aucune commande ne doit la rappeler. */
+const scene = () => $("#panneau") !== null;
+installerPalette(() => {
+  if (!scene()) return [];
+  const pret = !!E.calcul && etat.lot.length > 0, ici = (nom: string, v: E.Onglet, mots = ""): Commande => clic(nom, "onglet", { v, mots, groupe: "Aller à" });
+  return [
+    ...(pret ? [
+      clic("Montrer au client", "rdv", { mots: "rendez-vous plein écran" }), clic("Créer la page à envoyer au client", "fiche", { mots: "proposition lien mail" }),
+      { nom: "Coller sa réponse écrite", mots: "client retour", faire: () => { aller("offres"); $<HTMLDetailsElement>("#coller-reponse").open = true; $("#reponse-client").focus(); } },
+      ...[0, 1, 2].filter((k) => etat.lot[k]).map((k) => clic(`Il préfère l'offre ${"ABC"[k]}`, "prefere", { k, groupe: "Sa réaction" })),
+      clic("Proposer la suite", "suite", { mots: "série suivante" }), clic("Fiche de préparation à imprimer", "preparation"), clic("Continuer dans le copilote", "copilote", { mots: "mandat répondre écrit" }), clic("Copier le texte des offres", "copier"),
+    ] : []),
+    ici("Mes enjeux", "enjeux", "objectifs limites réserve"), ici("Mes trois offres", "offres"), ici("Les priorités de l'autre", "autre"), ici("Mon plan de concessions", "plan", "céder répliques barème"), ici("Fiabilité", "preuves"), ici("Comparer des offres reçues", "comparer", "fournisseurs"),
+    clic("Nouvelle négociation", "nouveau"), clic("Enregistrer le dossier", "enregistrer", { mots: "fichier sauvegarder" }), clic("Ouvrir un fichier", "importer"), clic("Annuler la dernière modification", "annuler"),
+    ...E.dossiers().map((q) => clic(q.titre, "reprendre", { v: q.id, groupe: "Mes dossiers" })),
+    ...Object.entries(MODELES_METIER).map(([k, m]) => clic(m.nom, "modele", { v: k, groupe: "Modèles", mots: m.detail })),
+  ];
+});
 installerAide({
   etapes: [
     ["Posez vos enjeux", "Ce que vous visez, jusqu'où vous acceptez d'aller, l'importance de chacun."],
@@ -307,7 +358,7 @@ installerAide({
     "plan B": "Ce que vous ferez sans cet accord. C'est lui qui donne une réserve défendable.",
     carte: "Chaque point est un accord. Plus il est à droite, mieux c'est pour vous ; plus il est haut, mieux c'est pour l'autre. La courbe réunit les meilleurs. Les pastilles A, B et C sont vos trois offres. Le bouton « Tableau » montre la même chose en chiffres.",
   },
-  clavier: [["Flèches gauche et droite", "Changer d'onglet, ou régler un curseur"], ["Cmd ou Ctrl + Z", "Annuler la dernière modification"], ["Échap", "Fermer le menu, une définition ou l'aide"]],
+  clavier: [["Cmd ou Ctrl + K", "Chercher une action"], ["Flèches gauche et droite", "Changer d'onglet, ou régler un curseur"], ["Cmd ou Ctrl + Z", "Annuler la dernière modification"], ["Échap", "Fermer le menu, une définition ou l'aide"]],
 });
 if (!E.restaurer()) etat.onglet = "depart";
 // « #exemple » ouvre directement un exemple terminé. L'ancre est retirée : recharger la page garde le travail en cours.

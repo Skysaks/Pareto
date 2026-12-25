@@ -38,8 +38,8 @@ export function lireDossier(v: unknown): Dossier {
   const rang = (x: unknown, n: number) => (Number.isInteger(x) && (x as number) >= 0 && (x as number) < n ? (x as number) : undefined);
   const reaction = (r: unknown, n: number): Omit<Tour, "offres"> => {
     if (!objet(r)) return {};
-    const [a, b, d] = [rang(r.preferee, n), rang(r.ecartee, n), termes(r.demande)];
-    return { ...(a !== undefined ? { preferee: a } : {}), ...(b !== undefined && b !== a ? { ecartee: b } : {}), ...(r.aucune === true ? { aucune: true } : {}), ...(d ? { demande: d } : {}) };
+    const [a, b, d, q] = [rang(r.preferee, n), rang(r.ecartee, n), termes(r.demande), liste(r.aDiscuter, 20).filter((x): x is string => typeof x === "string" && ids.has(x))];
+    return { ...(a !== undefined ? { preferee: a } : {}), ...(b !== undefined && b !== a ? { ecartee: b } : {}), ...(r.aucune === true ? { aucune: true } : {}), ...(d ? { demande: d } : {}), ...(q.length ? { aDiscuter: q } : {}) };
   };
   const conditions = (c: unknown): Record<string, Condition> | null => {
     if (!objet(c)) return null;

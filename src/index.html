@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="styles/06-rendez-vous.css" data-bundle="styles">
 <link rel="stylesheet" href="styles/07-ecrans.css" data-bundle="styles">
 <link rel="stylesheet" href="styles/20-affichage.css" data-bundle="styles">
+<link rel="stylesheet" href="styles/21-palette.css" data-bundle="styles">
 <script src="ui/ecran.js"></script>
 </head>
 <body data-onglet="offres">
@@ -29,6 +30,7 @@
     <p id="dossier"></p>
     <div class="outils">
       <button id="annuler" data-a="annuler" aria-label="Annuler la dernière modification"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 010 11h-3"/></svg></button>
+      <button class="bouton-chercher" data-palette aria-haspopup="dialog">Chercher <kbd></kbd></button>
       <button id="ouvrir-menu" data-a="menu" aria-haspopup="dialog">Menu</button>
       <button class="bouton-aide" data-aide aria-label="Affichage et aide" aria-haspopup="dialog">A<i>a</i></button>
       <input type="file" id="fichier" data-a="fichier" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden>
@@ -70,6 +72,18 @@
   <button data-a="mandat">Exporter pour MANDAT ou DÉBRIEF<small>Format commun nego/1</small></button>
   <p>Ces fichiers contiennent votre limite : ne les envoyez pas au client. Vos dossiers restent dans ce navigateur.</p>
   <p>© Florian Iglesias – All rights reserved</p>
+</dialog>
+<dialog id="envoi" aria-labelledby="titre-envoi">
+  <form method="dialog">
+    <div class="tete-menu"><h2 id="titre-envoi" tabindex="-1">Page du client</h2><button type="button" data-a="fermer-envoi">Fermer</button></div>
+    <p class="note">Il voit les formules, choisit, et vous répond par e-mail. La page n'envoie rien d'elle-même et ne vous dit pas s'il l'a ouverte. Tout est facultatif.</p>
+    <div class="duo"><label>Votre nom<input id="envoi-de" maxlength="80" autocomplete="name"></label>
+    <label>Votre e-mail<input id="envoi-courriel" type="email" maxlength="120" autocomplete="email" inputmode="email" spellcheck="false"></label></div>
+    <label>Valable jusqu'au<input id="envoi-jusquau" type="date"></label>
+    <label>Un mot pour lui<textarea id="envoi-mot" rows="3" maxlength="600"></textarea></label>
+    <p class="alerte" id="envoi-alerte" role="status"></p>
+    <button class="noir" type="button" data-a="creer-page">Créer la page</button>
+  </form>
 </dialog>
 <div id="toast" role="status"></div>
 <noscript>PARETO calcule tout dans votre navigateur : JavaScript est nécessaire.</noscript>

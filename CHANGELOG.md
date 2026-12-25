@@ -2,6 +2,15 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions datées.
 
+## [1.5.0] — 2026-12-25
+
+### Ajouté
+
+- La **[page du client](docs/GUIDE.md#la-page-du-client)** répond : il choisit la formule qu'il préfère, celle qui lui convient le moins, les points à discuter, et envoie sa réponse par e-mail ou la copie. Votre nom, un mot, une date de validité. Aucun compte, aucun suivi, aucune adresse joignable depuis la page.
+- « Coller sa réponse écrite » : sa réaction se range toute seule. Une réponse à une autre série est refusée.
+- **« S'il demande, demandez »** : pour chaque enjeu, le geste probable et la contrepartie qui vous laisse au même niveau, avec la phrase à dire. Dans le plan et dans la fiche à imprimer.
+- **Chercher une action** : Cmd ou Ctrl + K, ou depuis le bouton Aa sur téléphone.
+
 ## [1.4.0] — 2026-12-24
 
 ### Ajouté

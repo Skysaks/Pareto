@@ -20,9 +20,9 @@ Une négociation porte rarement sur le seul prix. Il y a aussi le délai, le vol
 |---|---|
 | **La veille** | Traduit vos objectifs, vos limites et votre plan B en une réserve chiffrée. Imprime une fiche de préparation. |
 | **Plusieurs offres reçues** | Les note avec vos critères, dit si le classement tient, et quoi demander à chacun. |
-| **À l'ouverture** | Propose trois offres différentes qui se valent pour vous, sur un écran ou une page que le client peut voir. |
+| **À l'ouverture** | Propose trois offres différentes qui se valent pour vous, sur un écran, ou sur une page où le client choisit et répond. |
 | **Pendant** | Déduit ses priorités de ses réactions. Dit ce que vaut sa contre-offre, et quoi lui demander pour l'accepter. |
-| **Quand il faut céder** | Donne l'ordre des concessions, de plus en plus petites, sans jamais descendre sous votre réserve. |
+| **Quand il faut céder** | Donne l'ordre des concessions, et pour chaque demande probable, quoi exiger en échange. |
 
 Huit points de départ par métier : achat fournisseur, renouvellement client, mission freelance, salaire, contrat de joueur, bail commercial, sponsoring, vente immobilière. Ou un tableau collé depuis Excel.
 
@@ -35,7 +35,7 @@ Huit points de départ par métier : achat fournisseur, renouvellement client, m
 1. **Ouvrez [PARETO](https://skysaks.github.io/Pareto/)** et choisissez ce que vous négociez.
 2. **Remplacez les montants** : ce que vous visez, ce que vous acceptez au pire, ce qui compte.
 3. **Décrivez votre plan B** : ce que vous avez si vous ne signez pas. L'outil en déduit votre réserve.
-4. **Montrez les trois offres** au client, ou envoyez-lui la page, en français ou en anglais. Notez laquelle il préfère.
+4. **Montrez les trois offres** au client, ou envoyez-lui la page, en français ou en anglais. Notez laquelle il préfère, ou collez sa réponse.
 5. **Proposez la suite** : même valeur pour vous, mieux ajustée à lui.
 
 Sur téléphone, « Sur l'écran d'accueil » installe l'outil : il s'ouvre ensuite sans réseau.
@@ -51,13 +51,16 @@ Tout le reste, avec des exemples par métier : [docs/GUIDE.md](docs/GUIDE.md).
 - **Passage direct au [copilote de MANDAT](https://github.com/Skysaks/Mandat)**, avec vos limites et l'offre choisie.
 - **Plan de concessions et barème** : ce que vaut chaque geste, converti sur votre enjeu principal (« six mois d'engagement valent 3,50 € par licence »).
 - **Contreparties obligatoires** : « prix sous 21 € seulement si 9 000 unités ». Aucune offre ne peut les oublier.
-- **Écran et page client** sans réserve, priorités ni valeur calculée, en français ou en anglais.
+- **Page client interactive** : il choisit, commente et répond par e-mail. Sans compte, sans suivi, sans rien de votre côté : ni réserve, ni priorités, ni valeur calculée. Sa réponse collée dans l'outil devient une réaction.
+- **« S'il demande, demandez »** : la contrepartie à exiger pour chaque geste probable, avec la phrase à dire.
 - **Dossiers conservés dans le navigateur**, fichiers à rouvrir ou à partager en interne, tableau des enjeux pour Excel.
 - **Export vers [MANDAT](https://github.com/Skysaks/Mandat)**, qui négocie sans dépasser ce cadre, et vers **[DÉBRIEF](https://github.com/Skysaks/Debrief)**, qui compare l'accord signé à ce qui était possible.
 
-| L'écran montré au client | Téléphone |
-|---|---|
-| ![Trois formules, sans donnée privée](docs/captures/rendez-vous.png) | <img src="docs/captures/index-mobile.png" alt="PARETO sur téléphone" width="260"> |
+![La page du client : trois formules, sa préférée cochée, les points à discuter](docs/captures/page-client.png)
+
+| L'écran montré en rendez-vous | S'il demande, demandez | Téléphone |
+|---|---|---|
+| ![Trois formules, sans donnée privée](docs/captures/rendez-vous.png) | ![Pour chaque demande, la contrepartie à exiger](docs/captures/repliques.png) | <img src="docs/captures/index-mobile.png" alt="PARETO sur téléphone" width="200"> |
 
 ## Ce que valent ses estimations
 
@@ -99,7 +102,7 @@ Aucun lecteur d'écran réel n'a encore été essayé, donc aucune conformité n
 - **L'autre veut l'inverse de vous**, enjeu par enjeu, sauf indication contraire. Se tromper là-dessus dégrade nettement l'estimation.
 - **Sa satisfaction progresse régulièrement** entre vos deux bornes. Ce qu'il désirerait au-delà est invisible.
 - **Sa limite est une hypothèse** tant qu'il n'a pas refusé un lot entier.
-- **Préférer n'est pas accepter.** L'outil ne donne aucune probabilité de signature.
+- **Préférer n'est pas accepter.** L'outil ne donne aucune probabilité de signature, et la réponse du client n'est pas une signature électronique.
 - **Vos offres parlent de vous.** Deux séries d'offres équivalentes suffisent presque à révéler vos priorités à qui sait qu'elles se valent. L'écran client ne le dit jamais ; ne le dites pas non plus.
 - **Le comparatif note ce que vous avez déclaré important**, rien d'autre : ni le sérieux d'un offrant, ni sa solidité financière.
 - **Les montants des modèles sont des exemples**, pas des références de marché. Rien ici n'est un conseil juridique ou financier.

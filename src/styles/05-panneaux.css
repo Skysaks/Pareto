@@ -85,3 +85,9 @@ textarea{width:100%;font:inherit;font-size:1rem;color:var(--encre);background:va
 .defile{overflow-x:auto;overscroll-behavior-x:contain;margin-inline:-4px;padding:4px}.recues{border-collapse:collapse;min-width:100%}.recues th,.recues td{padding:5px 8px 5px 0;text-align:left;min-width:128px;font-weight:500;font-size:0.9375rem}.recues th[scope=row]{min-width:104px;max-width:150px;overflow-wrap:anywhere}.recues th small{display:block;color:var(--gris);font-weight:400}
 .recues input,.recues select{width:100%;min-width:0}.recues thead input{font-weight:600}.recues [aria-invalid]{border-color:var(--lui);color:var(--texte-lui);font-weight:600}
 .retour{align-self:flex-start}.classement[hidden]{display:none}.classement .puce small{display:inline;margin-left:4px}
+
+/* Répliques, et page du client */
+.repliques span{display:grid;gap:1px;overflow-wrap:anywhere}.repliques span>small{display:block}.repliques span>small:nth-of-type(2){margin-top:5px}.repliques b{font-weight:600}
+#envoi{border:0;border-radius:24px;padding:20px 22px 24px;width:min(520px,calc(100vw - 32px));max-height:92dvh;background:var(--fond);color:var(--encre);overflow-y:auto;overscroll-behavior:contain}#envoi::backdrop{background:#0008}
+#envoi form{display:grid;gap:16px}#envoi label{display:grid;gap:5px;font-size:0.9375rem;font-weight:500}#envoi .alerte:empty{display:none}
+#coller-reponse label{display:grid;gap:6px;font-size:0.9375rem;color:var(--gris)}

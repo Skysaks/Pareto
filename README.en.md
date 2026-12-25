@@ -20,9 +20,9 @@ A negotiation is rarely about price alone. Timing, volume, contract length and p
 |---|---|
 | **The day before** | Turns your goals, limits and plan B into one walk-away number. Prints a preparation sheet. |
 | **Several offers received** | Scores them on your criteria, says whether the ranking holds, and what to ask each of them. |
-| **Opening** | Suggests three different offers worth the same to you, on a screen or page the client may see. |
+| **Opening** | Suggests three different offers worth the same to you, on a screen, or on a page where the client chooses and replies. |
 | **During** | Infers their priorities from their reactions. Says what their counter-offer is worth, and what to ask for in return. |
-| **When you must concede** | Gives the order of concessions, each smaller than the last, never below your reserve. |
+| **When you must concede** | Gives the order of concessions, and for each likely request, what to ask for in return. |
 
 Eight starting points by job: supplier purchase, client renewal, freelance work, salary, player contract, commercial lease, sponsorship, property sale. Or paste a table from a spreadsheet.
 
@@ -49,11 +49,12 @@ On a phone, "Add to Home Screen" installs the tool: it then opens without a netw
 - **Direct hand-off to the [MANDAT copilot](https://github.com/Skysaks/Mandat)**, with your limits and the chosen offer.
 - **A concession plan and exchange rates**: what each move is worth, converted to your main issue ("six months of commitment are worth €3.50 per licence").
 - **Mandatory conditions**: "under €21 only for 9,000 units". No offer can forget them.
-- **A client screen and page** with no reserve, priority or computed value, in French or English.
+- **An interactive client page**: they choose, comment and reply by e-mail. No account, no tracking, and nothing of yours: no reserve, priority or computed value. Pasted into the tool, their reply becomes a reaction.
+- **"If they ask, ask for"**: the trade to demand for each likely request, with the sentence to say.
 - **Files kept in the browser**, saved to reopen or share internally, issue table for spreadsheets.
 - **Export to [MANDAT](https://github.com/Skysaks/Mandat)**, which negotiates within these bounds, and to **[DÉBRIEF](https://github.com/Skysaks/Debrief)**, which compares the signed deal with what was possible.
 
-![The client-facing screen](docs/captures/rendez-vous.png)
+![The client page: three options, the preferred one selected, points to discuss](docs/captures/page-client.png)
 
 ## What its estimates are worth
 

@@ -1,4 +1,4 @@
-import { echapper as x, ecrire, type Bareme, type Condition, type Enjeu, type Mouvement, type Palier, type Termes, type Valeur } from "./moteur/index.ts";
+import { echapper as x, ecrire, type Bareme, type Condition, type Enjeu, type Mouvement, type Palier, type Replique, type Termes, type Valeur } from "./moteur/index.ts";
 
 /** La fiche de préparation, confidentielle : ce qu'on relit dans le couloir avant d'entrer. Autonome, sans script, prévue pour l'impression. */
 export interface Preparation {
@@ -15,6 +15,7 @@ export interface Preparation {
   contreparties: { si: Record<string, Condition>; alors: Record<string, Condition> }[];
   offres: { termes: Termes; moi: number }[];
   paliers: Palier[];
+  repliques: Replique[];
   bareme: Bareme;
   questions: string[];
   /** Ce qu'on croit savoir de lui. Vide avant la première réaction. */
@@ -34,6 +35,10 @@ export function direCondition(enjeux: Enjeu[], c: Record<string, Condition>): st
   }).join(" et ");
 }
 export const direMouvement = (m: Mouvement) => `${m.enjeu.libelle.toLowerCase()} : ${ecrire({ ...m.enjeu, unite: m.enjeu.type === "nombre" ? "" : m.enjeu.unite }, m.de)} → ${ecrire(m.enjeu, m.a)}`;
+/** « délai de paiement 60 jours » */
+const direTerme = (m: Mouvement) => `${m.enjeu.libelle.toLowerCase()} ${ecrire(m.enjeu, m.a)}`;
+/** La phrase à dire. Elle pose la condition d'abord, et n'explique pas pourquoi l'échange convient. */
+export const direReplique = (r: Replique) => `Si nous convenons de ceci : ${r.contre.map(direTerme).join(" et ")}, alors je peux accepter ceci : ${direTerme(r.demande)}.`;
 export const direTermes = (enjeux: Enjeu[], t: Termes) => enjeux.map((j) => `${j.libelle.toLowerCase()} ${ecrire(j, t[j.id])}`).join(", ");
 
 const etape = (v: number) => (v >= 100 ? 0 : v >= 10 ? 1 : 2);
@@ -87,6 +92,7 @@ ${p.plancher ? `<p>Le pire que vous signeriez, par exemple : <b>${dire(p.planche
 <section><h2>Ce que vous négociez</h2><table><tr><th>Enjeu</th><th>Objectif</th><th>Limite</th><th class="n">Poids</th></tr>${e.map((j, i) => `<tr><td>${x(j.libelle)}</td><td>${x(p.lignes[i].vise)}</td><td>${x(p.lignes[i].limite)}</td><td class="n">${nb(p.lignes[i].poids)} %</td></tr>`).join("")}</table></section>
 ${p.offres.length ? `<section><h2>Vos offres d'ouverture</h2><table><tr><th></th>${p.offres.map((_, k) => `<th>Offre ${"ABC"[k]}</th>`).join("")}</tr>${e.map((j) => `<tr><td>${x(j.libelle)}</td>${p.offres.map((o) => `<td>${x(ecrire(j, o.termes[j.id]))}</td>`).join("")}</tr>`).join("")}<tr><td><b>Pour vous</b></td>${p.offres.map((o) => `<td><b>${nb(o.moi)}</b></td>`).join("")}</tr></table><p class="gris">Ne dites jamais qu'elles se valent pour vous.</p></section>` : ""}
 <section><h2>Si vous devez céder, dans cet ordre</h2><ol>${p.paliers.map((q, i) => `<li><b>${nb(q.moi)}</b> ${i ? x(q.changements.map(direMouvement).join(", ")) : `Ouverture : ${dire(q.termes)}`}${i === p.paliers.length - 1 && i ? " <b>Dernier palier.</b>" : ""}</li>`).join("")}</ol><p class="gris">Chaque palier se paie : demandez quelque chose en échange avant de l'annoncer.</p></section>
+${p.repliques.length ? `<section><h2>S'il demande, demandez</h2><table><tr><th>S'il demande</th><th>Demandez en échange</th></tr>${p.repliques.map((r) => `<tr><td>${x(direMouvement(r.demande))}</td><td>${r.contre.length ? `<b>${x(r.contre.map(direMouvement).join(", et "))}</b>` : "Rien ne le compense dans vos limites : refusez, ou cédez en connaissance de cause."}</td></tr>`).join("")}</table></section>` : ""}
 <section><h2>Ce que vaut chaque geste, pour vous</h2><table><tr><th>Geste</th><th class="n">Points</th>${p.bareme.reference ? `<th class="n">Soit, en ${x(p.bareme.reference.libelle.toLowerCase())}</th>` : ""}</tr>${p.bareme.gestes.map((_, i) => { const g = direGeste(p.bareme, i); return `<tr><td>${x(g.geste)}</td><td class="n">${g.points}</td>${p.bareme.reference ? `<td class="n">${x(g.equivalent)}</td>` : ""}</tr>`; }).join("")}</table></section>
 ${p.contreparties.length ? `<section><h2>Vos règles</h2><ul>${p.contreparties.map((c) => `<li>Si ${x(direCondition(e, c.si))}, alors ${x(direCondition(e, c.alors))}.</li>`).join("")}</ul></section>` : ""}
 ${p.lui.length ? `<section><h2>Ce qui semble compter pour lui</h2><table>${p.lui.map((l) => `<tr><td>${x(l.libelle)}</td><td class="n">${nb(l.milieu)} % <small>(${nb(l.bas)} à ${nb(l.haut)})</small></td></tr>`).join("")}</table><p class="gris">Estimation tirée de ses réactions, à vérifier en lui posant la question.</p></section>` : ""}

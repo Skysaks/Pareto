@@ -125,3 +125,27 @@ export function ripostes(e: Espace, demande: Termes, y: ArrayLike<number>, seuil
     return { termes, moi: e.x[k], autre: y[k], demandes: mouvements(e, demande, termes) };
   });
 }
+
+export interface Replique {
+  /** Ce qu'il pourrait demander : un geste net sur un seul enjeu. */
+  demande: Mouvement;
+  /** Ce qu'il faut obtenir en échange pour ne rien perdre. Vide : rien ne le compense, dans mes limites. */
+  contre: Mouvement[];
+  moi: number;
+}
+/** « S'il demande ceci, demandez cela » : pour chaque enjeu, un geste probable et la contrepartie qui me ramène au même niveau, choisie au mieux pour lui. */
+export function repliques(e: Espace, y: ArrayLike<number>, base: Termes, tolerance = 1): Replique[] {
+  const x0 = e.enjeux.reduce((s, j, i) => s + poids(e, i) * e.uMoi[i][e.niveaux[i].indexOf(base[j.id])], 0);
+  return e.enjeux.flatMap((j, i): Replique[] => {
+    const u = e.uMoi[i], ici = u[e.niveaux[i].indexOf(base[j.id])], bas = Math.min(...u);
+    // Environ un tiers du chemin vers ma limite, au moins un cran.
+    const pires = u.map((v, k) => [v, k] as const).filter(([v]) => v < ici).sort((a, b) => b[0] - a[0]);
+    if (!pires.length || !(poids(e, i) > 0)) return [];
+    const [, k] = pires.reduce((a, b) => (Math.abs(b[0] - (ici - (ici - bas) / 3)) < Math.abs(a[0] - (ici - (ici - bas) / 3)) ? b : a));
+    const demande: Termes = { ...base, [j.id]: e.niveaux[i][k] };
+    // Il obtient ce qu'il demande : la contrepartie se prend ailleurs, en un geste si possible, en deux au plus.
+    const l = ripostes(e, demande, y, x0 - tolerance, 24).filter((r) => r.termes[j.id] === demande[j.id] && r.demandes.length < 3);
+    const r = l.find((q) => q.demandes.length === 1) ?? l[0];
+    return [{ demande: mouvements(e, base, demande)[0], contre: r?.demandes ?? [], moi: r?.moi ?? x0 + mouvements(e, base, demande)[0].points }];
+  }).sort((a, b) => a.demande.points - b.demande.points);
+}

@@ -63,13 +63,29 @@ Onglet **Plan**, « Fiche de préparation à imprimer ». Elle réunit vos limit
 Onglet **Offres**. Les trois se valent pour vous, à quelques points près. Touchez une case pour l'ajuster ; « Rééquilibrer » rétablit l'équivalence.
 
 - **En face à face** : « Montrer au client » remplace l'écran par trois formules, sans aucune donnée privée. Il touche sa préférée. Un appui long vous ramène à votre écran ; un appui bref demande une confirmation.
-- **À distance** : « Page à envoyer » ou « Copier le texte », en français ou en anglais.
+- **À distance** : « Page à envoyer », où il peut répondre ([détail](#la-page-du-client)), ou « Copier le texte ». En français ou en anglais.
 
 Demandez : « Laquelle vous convient le mieux, et laquelle le moins ? » Notez les deux réponses. Demandez aussi pourquoi : sa raison vaut plus que n'importe quel calcul.
 
 **Ne dites jamais que les offres se valent pour vous.** Ce serait lui donner vos priorités.
 
 Puis « Proposer la suite » : trois nouvelles offres, au même niveau pour vous, ajustées à ce qu'il a montré.
+
+### La page du client
+
+![La page du client, avec sa formule préférée cochée](captures/page-client.png)
+
+« Page à envoyer » demande, sans rien imposer : votre nom, votre e-mail, une date de validité, un mot. Elle crée un fichier à joindre à votre message.
+
+Le client l'ouvre dans son navigateur. Il coche la formule qu'il préfère, celle qui lui convient le moins, les points à discuter, puis **« Répondre par e-mail »** ouvre sa messagerie avec la réponse déjà écrite. Sans adresse de votre part, il la copie.
+
+À la réception, **« Coller sa réponse écrite »** sous vos offres : ses choix se notent seuls. La dernière ligne, du type `[réf. X7K2 B>A ?3]`, dit de quelle série il parle ; une réponse à d'anciennes offres est refusée au lieu d'être mal comprise.
+
+Trois choses à savoir :
+
+- La page ne vous dit pas s'il l'a ouverte. C'est voulu : vous n'aurez pas à le lui cacher.
+- Certaines messageries d'entreprise bloquent les pièces jointes `.html`. Dans ce cas, « Copier le texte », ou montrez l'écran en visioconférence.
+- Sa réponse ne vaut pas signature. Elle dit par où continuer.
 
 ## 6. Répondre à une contre-offre
 
@@ -88,6 +104,14 @@ Elle affine aussi l'estimation de ses priorités. Si ses demandes racontent autr
 L'onglet **Plan** donne jusqu'à quatre paliers, de votre objectif à votre réserve. Chaque geste est plus petit que le précédent : c'est ce qui annonce une limite. Aucun palier ne reprend ce qu'un palier précédent a donné.
 
 Le **barème** convertit chaque geste sur votre enjeu principal. Si « six mois d'engagement » valent 3,50 € par licence, vous savez tout de suite que les échanger contre 2 € est une bonne affaire.
+
+### S'il demande, demandez
+
+![Pour chaque demande probable, la contrepartie à exiger](captures/repliques.png)
+
+Pour chaque enjeu, PARETO imagine un geste net de sa part et cherche ce qu'il faut obtenir en échange pour rester au même niveau, à un point près. Parmi les échanges possibles, il retient celui qui coûte le moins à l'autre, d'après l'estimation du moment. « Copier » donne la phrase, condition d'abord. Ces répliques figurent aussi sur la fiche à imprimer.
+
+Si « rien ne le compense », la réponse est non, ou un geste assumé.
 
 Une règle : annoncez la contrepartie avant le geste. « Si vous partez sur 24 mois, je peux descendre à 55 €. »
 
@@ -160,6 +184,10 @@ Menu, « Tableau des enjeux » produit le même format : pratique pour faire rem
 | Fiche de préparation (`.html`) | **oui** | vous |
 | Comparatif (`.html`, `.csv`) | **oui**, et les offres de chacun | votre équipe |
 | Export nego/1 (`confidentiel`) | **oui** | MANDAT, DÉBRIEF |
+
+## Aller plus vite
+
+**Cmd ou Ctrl + K** ouvre la recherche : quelques lettres suffisent pour changer d'onglet, noter une réaction, créer la page du client ou retrouver un dossier. Sur téléphone, le bouton est dans **Aa**. Elle est coupée pendant un rendez-vous.
 
 ## Questions fréquentes
 

@@ -31,8 +31,9 @@ const onglet = (p: Page, v: string) => p.click(`#onglet-${v}`);
 const exemple = async (p: Page, v: string) => { await p.click("[data-a=accueil]"); await p.click(v === "vierge" ? "[data-a=vierge]" : `[data-a=exemple][data-v=${v}]`); };
 const pasDeDebord = async (p: Page) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "débordement horizontal");
 const telecharge = async (p: Page, a: string) => {
+  if (a === "fiche") { await p.click("#panneau [data-a=fiche]"); a = "creer-page"; }
   if (["mandat", "enregistrer", "tableur"].includes(a) && !(await p.isVisible("#menu"))) await p.click("#ouvrir-menu");
-  const [d] = await Promise.all([p.waitForEvent("download"), p.click("mandat enregistrer tableur".split(" ").includes(a) ? `#menu [data-a=${a}]` : `#panneau [data-a=${a}]`)]);
+  const [d] = await Promise.all([p.waitForEvent("download"), p.click("mandat enregistrer tableur".split(" ").includes(a) ? `#menu [data-a=${a}]` : a === "creer-page" ? "[data-a=creer-page]" : `#panneau [data-a=${a}]`)]);
   const f = join(dossier, d.suggestedFilename());
   await d.saveAs(f);
   return { nom: d.suggestedFilename(), texte: readFileSync(f, "utf8"), f };
@@ -138,7 +139,7 @@ essai("fichiers : client sans fuite, mandat conforme, réimport identique", [144
   await p.click("[data-a=prefere][data-k='0']");
   await p.click("[data-a=suite]");
   const client = await telecharge(p, "fiche");
-  assert.ok(!/r[ée]serve|priorit|poids|pareto|nego\/1|<script/i.test(client.texte));
+  assert.ok(!/r[ée]serve|priorit|poids|pareto|nego\/1|se valent/i.test(client.texte));
   const m = await telecharge(p, "mandat");
   assert.match(m.nom, /confidentiel/);
   const d = JSON.parse(m.texte);
@@ -289,6 +290,86 @@ essai("client anglophone : page en anglais", [1440, 900], async (p) => {
   assert.match(f.texte, /<html lang="en">/);
   await p.click("[data-a=rdv]");
   assert.match(await p.locator("#rdv").innerText(), /Which one suits you best/);
+});
+
+essai("page du client : il choisit, sa réponse revient dans l'outil, une réponse d'une autre série est refusée", [1440, 900], async (p) => {
+  await p.click("#panneau [data-a=fiche]");
+  await p.fill("#envoi-courriel", "moi@");
+  await p.click("[data-a=creer-page]");
+  await expect(p.locator("#envoi-alerte")).toContainText("incomplète");
+  await p.fill("#envoi-courriel", "moi@example.com");
+  await p.fill("#envoi-de", "Camille");
+  await p.fill("#envoi-mot", "Comme convenu au téléphone.");
+  await p.fill("#envoi-jusquau", "2020-01-31");
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("[data-a=creer-page]")]);
+  const f = join(dossier, "client-interactif.html");
+  await dl.saveAs(f);
+
+  const c = await p.context().newPage(), erreurs: string[] = [];
+  c.on("console", (m) => { if (m.type() === "error") erreurs.push(m.text()); }); // une violation de CSP s'écrit ici
+  c.on("pageerror", (e) => erreurs.push(e.message));
+  await c.goto(`file://${f}`);
+  await expect(c.locator("header")).toContainText("Valable jusqu'au 31 janvier 2020");
+  await expect(c.locator("#passee")).toBeVisible();
+  await c.click("#copier");
+  await expect(c.locator("#dit")).toContainText("Choisissez d'abord une formule");
+  await c.check("section:nth-child(2) input[name=p]");
+  await c.check("section:nth-child(1) input[name=m]");
+  await c.check("input[name=d] >> nth=1");
+  await c.fill("#mot", "Budget validé en février.");
+  await c.click("summary");
+  const reponse = await c.locator("#apercu").innerText();
+  expect(reponse).toMatch(/Je préfère la formule B\.[\s\S]*Budget validé[\s\S]*\[réf\. [2-9A-Z]{4} B>A \?2\]$/);
+  await expect(c.locator("#mail")).toBeVisible();
+  assert.deepEqual(erreurs, []);
+  await c.close();
+
+  const coller = async (t: string) => { if (!(await p.isVisible("#reponse-client"))) await p.click("#coller-reponse summary"); await p.fill("#reponse-client", t); await p.press("#reponse-client", "Tab"); };
+  await coller("La B me va bien.");
+  await expect(p.locator("#toast")).toContainText("Pas de référence");
+  await coller(`Bonjour,\n> ${reponse.replace(/\n/g, "\n> ")}`);
+  await expect(p.locator("#toast")).toContainText("il préfère l'offre B");
+  await expect(p.locator("[data-a=prefere][data-k='1']")).toHaveAttribute("aria-pressed", "true");
+  await expect(p.locator("[data-a=ecarte][data-k='0']")).toHaveAttribute("aria-pressed", "true");
+  await expect(p.locator("#panneau")).toContainText("Il veut parler de");
+  await p.click("[data-a=suite]");
+  await coller(reponse);
+  await expect(p.locator("#toast")).toContainText("série 1, déjà passée");
+});
+
+essai("page du client sans programme : lisible, sans bouton mort", [1440, 900], async (p) => {
+  const f = await telecharge(p, "fiche"), c = await p.context().browser()!.newContext({ javaScriptEnabled: false }), q = await c.newPage();
+  await q.goto(`file://${f.f}`);
+  await expect(q.locator("section")).toHaveCount(3);
+  await expect(q.locator("button:visible, input:visible")).toHaveCount(0);
+  await c.close();
+});
+
+essai("répliques : dans le plan, et dans la fiche à imprimer", [1440, 900], async (p) => {
+  await onglet(p, "plan");
+  const l = p.locator(".repliques li");
+  expect(await l.count()).toBeGreaterThan(2);
+  await expect(l.first()).toContainText("→");
+  const f = await telecharge(p, "preparation");
+  assert.match(f.texte, /S'il demande, demandez/);
+});
+
+essai("Ctrl + K : aller à un onglet, noter une réaction, muet pendant un rendez-vous", [1440, 900], async (p) => {
+  await p.keyboard.press("ControlOrMeta+k");
+  await p.keyboard.type("prefere b");
+  await p.keyboard.press("Enter");
+  await expect(p.locator("[data-a=prefere][data-k='1']")).toHaveAttribute("aria-pressed", "true");
+  await p.click("[data-palette]");
+  await p.keyboard.type("concessions");
+  await p.keyboard.press("Enter");
+  await expect(p.locator("#panneau h2")).toContainText("céder");
+  await onglet(p, "offres");
+  await p.keyboard.press("ControlOrMeta+k");
+  await p.keyboard.type("montrer");
+  await p.keyboard.press("Enter");
+  await expect(p.locator("#rdv")).toBeVisible();
+  await p.keyboard.press("ControlOrMeta+k");
+  await expect(p.locator("#palette")).toHaveCount(0);
 });
 
 test("comparer des offres reçues, puis négocier avec l'une d'elles", async ({ page }) => {

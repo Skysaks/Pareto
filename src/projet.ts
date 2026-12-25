@@ -28,6 +28,8 @@ export interface Tour {
   aucune?: boolean;
   /** Ce qu'il propose lui-même, s'il a répondu par une contre-offre. */
   demande?: Termes;
+  /** Identifiants des enjeux dont il veut parler, d'après sa réponse écrite. */
+  aDiscuter?: string[];
 }
 export interface Projet {
   titre: string;

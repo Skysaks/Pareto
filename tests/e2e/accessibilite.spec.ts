@@ -1,5 +1,6 @@
 // Chaque écran, dans trois modes d'affichage, puis au clavier seul.
 import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { controlerPages, parcourirAuClavier } from "./a11y.mjs";
 
 const ACCUEIL = new URL("../../dist/pareto.html", import.meta.url).href, EXEMPLE = `${ACCUEIL}#exemple`;
@@ -17,6 +18,16 @@ controlerPages({
   "menu": { url: EXEMPLE, faire: (p: Page) => p.click("#ouvrir-menu") },
   "offres reçues": { url: EXEMPLE, faire: async (p: Page) => { await p.click("#ouvrir-menu"); await p.click("#menu [data-v=comparer]"); await p.click("[data-a=recues-exemple]"); } },
   "rendez-vous": { url: EXEMPLE, faire: async (p: Page) => { await p.click("[data-a=rdv]"); await p.click("#quitter"); } },
+  "page à envoyer": { url: EXEMPLE, faire: (p: Page) => p.click("#panneau [data-a=fiche]") },
+  "réponse collée": { url: EXEMPLE, faire: async (p: Page) => { await p.click("#coller-reponse summary"); await p.click("[data-a=prefere][data-k='1']"); } },
+  "recherche": { url: EXEMPLE, faire: (p: Page) => p.keyboard.press("ControlOrMeta+k") },
+  "page du client": { url: EXEMPLE, faire: async (p: Page) => {
+    await p.click("#panneau [data-a=fiche]");
+    await p.fill("#envoi-courriel", "moi@example.com"); await p.fill("#envoi-de", "Camille"); await p.fill("#envoi-mot", "Comme convenu."); await p.fill("#envoi-jusquau", "2099-01-31");
+    const [d] = await Promise.all([p.waitForEvent("download"), p.click("[data-a=creer-page]")]);
+    await p.setContent(readFileSync(await d.path(), "utf8").replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, "")); // axe s'injecte ; la CSP a son propre test
+    await p.check("section:nth-child(2) input[name=p]"); await p.click("summary");
+  } },
   "affichage et aide": { url: EXEMPLE, faire: (p: Page) => p.click("[data-aide]") },
   "définition": { url: EXEMPLE, faire: (p: Page) => p.click("#panneau .mot") },
 });

@@ -268,6 +268,23 @@ export function planB(): { termes: M.Termes; valeur: number } | null {
   return { termes: t, valeur: M.valeurTotale(e.enjeux, e.nego.positions[MOI], t) };
 }
 export const paliers = () => M.paliers(calcul!.espace, calcul!.y, etat.projet.cible, etat.projet.reserve);
+/** L'offre d'où partent les répliques : celle qu'il préfère, sinon l'ouverture du plan. */
+export function base(): { termes: M.Termes; lettre: string } {
+  const k = etat.reaction.preferee;
+  return k != null && etat.lot[k] ? { termes: etat.lot[k], lettre: "ABC"[k] } : { termes: paliers()[0]?.termes ?? etat.lot[0], lettre: "" };
+}
+export const repliques = () => { const b = base().termes; return b ? M.repliques(calcul!.espace, calcul!.y, b) : []; };
+/** Range la réponse écrite du client. Rend ce qu'il faut en dire ; lève une erreur lisible si elle ne correspond pas. */
+export function lireReponse(texte: string): string {
+  const { enjeux } = calcul!.espace, r = M.lireReponse(texte);
+  if (!r) throw new Error("Pas de référence dans ce message. Collez-le en entier, avec sa dernière ligne [réf. …], ou notez sa réaction à la main.");
+  const ancienne = etat.projet.tours.findIndex((t) => M.reference(enjeux, t.offres) === r.reference);
+  if (r.reference !== M.reference(enjeux, etat.lot)) throw new Error(ancienne >= 0 ? `Cette réponse porte sur la série ${ancienne + 1}, déjà passée.` : "Cette réponse porte sur d'autres offres que celles affichées. Rien n'a été modifié.");
+  const rang = (k?: number) => (k !== undefined && k < etat.lot.length ? k : undefined), points = r.points.flatMap((i) => enjeux[i]?.id ?? []);
+  const { demande } = etat.reaction, [p, e] = [rang(r.preferee), rang(r.ecartee)];
+  reagir({ ...(demande ? { demande } : {}), ...(p !== undefined ? { preferee: p } : {}), ...(e !== undefined ? { ecartee: e } : {}), ...(r.aucune ? { aucune: true } : {}), ...(points.length ? { aDiscuter: points } : {}) });
+  return p !== undefined ? `Réponse notée : il préfère l'offre ${"ABC"[p]}.` : r.aucune ? "Réponse notée : aucune ne lui convient." : "Réponse notée.";
+}
 /** Ripostes à sa demande : au niveau visé si possible, sinon au-dessus de la réserve. */
 export function ripostes(d: M.Termes): { seuil: number; liste: M.Riposte[] } {
   const { espace: e, y } = calcul!;
@@ -289,7 +306,7 @@ export function preparation(): Preparation {
       const v = (q: number) => M.ecrire(j, e.niveaux[i][u.indexOf(q)]);
       return { vise: v(Math.max(...u)), limite: v(Math.min(...u)), poids: (100 * p.enjeux[i].priorite) / total };
     }),
-    offres: etat.lot.map((t) => ({ termes: t, moi: valeurs(t).moi })), paliers: paliers(), bareme: M.bareme(e),
+    offres: etat.lot.map((t) => ({ termes: t, moi: valeurs(t).moi })), paliers: paliers(), repliques: repliques(), bareme: M.bareme(e),
     questions: questions(e.enjeux, c.haut.map((h, i) => h - c.bas[i]), p.tours.length > 0),
     lui: p.tours.length ? e.enjeux.map((j, i) => ({ libelle: j.libelle, milieu: 100 * c.moyenne[i], bas: 100 * c.bas[i], haut: 100 * c.haut[i] })).sort((a, b) => b.milieu - a.milieu) : [],
   };

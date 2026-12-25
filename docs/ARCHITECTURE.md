@@ -32,9 +32,9 @@ Le moteur ignore l'interface et le langage courant. Il ne reçoit que du nego/1.
 | `moteur/inference.ts` | nuage de 8 000 hypothèses sur l'autre, repondéré à chaque réaction |
 | `moteur/contre.ts` | lecture d'une contre-offre, comparaison entre ses choix et ses demandes |
 | `moteur/offres.ts` | choix du trio d'offres |
-| `moteur/plan.ts` | barème des gestes, paliers de concession, ripostes à une contre-offre |
+| `moteur/plan.ts` | barème des gestes, paliers de concession, ripostes à une contre-offre, répliques à préparer |
 | `moteur/nego.ts` | contrôle d'un fichier importé, arrondi des poids |
-| `moteur/client.ts` | écran et fichier client. N'importe que des types : la réserve et les poids n'y entrent pas |
+| `moteur/client.ts` | écran et page client, lecture de sa réponse. N'importe que des types : la réserve et les poids n'y entrent pas. La page n'exécute qu'un programme, dont l'empreinte figure dans sa CSP ; elle ne peut joindre aucune adresse |
 | `projet.ts` | ce que la personne saisit, et sa conversion en nego/1 dans les deux sens |
 | `modeles.ts`, `tableur.ts` | points de départ par métier ; enjeux ↔ tableau CSV, cellules désamorcées |
 | `dossier.ts` | fichier complet `pareto/dossier-1`, relu champ par champ |
@@ -82,7 +82,7 @@ Une page qui intègre PARETO peut fournir `globalThis.paretoHote.enregistrer(nom
 |---|---|
 | `tests/moteur.test.ts` | frontière comparée à la force brute, propriétés du générateur et de l'inférence |
 | `tests/format.test.ts` | clés exactes de nego/1, aller-retour, plafond de MANDAT, fichiers hostiles |
-| `tests/client.test.ts` | non-fuite à l'octet près, échappement |
+| `tests/client.test.ts` | non-fuite à l'octet près, échappement, empreinte du programme, lecture des réponses |
 | `tests/resultats.test.ts` | les chiffres des README et de `RESULTATS.md` viennent de `resultats.json` |
 | `tests/build.test.mjs` | `dist/` à jour, autonome, complet, sans donnée personnelle |
 | `tests/e2e/app.spec.mjs` | ouverture hors ligne, largeur, parcours décrits dans `build.config.json`, bureau et mobile |
